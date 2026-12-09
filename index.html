@@ -160,8 +160,9 @@ body.in-studio .ambient i{animation-play-state:paused;opacity:.55}
 .cbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;position:relative;transition:transform .25s var(--spring)}
 .pillbtn:active,.cbtn:active{transform:scale(.92)}
 .cbtn svg,.pillbtn svg{width:21px;height:21px}
+.cbtn.on{background:#fff;color:#000}
 .cbtn .badge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 0 2px #000}
-@media (max-width:600px){.pillbtn .ptxt{display:none}.pillbtn{width:42px;padding:0;justify-content:center}}
+@media (max-width:600px){.island{max-width:calc(100vw - 232px);min-width:96px;padding:0 12px}.island .iw{display:none}.pillbtn .ptxt{display:none}.pillbtn{width:42px;padding:0;justify-content:center}}
 
 .island{position:absolute;top:calc(12px + var(--st));left:50%;transform:translateX(-50%);z-index:45;background:#000;color:#fff;border-radius:22px;height:42px;min-width:124px;max-width:min(420px,calc(100vw - 240px));padding:0 16px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 .5px rgba(255,255,255,.17),0 12px 32px rgba(0,0,0,.5);transition:height .5s var(--spring),max-width .5s var(--spring),min-width .5s var(--spring),border-radius .5s var(--spring);overflow:hidden;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 .island .im,.island .in{display:flex;align-items:center;gap:8px;white-space:nowrap;transition:opacity .25s,transform .4s var(--spring)}
@@ -366,7 +367,23 @@ button.tchip:active{transform:scale(.93)}
 .alert-btns button.primary{background:var(--blue)}
 .alert-btns button.destructive{color:var(--red)}
 
+.rau{display:none}
 #compCanvas{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
+.pip{position:absolute;right:calc(14px + var(--sr));bottom:calc(110px + var(--sb));width:min(340px,46vw);z-index:25;border-radius:22px;padding:6px;transition:transform .35s var(--spring)}
+.pip-head{display:flex;align-items:center;gap:8px;padding:4px 6px 8px 8px;font-size:12px;font-weight:600;color:var(--label2)}
+.pip-head span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pip-head .xbtn{width:26px;height:26px}.pip-head .xbtn svg{width:14px;height:14px}
+.pipdot{width:8px;height:8px;border-radius:50%;background:var(--label3);flex:none}
+.pip.rec .pipdot{background:var(--red);animation:pulse 1.2s ease-in-out infinite}
+.pip.rec .pip-head{color:#fff}
+.pip #compCanvas{position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;opacity:1;z-index:auto;border-radius:16px;background:#0b0b0e}
+@media (max-width:600px){.pip{bottom:calc(96px + var(--sb));right:calc(8px + var(--sr))}}
+.namejoin{display:flex;gap:8px}
+.namejoin .btn-primary{width:auto;padding:0 20px;flex:none}
+.stdot{width:9px;height:9px;border-radius:50%;background:var(--label3);flex:none}
+.stdot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+.stdot.busy{background:var(--orange)}
+.cstate{font-size:13px;color:var(--label2);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -466,6 +483,7 @@ button.tchip:active{transform:scale(.93)}
 <section id="studio" class="view" aria-label="Studio">
   <header class="topbar">
     <button class="pillbtn glass" id="bInvite" title="Gäste einladen"><span data-icon="personAdd"></span><span class="ptxt">Einladen</span></button>
+    <button class="cbtn glass" id="bPreview" title="Vorschau: So sieht dein Video aus" aria-label="Video-Vorschau"><span data-icon="monitor"></span></button>
     <div class="sp"></div>
     <button class="cbtn glass" id="bLib" title="Aufnahmen" aria-label="Aufnahmen"><span data-icon="tray"></span></button>
     <button class="cbtn glass" id="bSet" title="Einstellungen" aria-label="Einstellungen"><span data-icon="sliders"></span></button>
@@ -479,6 +497,7 @@ button.tchip:active{transform:scale(.93)}
       </div>
     </div>
   </main>
+  <div class="pip glass" id="pip" hidden><div class="pip-head"><span class="pipdot"></span><span id="pipLbl">Vorschau – so sieht dein Video aus</span><button class="xbtn" id="pipClose" aria-label="Vorschau schließen"><span data-icon="x"></span></button></div><div id="pipBody"></div></div>
   <button class="btn-glass tapaudio" id="tapAudio" hidden><span data-icon="speaker"></span>Tippen, um Ton zu aktivieren</button>
   <nav class="dock glass" id="dock" aria-label="Steuerung">
     <button class="rbtn" id="bMic"></button>
@@ -510,6 +529,18 @@ button.tchip:active{transform:scale(.93)}
   <div class="grabber"></div>
   <div class="sheet-head"><span></span><h2>Gäste einladen</h2><button class="xbtn" data-close aria-label="Schließen"><span data-icon="x"></span></button></div>
   <div class="sheet-body">
+    <div class="group-title">Per Name einladen</div>
+    <form class="namejoin" id="invNameForm" novalidate>
+      <input id="invName" class="pillfield" placeholder="Name der Person" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" list="invNames">
+      <datalist id="invNames"></datalist>
+      <button class="btn-primary sm" type="submit" id="invNameBtn">Einladen</button>
+    </form>
+    <p class="foot">Die Person bekommt die Einladung sofort, wenn sie Podcast Studio gerade geöffnet hat und angemeldet ist.</p>
+    <div id="contactsWrap" hidden>
+      <div class="group-title">Zuletzt im Studio</div>
+      <div class="group" id="contacts"></div>
+    </div>
+    <div class="group-title">Oder per Link &amp; Code</div>
     <div class="invite">
       <div class="qr loadingqr" id="qr"></div>
       <div class="bigcode" id="invCode">—</div>
@@ -647,6 +678,7 @@ const ICONS = {
   headphones: '<path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.5" height="7" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.8"/>',
   speaker: '<path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.1"/>',
+  monitor: '<rect x="2.75" y="4" width="18.5" height="12.5" rx="2.5"/><path d="M8.5 20.25h7M12 16.5v3.75M10 8.2v4.1l3.6-2.05z"/>',
   pads: '<rect x="3.5" y="3.5" width="7.25" height="7.25" rx="2"/><rect x="13.25" y="3.5" width="7.25" height="7.25" rx="2"/><rect x="3.5" y="13.25" width="7.25" height="7.25" rx="2"/><path d="M19.5 13.5v5"/><circle cx="17.5" cy="18.6" r="2"/>',
   photo: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 15.5l-5-5L6 19"/>',
   upload: '<path d="M12 15.5V4M7.5 8.5L12 4l4.5 4.5M5 20h14"/>',
@@ -804,26 +836,41 @@ function ensureCtx() {
 }
 function applyMute() { if (S.ctx) S.N.micGain.gain.setTargetAtTime(S.micOn ? 1 : 0, S.ctx.currentTime, 0.012); }
 
-async function getMic() {
+function micConstraints() {
   const proc = !settings.studioMode;
   const a = { echoCancellation: proc, noiseSuppression: proc, autoGainControl: proc, channelCount: { ideal: 1 }, sampleRate: { ideal: 48000 } };
   if (settings.micId) a.deviceId = { exact: settings.micId };
+  return a;
+}
+function camConstraints() {
+  // Handys: 720p – stabiler, kühler, schneller übertragen (Hochkant-Bild wird automatisch erkannt)
+  const hd = settings.quality !== '720' && !isTouch;
+  const v = { width: { ideal: hd ? 1920 : 1280 }, height: { ideal: hd ? 1080 : 720 }, frameRate: { ideal: 30, max: 30 } };
+  if (settings.camId) v.deviceId = { exact: settings.camId }; else v.facingMode = S.facing;
+  return v;
+}
+async function getMic() {
+  const a = micConstraints();
   let s;
   try { s = await navigator.mediaDevices.getUserMedia({ audio: a }); }
   catch (e) {
     if (settings.micId && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) { delete a.deviceId; settings.micId = ''; s = await navigator.mediaDevices.getUserMedia({ audio: a }); }
     else throw e;
   }
+  setMicStream(s);
+}
+function setMicStream(s) {
   ensureCtx();
-  if (S.micStream) S.micStream.getTracks().forEach(t => t.stop());
+  if (S.micStream && S.micStream !== s) S.micStream.getTracks().forEach(t => t.stop());
   if (S.N.micSrc) try { S.N.micSrc.disconnect(); } catch {}
   S.micStream = s;
   S.N.micSrc = S.ctx.createMediaStreamSource(s);
   S.N.micSrc.connect(S.N.micGain);
   const tr = s.getAudioTracks()[0];
-  tr.addEventListener('ended', () => { if (S.micStream === s) Island.notify('Mikrofon wurde getrennt', 'micOff', 'var(--red)'); });
+  tr.addEventListener('ended', () => { if (S.micStream === s) { if (document.visibilityState === 'visible') restartMic(); else S.micRestart = true; } });
 }
-async function restartMic() { try { await getMic(); await refreshDevices(); } catch (e) { mediaError(e, 'Mikrofon'); } }
+let micBusy = null;
+async function restartMic() { if (micBusy) return micBusy; micBusy = (async () => { try { await getMic(); await refreshDevices(); } catch (e) { mediaError(e, 'Mikrofon'); } })().finally(() => { micBusy = null; }); return micBusy; }
 
 function placeholder() {
   if (S.ph && S.ph.readyState === 'live') return S.ph;
@@ -834,20 +881,26 @@ function placeholder() {
   return (S.ph = t);
 }
 
-async function startCam() {
-  const hd = settings.quality !== '720';
-  const v = { width: { ideal: hd ? 1920 : 1280 }, height: { ideal: hd ? 1080 : 720 }, frameRate: { ideal: 30, max: 30 } };
-  if (settings.camId) v.deviceId = { exact: settings.camId }; else v.facingMode = S.facing;
+// Kamera-Aktionen laufen nacheinander: auf dem iPhone legt ein zweiter gleichzeitiger
+// Kamera-Zugriff den ersten still (schwarzes Bild beim Gegenüber).
+let camQ = Promise.resolve();
+function camQueue(fn) { const r = camQ.then(fn); camQ = r.catch(() => {}); return r; }
+function startCam() { return camQueue(startCamNow); }
+async function startCamNow() {
+  const v = camConstraints();
+  if (isTouch && S.camTrack) { S.camTrack.stop(); }   // Handy-Kameras sind exklusiv: alte zuerst freigeben
   let s;
   try { s = await navigator.mediaDevices.getUserMedia({ video: v }); }
   catch (e) {
     if (settings.camId && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) { delete v.deviceId; settings.camId = ''; v.facingMode = S.facing; s = await navigator.mediaDevices.getUserMedia({ video: v }); }
-    else throw e;
+    else { if (isTouch && S.camTrack) { S.camTrack = null; S.camOn = false; applyCamViews(); replaceOutVideo(placeholder()); broadcastState(); } throw e; }
   }
-  if (S.camTrack) S.camTrack.stop();
-  const t = s.getVideoTracks()[0];
+  setCamTrack(s.getVideoTracks()[0]);
+}
+function setCamTrack(t) {
+  if (S.camTrack && S.camTrack !== t) S.camTrack.stop();
   try { t.contentHint = 'motion'; } catch {}
-  t.addEventListener('ended', () => { if (S.camTrack === t) stopCam(); });
+  t.addEventListener('ended', () => { if (S.camTrack !== t) return; if (document.visibilityState === 'visible') startCam().catch(() => stopCam()); else S.camRestart = true; });
   S.camTrack = t; S.camOn = true;
   const st = t.getSettings ? t.getSettings() : {};
   S.mirror = st.facingMode ? st.facingMode === 'user' : true;
@@ -865,16 +918,39 @@ function applyCamViews() {
 }
 async function flipCam() { S.facing = S.facing === 'user' ? 'environment' : 'user'; settings.camId = ''; saveSettings(); if (S.camOn) { try { await startCam(); } catch (e) { mediaError(e, 'Kamera'); } } }
 
-async function initMedia() {
+// Nur EIN Start gleichzeitig (Lobby-Automatik und „Beitreten“ teilen sich denselben Vorgang)
+let mediaInit = null;
+function initMedia() { if (!mediaInit) mediaInit = initMediaNow().finally(() => { mediaInit = null; }); return mediaInit; }
+async function initMediaNow() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#secureWarn').hidden = false; return; }
   ensureCtx();
   $('#permBtn').classList.add('loading');
-  try { await getMic(); } catch (e) { console.warn(e); mediaError(e, 'Mikrofon'); }
-  if (settings.camOn) { try { await startCam(); } catch (e) { console.warn(e); S.camOn = false; if (e.name !== 'NotFoundError') mediaError(e, 'Kamera'); } }
+  const wantCam = settings.camOn && !S.camTried && !S.camTrack;
+  if (!S.micStream && wantCam) {
+    // Ein gemeinsamer Zugriff auf Mikrofon + Kamera: auf dem iPhone die zuverlässigste Variante (und nur eine Abfrage)
+    try {
+      await camQueue(async () => {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: micConstraints(), video: camConstraints() });
+        setMicStream(new MediaStream(s.getAudioTracks())); setCamTrack(s.getVideoTracks()[0]);
+      });
+      S.camTried = true;
+    } catch (e) { console.warn('Gemeinsamer Zugriff fehlgeschlagen – einzeln', e); }
+  }
+  if (!S.micStream) { try { await getMic(); } catch (e) { console.warn(e); mediaError(e, 'Mikrofon'); } }
+  if (settings.camOn && !S.camTried && !S.camTrack) { S.camTried = true; try { await startCam(); } catch (e) { console.warn(e); S.camOn = false; if (e.name !== 'NotFoundError') mediaError(e, 'Kamera'); } }
   applyMute();
   await refreshDevices();
   $('#permBtn').classList.remove('loading');
   updateLobby(); updateControls();
+}
+// iPhone: Nach Anrufen, Siri oder App-Wechsel kann die Kamera/das Mikro stumm bleiben – beim Zurückkommen neu starten
+function checkCaptureHealth() {
+  if (!S.micStream && !S.camTrack) return;
+  setTimeout(() => {
+    const ct = S.camTrack, mt = S.micStream && S.micStream.getAudioTracks()[0];
+    if (S.camOn && (S.camRestart || (ct && (ct.readyState === 'ended' || ct.muted)))) { S.camRestart = false; startCam().catch(() => stopCam()); }
+    if (S.micRestart || (mt && (mt.readyState === 'ended' || mt.muted))) { S.micRestart = false; restartMic(); }
+  }, 600);
 }
 function mediaError(e, what) {
   const n = e && e.name;
@@ -1041,8 +1117,8 @@ function bindConn(p, conn) {
 }
 function bindCall(p, call) {
   if (p.call && p.call !== call) { try { p.call.close(); } catch {} }
-  p.call = call;
-  call.on('stream', stream => { p.stream = stream; attachStream(p); });
+  p.call = call; p.stream = null;
+  call.on('stream', stream => mergeRemote(p, stream, false));
   call.on('error', e => console.warn('Anruf', e));
   if (call.peerConnection) watchPc(p, call.peerConnection, false);
 }
@@ -1055,15 +1131,46 @@ function watchPc(p, pc, screen) {
   pc.addEventListener('connectionstatechange', on);
   pc.addEventListener('iceconnectionstatechange', on);
 }
+// Manche Geräte (z. B. iPhone) liefern Ton und Bild als getrennte Streams – wir sammeln alle Spuren zusammen
+function mergeRemote(p, stream, screen) {
+  const key = screen ? 'screenStream' : 'stream';
+  if (!p[key]) p[key] = new MediaStream();
+  const target = p[key];
+  const add = t => {
+    if (target.getTracks().includes(t)) return;
+    for (const o of target.getTracks()) if (o.kind === t.kind) target.removeTrack(o);
+    target.addTrack(t);
+    t.addEventListener('unmute', () => screen ? showRemoteScreen(p) : attachStream(p));
+    t.addEventListener('ended', () => screen ? showRemoteScreen(p) : attachStream(p));
+  };
+  stream.getTracks().forEach(add);
+  if (!stream._psWatch) { stream._psWatch = true; stream.addEventListener('addtrack', e => { add(e.track); screen ? showRemoteScreen(p) : attachStream(p); }); }
+  screen ? showRemoteScreen(p) : attachStream(p);
+}
+// Bild: Video-Element immer stumm (darf überall automatisch starten, auch auf dem iPhone)
+// Ton: eigenes Audio-Element (iPhone spielt nur ein Video mit Ton gleichzeitig)
+function attachMedia(holder, stream, video, audioKey, wire) {
+  const vt = stream.getVideoTracks().filter(t => t.readyState !== 'ended'), at = stream.getAudioTracks().filter(t => t.readyState !== 'ended');
+  video.muted = true;
+  const vsig = vt.map(t => t.id).join();
+  if (holder[audioKey + 'V'] !== vsig) { holder[audioKey + 'V'] = vsig; video.srcObject = vt.length ? new MediaStream(vt) : null; }
+  if (vt.length) video.play().catch(() => {});
+  let el = holder[audioKey];
+  if (!el) { el = holder[audioKey] = document.createElement('audio'); el.autoplay = true; el.setAttribute('playsinline', ''); el.className = 'rau'; video.parentNode.appendChild(el); }
+  const asig = at.map(t => t.id).join();
+  if (holder[audioKey + 'A'] !== asig) { holder[audioKey + 'A'] = asig; el.srcObject = at.length ? new MediaStream(at) : null; wire(at); }
+  if (at.length) el.play().catch(playErr);
+}
 function attachStream(p) {
-  const v = p.tile.video;
-  if (v.srcObject !== p.stream) { v.srcObject = p.stream; v.muted = false; }
-  v.play().catch(playErr);
-  if (!p.src && p.stream.getAudioTracks().length && S.ctx) {
-    p.src = S.ctx.createMediaStreamSource(p.stream);
-    p.analyser = S.ctx.createAnalyser(); p.analyser.fftSize = 1024; p.analyser.smoothingTimeConstant = 0;
-    p.src.connect(p.analyser); p.src.connect(S.N.recBus);
-  }
+  if (!p.stream) return;
+  attachMedia(p, p.stream, p.tile.video, 'audioEl', at => {
+    if (p.src) { try { p.src.disconnect(); } catch {} p.src = null; }
+    if (at.length && S.ctx) {
+      p.src = S.ctx.createMediaStreamSource(new MediaStream(at));
+      if (!p.analyser) { p.analyser = S.ctx.createAnalyser(); p.analyser.fftSize = 1024; p.analyser.smoothingTimeConstant = 0; }
+      p.src.connect(p.analyser); p.src.connect(S.N.recBus);
+    }
+  });
   updatePart(p);
 }
 function playErr(e) { if (e && e.name === 'NotAllowedError') $('#tapAudio').hidden = false; }
@@ -1079,7 +1186,8 @@ function callScreen(p) {
 function bindScreenCall(p, call) {
   if (p.screenCall && p.screenCall !== call) { const o = p.screenCall; p.screenCall = null; try { o.close(); } catch {} }
   p.screenCall = call;
-  call.on('stream', s => { p.screenStream = s; showRemoteScreen(p); });
+  p.screenStream = null;
+  call.on('stream', s => mergeRemote(p, s, true));
   call.on('close', () => { if (p.screenCall === call) hideRemoteScreen(p); });
 }
 
@@ -1100,7 +1208,7 @@ function onData(p, d) {
       p.name = String(d.name || 'Gast').slice(0, 24); p.micOn = d.micOn !== false; p.camOn = !!d.camOn; p.avatar = validAvatar(d.avatar);
       if (d.screen) p.screenInRec = d.screen.inRec !== false;
       updatePart(p); updateScreenBadge(p); layout(); renderIsland();
-      if (first) Island.notify(`${p.name} ist im Studio`, 'personAdd', 'var(--green)');
+      if (first) { Island.notify(`${p.name} ist im Studio`, 'personAdd', 'var(--green)'); Contacts.add({ name: p.name, avatar: p.avatar }); }
       if (d.rec && Rec.state === 'idle') Rec.guestStart(p, d.rec);
       break;
     }
@@ -1158,7 +1266,7 @@ function addPart(id, name) {
   updatePart(p); layout(); renderIsland();
   return p;
 }
-function updatePart(p) { paintTile(p.tile, { name: p.name, avatar: p.avatar, cam: p.camOn && p.stream, mic: p.micOn, connecting: !p.stream || !p.connected, unstable: p.unstable }); }
+function updatePart(p) { const hasV = !!(p.stream && p.stream.getVideoTracks().some(t => t.readyState === 'live')); paintTile(p.tile, { name: p.name, avatar: p.avatar, cam: p.camOn && hasV, mic: p.micOn, connecting: !p.stream || !p.connected, unstable: p.unstable }); }
 function updateSelf() {
   if (!S.me.tile) return;
   paintTile(S.me.tile, { name: myName(), avatar: myAvatar(), label: myName() + ' (Du)', cam: S.camOn && S.camTrack, mic: S.micOn, mirror: S.mirror });
@@ -1173,6 +1281,7 @@ function removePart(id, reason, silent) {
   if (S.screen) { const c = S.screen.calls.get(id); if (c) { try { c.close(); } catch {} S.screen.calls.delete(id); } }
   try { p.src && p.src.disconnect(); } catch {}
   hideRemoteScreen(p);
+  if (p.audioEl) { p.audioEl.pause(); p.audioEl.srcObject = null; }
   p.tile.video.srcObject = null; p.tile.el.remove();
   Transfer.dropFrom(p);
   if (!silent && p.greeted) Island.notify(`${p.name} hat das Studio verlassen`, 'personMinus', 'var(--label2)');
@@ -1185,12 +1294,11 @@ function showRemoteScreen(p) {
   if (isNew) { p.screenTile = makeTile('screen cam'); $('#screens').appendChild(p.screenTile.el); }
   const t = p.screenTile;
   t.nm.textContent = `${p.name} · Bildschirm`;
-  if (t.video.srcObject !== p.screenStream) t.video.srcObject = p.screenStream;
-  t.video.play().catch(playErr);
-  if (!p.scrSrc && p.screenStream.getAudioTracks().length && S.ctx) {
-    p.scrSrc = S.ctx.createMediaStreamSource(p.screenStream);
-    p.scrGain = S.ctx.createGain(); p.scrSrc.connect(p.scrGain); p.scrGain.connect(S.N.recBus);
-  }
+  attachMedia(p, p.screenStream, t.video, 'scrAudioEl', at => {
+    try { p.scrSrc && p.scrSrc.disconnect(); } catch {}
+    p.scrSrc = null;
+    if (at.length && S.ctx) { p.scrSrc = S.ctx.createMediaStreamSource(new MediaStream(at)); if (!p.scrGain) { p.scrGain = S.ctx.createGain(); p.scrGain.connect(S.N.recBus); } p.scrSrc.connect(p.scrGain); }
+  });
   updateScreenBadge(p); layout();
   if (isNew) Island.notify(`${p.name} teilt den Bildschirm`, 'screen', 'var(--green)');
 }
@@ -1202,6 +1310,7 @@ function updateScreenBadge(p) {
 function hideRemoteScreen(p) {
   try { p.scrSrc && p.scrSrc.disconnect(); } catch {} try { p.scrGain && p.scrGain.disconnect(); } catch {}
   p.scrSrc = p.scrGain = null;
+  if (p.scrAudioEl) { p.scrAudioEl.pause(); p.scrAudioEl.srcObject = null; p.scrAudioEl.remove(); p.scrAudioEl = null; p.scrAudioElA = p.scrAudioElV = null; }
   if (p.screenTile) { p.screenTile.video.srcObject = null; p.screenTile.el.remove(); p.screenTile = null; }
   p.screenStream = null;
   if (p.screenCall) { const c = p.screenCall; p.screenCall = null; try { c.close(); } catch {} }
@@ -1474,14 +1583,21 @@ const Comp = {
     if (!i) { if (this.imgs.size > 12) this.imgs.clear(); i = new Image(); i.src = url; this.imgs.set(url, i); }
     return i.complete && i.naturalWidth ? i : null;
   },
+  recording: false, previewOn: false,
+  size(w, h) { this.canvas = $('#compCanvas'); if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; } this.g = this.canvas.getContext('2d', { alpha: false }); },
   start(w, h) {
-    this.canvas = $('#compCanvas'); this.canvas.width = w; this.canvas.height = h;
-    this.g = this.canvas.getContext('2d', { alpha: false });
-    this.running = true; this.draw();
+    this.size(w, h); this.recording = true;
+    this.running = true; this.draw(); this.nextAt = 0;
     this.stream = this.canvas.captureStream(30);
+    preview.sync();
     return this.stream;
   },
-  stop() { this.running = false; if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; },
+  stop() { this.recording = false; if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; this.running = this.previewOn; preview.sync(); },
+  setPreview(on) {
+    this.previewOn = on;
+    if (on && !this.running) { this.size(1280, 720); this.running = true; this.nextAt = 0; this.draw(); }
+    if (!on && !this.recording) this.running = false;
+  },
   people() {
     const arr = [{ id: 'me', name: myName(), avatar: myAvatar(), cam: S.camOn && !!S.camTrack, mic: S.micOn, level: S.me.level, video: S.me.tile && S.me.tile.video }];
     for (const p of S.parts.values()) if (p.connected) arr.push({ id: p.id, name: p.name, avatar: p.avatar, cam: p.camOn && !!p.stream, mic: p.micOn, level: p.level, video: p.tile.video });
@@ -1587,7 +1703,7 @@ function tick() {
   if (Comp.running && now >= Comp.nextAt) {
     // Adaptiv: auf schwachen Geräten seltener zeichnen, damit die Seite flüssig bleibt
     try { Comp.draw(); } catch (e) { console.error(e); }
-    const dt = performance.now() - now; Comp.nextAt = now + Math.max(32, dt * 2.4);
+    const dt = performance.now() - now; Comp.nextAt = now + Math.max(Comp.recording ? 32 : 66, dt * 2.4);
   }
 }
 const Ticker = {
@@ -1798,7 +1914,7 @@ const Spotify = {
 const KIND_ORDER = { spotify: -1, video: 0, mix: 1, studio: 2 };
 function stamp(ts) { const d = new Date(ts), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`; }
 function fileName(t, sessTs) {
-  const kind = t.kind === 'spotify' ? 'Spotify-Episode' : t.kind === 'video' ? 'Video-Mix' : t.kind === 'mix' ? 'Audio-Mix' : 'Studio-Spur_' + (t.who || 'Gast');
+  const kind = t.kind === 'spotify' ? 'Spotify-Episode' : t.kind === 'video' ? (spotifyVideoOk(t) ? 'Spotify-Video' : 'Video-Mix') : t.kind === 'mix' ? 'Audio-Mix' : 'Studio-Spur_' + (t.who || 'Gast');
   return `Podcast_${stamp(sessTs || t.created)}_${kind}.${t.ext || 'bin'}`.replace(/[^\p{L}\p{N}._ -]/gu, '_');
 }
 const Library = {
@@ -1824,7 +1940,8 @@ const Library = {
     else if (t.status === 'receiving') { const f = this.prog.get(t.id) || 0; meta = `Empfange von ${esc(t.from || '')} … <b class="pct">${Math.round(f * 100)} %</b>`; prog = `<div class="prog"><i style="width:${(f * 100).toFixed(1)}%"></i></div>`; }
     else meta = [t.status === 'partial' ? '<span class="warnc">Unvollständig</span>' : t.status === 'recovered' ? '<span class="warnc">Wiederhergestellt</span>' : '', t.duration ? fmtTime(t.duration) : '', fmtSize(t.size), esc((t.ext || '').toUpperCase())].filter(Boolean).join(' · ');
     const shareIc = isTouch && navigator.canShare ? 'share' : 'download';
-    return `<div class="row trk" data-id="${esc(t.id)}"><span class="ricon" style="--c:${col}">${icon(ic)}</span><div class="tinfo"><div class="tname">${esc(t.name)}</div><div class="tmeta">${meta}</div>${prog}</div>${busy ? '' : `<button class="ibtn f" data-act="play" aria-label="Anhören">${icon('play')}</button><button class="ibtn" data-act="dl" aria-label="Herunterladen">${icon(shareIc)}</button><button class="ibtn" data-act="del" aria-label="Löschen">${icon('trash')}</button>`}</div>`;
+    const title = t.kind === 'video' && t.status === 'done' && spotifyVideoOk(t) ? String(t.name).replace('Video-Mix', 'Video für Spotify') : t.name;
+    return `<div class="row trk" data-id="${esc(t.id)}"><span class="ricon" style="--c:${col}">${icon(ic)}</span><div class="tinfo"><div class="tname">${esc(title)}</div><div class="tmeta">${meta}</div>${prog}</div>${busy ? '' : `<button class="ibtn f" data-act="play" aria-label="Anhören">${icon('play')}</button><button class="ibtn" data-act="dl" aria-label="Herunterladen">${icon(shareIc)}</button><button class="ibtn" data-act="del" aria-label="Löschen">${icon('trash')}</button>`}</div>`;
   },
   async render() {
     const list = $('#libList'); this.closePreview();
@@ -1834,7 +1951,7 @@ const Library = {
     for (const t of tracks) { if (!map.has(t.session)) map.set(t.session, []); map.get(t.session).push(t); }
     const sess = [...map.entries()].map(([id, ts]) => ({ id, tracks: ts.sort((a, b) => (KIND_ORDER[a.kind] - KIND_ORDER[b.kind]) || String(a.who).localeCompare(String(b.who))), created: Math.min(...ts.map(t => t.created || Date.now())) })).sort((a, b) => b.created - a.created);
     this.sessTs = new Map(sess.map(s => [s.id, s.created]));
-    $('#libFoot').textContent = DB.persistent ? 'Für Spotify: Lade die „Spotify-Episode (MP3)“ hoch – Lautstärke ist schon auf Spotifys Ziel (−14 LUFS) eingestellt. Für einen Video-Podcast nimmst du den Video-Mix (MP4). Aufnahmen bleiben in diesem Browser gespeichert, bis du sie löschst.' : 'Achtung: Dieser Browser erlaubt keinen dauerhaften Speicher (z. B. privater Modus). Lade deine Aufnahmen herunter, bevor du die Seite schließt.';
+    $('#libFoot').textContent = DB.persistent ? 'Für Spotify: Audio-Podcast → „Spotify-Episode (MP3)“, Lautstärke schon auf −14 LUFS. Video-Podcast → „Video für Spotify“ (MP4): enthält Kameras und geteilten Bildschirm, genau wie in der Vorschau. Aufnahmen bleiben in diesem Browser gespeichert, bis du sie löschst.' : 'Achtung: Dieser Browser erlaubt keinen dauerhaften Speicher (z. B. privater Modus). Lade deine Aufnahmen herunter, bevor du die Seite schließt.';
     if (!sess.length) { list.innerHTML = `<div class="empty">${icon('tray')}<h3>Noch keine Aufnahmen</h3><p>Drück im Studio auf den roten Knopf. Deine Aufnahmen landen dann hier.</p></div>`; return; }
     list.innerHTML = sess.map(s => {
       const dur = Math.max(0, ...s.tracks.map(t => t.duration || 0)), busy = s.tracks.some(t => t.status === 'recording' || t.status === 'receiving' || t.status === 'processing');
@@ -2232,7 +2349,7 @@ function renderIsland() {
   if (st === 'rec' || st === 'stopping') html = `<span class="rdot"></span><span class="rtime">${fmtTime(Rec.elapsed())}</span><span class="iwave"><i></i><i></i><i></i><i></i><i></i></span>`;
   else if (st === 'starting') html = `<i class="spin"></i><span>Startet …</span>`;
   else if (st === 'paused') html = `<span class="ipause">${icon('pause')}</span><span class="rtime">${fmtTime(Rec.elapsed())}</span><span class="isub">Pausiert</span>`;
-  else html = `<span class="gdot ${S.offline ? 'off' : ''}"></span><span>${S.offline ? 'Solo' : 'Live'}</span><span class="isub">${n} ${n === 1 ? 'Person' : 'Personen'}</span>`;
+  else html = `<span class="gdot ${S.offline ? 'off' : ''}"></span><span>${S.offline ? 'Solo' : 'Live'}</span><span class="isub">${n}<span class="iw"> ${n === 1 ? 'Person' : 'Personen'}</span></span>`;
   el.innerHTML = html;
   $('#island').classList.toggle('paused', st === 'paused');
   islandRefs = { time: el.querySelector('.rtime'), bars: $$('.iwave i', el), sec: -1 };
@@ -2273,9 +2390,159 @@ function enableSheetDrag(sh) {
   for (const el of [head, grab]) { el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); }
 }
 
+/* ---------- Vorschau: genau das Bild, das im Video (und auf Spotify) landet ---------- */
+const preview = {
+  toggle(on) {
+    on = on == null ? !Comp.previewOn : on;
+    const c = $('#compCanvas');
+    if (on) { $('#pipBody').appendChild(c); Comp.setPreview(true); $('#pip').hidden = false; }
+    else { Comp.setPreview(false); $('#pip').hidden = true; document.body.appendChild(c); }
+    $('#bPreview').classList.toggle('on', on);
+    this.sync();
+  },
+  sync() {
+    const pip = $('#pip'); if (!pip) return;
+    const rec = Comp.recording;
+    pip.classList.toggle('rec', rec);
+    $('#pipLbl').textContent = rec ? 'REC – das landet im Video' : 'Vorschau – so sieht dein Video aus';
+  },
+};
+
+/* =====================================================================
+   Einladen per Name
+   Solange jemand angemeldet ist und die Seite offen hat, meldet sich sein
+   Gerät beim Vermittlungs-Server unter einer Kennung an, die aus dem Namen
+   berechnet wird. So kann man ihn per Name finden und einladen.
+   ===================================================================== */
+const Presence = {
+  peer: null, id: null, name: null, retry: null, pending: new Map(), taken: false,
+  async idFor(name) {
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('podstudio-user:' + Auth.norm(name))));
+    return CONFIG.idPrefix + 'u-' + [...h.slice(0, 10)].map(b => b.toString(16).padStart(2, '0')).join('');
+  },
+  async start() {
+    const acc = Auth.current(); if (!acc || !window.Peer || !window.crypto || !crypto.subtle) return;
+    if (this.peer && !this.peer.destroyed && this.name === acc.name) return;
+    this.stop(); this.name = acc.name;
+    const id = await this.idFor(acc.name); this.id = id;
+    let peer; try { peer = new Peer(id, peerOpts()); } catch { return; }
+    this.peer = peer;
+    peer.on('connection', c => this.onConn(c));
+    peer.on('open', () => { this.taken = false; });
+    peer.on('error', e => {
+      if (e.type === 'peer-unavailable') { const t = (String(e.message).match(/peer\s+(\S+)/i) || [])[1], pd = t && this.pending.get(t); if (pd) pd(); return; }
+      if (e.type === 'unavailable-id') { this.taken = true; }
+      if (['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type) && this.peer === peer) {
+        try { peer.destroy(); } catch {} this.peer = null; clearTimeout(this.retry); this.retry = setTimeout(() => this.start(), 30000);
+      }
+    });
+    peer.on('disconnected', () => setTimeout(() => { try { if (!peer.destroyed && peer.disconnected) peer.reconnect(); } catch {} }, 2000));
+  },
+  stop() { clearTimeout(this.retry); if (this.peer) { try { this.peer.destroy(); } catch {} } this.peer = null; this.name = null; },
+  onConn(c) {
+    c.on('data', d => {
+      if (!d || typeof d !== 'object') return;
+      if (d.t === 'ping') { c.send({ t: 'pong', name: myName(), busy: !!S.joined, avatar: myAvatar() }); setTimeout(() => { try { c.close(); } catch {} }, 1500); }
+      else if (d.t === 'invite') {
+        const room = parseCode(d.room); if (!room) return;
+        c.send({ t: 'invite-ok' }); setTimeout(() => { try { c.close(); } catch {} }, 1500);
+        Invites.receive({ room, from: String(d.from || 'Jemand').slice(0, 24), avatar: validAvatar(d.avatar) });
+      }
+    });
+  },
+  // Nachricht an eine Person (per Name) schicken und auf die Antwort warten
+  async dial(name, msg, ms = 8000) {
+    const tid = await this.idFor(name);
+    if (tid === this.id) return { self: true };
+    let peer = this.peer && this.peer.open ? this.peer : null, tmp = null;
+    if (!peer) { tmp = await openPeer(null); peer = tmp; tmp.on('error', e => { if (e.type === 'peer-unavailable') { const pd = this.pending.get(tid); if (pd) pd(); } }); }
+    try {
+      return await new Promise(res => {
+        let done = false, c = null;
+        const finish = v => { if (done) return; done = true; clearTimeout(to); this.pending.delete(tid); try { c && c.close(); } catch {} res(v); };
+        const to = setTimeout(() => finish({ offline: true }), ms);
+        this.pending.set(tid, () => finish({ offline: true }));
+        c = peer.connect(tid, { reliable: true });
+        c.on('open', () => c.send(msg));
+        c.on('data', d => finish(d && typeof d === 'object' ? d : {}));
+        c.on('error', () => finish({ offline: true }));
+      });
+    } finally { if (tmp) setTimeout(() => { try { tmp.destroy(); } catch {} }, 600); }
+  },
+};
+const Contacts = {
+  key() { return 'podstudio-contacts-' + Auth.id(); },
+  list() { if (!Auth.id()) return []; const l = Auth.read(this.key(), []); return Array.isArray(l) ? l : []; },
+  add(c) {
+    if (!Auth.id() || !c || !c.name) return;
+    const k = Auth.norm(c.name); if (!k || k === Auth.norm(myName())) return;
+    const old = this.list().find(x => Auth.norm(x.name) === k);
+    const l = this.list().filter(x => Auth.norm(x.name) !== k);
+    l.unshift({ name: Auth.clean(c.name).slice(0, 24), avatar: validAvatar(c.avatar) || (old && old.avatar) || null, last: Date.now() });
+    Auth.write(this.key(), l.slice(0, 20));
+  },
+  remove(name) { const k = Auth.norm(name); Auth.write(this.key(), this.list().filter(x => Auth.norm(x.name) !== k)); },
+};
+const Invites = {
+  showing: false,
+  async send(name, btn) {
+    name = Auth.clean(name);
+    if (!name) return;
+    if (Auth.norm(name) === Auth.norm(myName())) { dialog({ title: 'Das bist du', message: 'Gib den Namen der Person ein, die du einladen möchtest.' }); return; }
+    if (!S.room || S.offline || !window.Peer) { dialog({ title: 'Offline', message: 'Ohne Verbindung zum Vermittlungs-Server klappt das Einladen nicht. Prüfe dein Internet.' }); return; }
+    if (btn) setBusy(btn, true);
+    let r = { offline: true };
+    try { r = await Presence.dial(name, { t: 'invite', room: S.room, from: myName(), avatar: myAvatar() }); } catch (e) { console.warn(e); }
+    finally { if (btn) setBusy(btn, false); }
+    if (r.t === 'invite-ok') {
+      Contacts.add({ name }); Island.notify(`Einladung an ${name} gesendet`, 'check', 'var(--green)');
+      $('#invName').value = ''; Invite.renderContacts();
+    } else {
+      const a = await dialog({ title: `${name} ist gerade nicht online`, message: 'Einladungen per Name kommen nur an, wenn die Person Podcast Studio geöffnet hat und angemeldet ist. Schick ihr sonst den Link.', buttons: [{ label: 'OK', style: 'cancel' }, { label: 'Link kopieren', style: 'primary' }] });
+      if (a === 1) { try { await navigator.clipboard.writeText(Invite.link()); Island.notify('Link kopiert', 'link', 'var(--blue)'); } catch {} }
+    }
+  },
+  async receive(inv) {
+    if (this.showing || (S.joined && S.room === inv.room)) return;
+    this.showing = true;
+    const title = document.title; document.title = '🔔 Einladung – ' + title;
+    chime();
+    const r = await dialog({ title: `${inv.from} lädt dich ein`, message: S.joined ? `Du bist gerade in einem anderen Studio. Ins Studio ${inv.room} wechseln?` : `Möchtest du jetzt dem Studio ${inv.room} beitreten?`, buttons: [{ label: 'Später', style: 'cancel' }, { label: 'Beitreten', style: 'primary' }] });
+    document.title = title; this.showing = false;
+    if (r !== 1) return;
+    if (S.joined) { await leave(false); if (S.joined) return; }
+    closeSheets();
+    try { history.replaceState(null, '', location.pathname + location.search + '#' + inv.room); } catch {}
+    if (!$('#lobby').classList.contains('show')) showLobbyView(); else setupLobbyText(inv.room);
+    enter(inv.room);
+  },
+};
+function chime() {
+  try {
+    const ctx = ensureCtx(); if (ctx.state !== 'running') return;
+    [880, 1318.5].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i * 0.14; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.55); });
+  } catch {}
+}
+
 const Invite = {
   link() { return location.href.split('#')[0] + '#' + S.room; },
+  renderContacts() {
+    const list = Contacts.list(), box = $('#contacts');
+    $('#contactsWrap').hidden = !list.length;
+    $('#invNames').innerHTML = list.map(c => `<option value="${esc(c.name)}">`).join('');
+    box.innerHTML = list.slice(0, 8).map(c => `<div class="row" data-name="${esc(c.name)}"><span class="mini"></span><span class="lbl">${esc(c.name)}</span><span class="cstate">…</span><span class="stdot"></span><button type="button" class="txtbtn blue" data-inv>Einladen</button></div>`).join('');
+    $$('#contacts .row').forEach((row, i) => paintAvatar(row.querySelector('.mini'), list[i].name, list[i].avatar));
+    // Online-Status abfragen
+    $$('#contacts .row').forEach(async row => {
+      const name = row.dataset.name, st = row.querySelector('.cstate'), dot = row.querySelector('.stdot');
+      let r = { offline: true }; try { r = await Presence.dial(name, { t: 'ping' }, 6000); } catch {}
+      if (!row.isConnected) return;
+      if (r.t === 'pong') { dot.className = 'stdot ' + (r.busy ? 'busy' : 'on'); st.textContent = r.busy ? 'in einem Studio' : 'online'; if (r.avatar) { Contacts.add({ name, avatar: r.avatar }); paintAvatar(row.querySelector('.mini'), name, r.avatar); } }
+      else { dot.className = 'stdot'; st.textContent = 'offline'; }
+    });
+  },
   render() {
+    this.renderContacts();
     $('#invCode').textContent = S.room || '—';
     $('#invLink').value = this.link();
     $('#invShare').hidden = !navigator.share;
@@ -2332,7 +2599,7 @@ function syncSettingsUI() {
 }
 
 function toggleMic() { ensureCtx(); S.micOn = !S.micOn; applyMute(); broadcastState(); updateSelf(); updateControls(); }
-async function toggleCam() { ensureCtx(); try { if (S.camOn) stopCam(); else await startCam(); } catch (e) { mediaError(e, 'Kamera'); } settings.camOn = S.camOn; saveSettings(); }
+async function toggleCam() { ensureCtx(); try { await camQueue(async () => { if (S.camOn) stopCam(); else await startCamNow(); }); } catch (e) { mediaError(e, 'Kamera'); } settings.camOn = S.camOn; saveSettings(); }
 
 /* ---------- Betreten & Verlassen ---------- */
 function setBusy(btn, on) { btn.classList.toggle('loading', on); btn.disabled = on; }
@@ -2341,7 +2608,7 @@ async function enter(code) {
   const btn = $('#startBtn'); setBusy(btn, true);
   try {
     ensureCtx();
-    if (!S.micStream) await initMedia();
+    await initMedia();
     if (!S.micStream) return;
     const acc = Auth.current(); if (!acc) { AuthUI.show('login'); return; }
     settings.name = acc.name; saveSettings();
@@ -2381,6 +2648,7 @@ async function leave(force) {
   } else if (Rec.state === 'rec' || Rec.state === 'paused') await Rec.stop();
   broadcast({ t: 'bye' }); await sleep(150);
   stopScreen(true);
+  if (Comp.previewOn) preview.toggle(false);
   for (const id of [...S.parts.keys()]) removePart(id, 'leave', true);
   try { S.peer && S.peer.destroy(); } catch {}
   S.peer = null; S.myId = null; S.joined = false; S.isHost = false; S.offline = false;
@@ -2470,8 +2738,12 @@ function bind() {
   $('#bInvite').addEventListener('click', () => openSheet('invite'));
   $('#inviteCard').addEventListener('click', () => openSheet('invite'));
   $('#bLib').addEventListener('click', () => Library.open());
+  $('#bPreview').addEventListener('click', () => preview.toggle());
+  $('#pipClose').addEventListener('click', () => preview.toggle(false));
+  $('#invNameForm').addEventListener('submit', e => { e.preventDefault(); Invites.send($('#invName').value, $('#invNameBtn')); });
+  $('#contacts').addEventListener('click', e => { const b = e.target.closest('[data-inv]'); if (!b) return; Invites.send(b.closest('.row').dataset.name, b); });
   $('#bSet').addEventListener('click', () => openSheet('settings'));
-  $('#tapAudio').addEventListener('click', () => { ensureCtx(); $$('#stage video').forEach(v => v.play().catch(() => {})); $('#tapAudio').hidden = true; });
+  $('#tapAudio').addEventListener('click', () => { ensureCtx(); $$('#stage video, #stage audio').forEach(v => v.play().catch(() => {})); $('#tapAudio').hidden = true; });
   $('#stage').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'vis') setScreenInRec(!S.screen.inRec);
@@ -2533,7 +2805,7 @@ function bind() {
   });
 
   document.addEventListener('pointerdown', () => { if (S.ctx && S.ctx.state !== 'running') S.ctx.resume().catch(() => {}); }, true);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.joined) { wake(); if (S.ctx && S.ctx.state !== 'running') S.ctx.resume().catch(() => {}); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; checkCaptureHealth(); if (S.joined) { wake(); if (S.ctx && S.ctx.state !== 'running') S.ctx.resume().catch(() => {}); } });
   window.addEventListener('beforeunload', e => { if (Rec.state !== 'idle' || Transfer.busy()) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('pagehide', () => { if (S.joined) broadcast({ t: 'bye' }); });
   window.addEventListener('hashchange', () => {
@@ -2549,7 +2821,7 @@ function views(name) { for (const v of ['auth', 'lobby', 'studio']) $('#' + v).c
 function showLobbyView() {
   const acc = Auth.current(); if (!acc) return AuthUI.show();
   settings.name = acc.name; saveSettings();
-  views('lobby'); $('#acctName').textContent = acc.name; refreshAvatars();
+  views('lobby'); $('#acctName').textContent = acc.name; refreshAvatars(); Presence.start();
   setupLobbyText(parseCode(location.hash)); updateLobby(); updateControls();
   if (!window.isSecureContext || !navigator.mediaDevices) { $('#secureWarn').hidden = false; return; }
   if (!S.micStream && navigator.permissions) navigator.permissions.query({ name: 'microphone' }).then(st => { if (st.state === 'granted' && !S.micStream && !S.joined && Auth.current()) initMedia(); }).catch(() => {});
@@ -2558,8 +2830,9 @@ async function logout() {
   if (S.joined) { await leave(false); if (S.joined) return; }
   closeSheets();
   if (S.camTrack) stopCam();
+  S.camTried = false;
   if (S.micStream) { S.micStream.getTracks().forEach(t => t.stop()); S.micStream = null; try { S.N.micSrc && S.N.micSrc.disconnect(); } catch {} S.N.micSrc = null; }
-  Auth.logout(); updateLobby();
+  Presence.stop(); Auth.logout(); updateLobby();
   AuthUI.show('login');
 }
 async function deleteAccount() {
@@ -2589,7 +2862,7 @@ async function init() {
 init();
 
 // Für Tests & Entwicklung
-window.PodcastStudio = { S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth, Spotify };
+window.PodcastStudio = { S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth, Spotify, Presence, Contacts, Invites };
 })();
 </script>
 </body>
