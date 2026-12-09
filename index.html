@@ -326,6 +326,10 @@ button.tchip:active{transform:scale(.93)}
 .tmeta{font-size:13px;color:var(--label2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tmeta .live{color:var(--red)}
 .tmeta .warnc{color:var(--orange)}
+.tmeta .okc{color:var(--green)}
+.spotrow{min-height:56px}
+.spotrow .lbl{color:var(--green);font-weight:600;white-space:normal}
+.spotrow .chev{color:var(--label3);width:18px;height:18px}
 .prog{height:4px;border-radius:2px;background:rgba(255,255,255,.14);margin-top:7px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
 .ibtn{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;flex:none;transition:transform .2s var(--spring),background .2s}
@@ -632,6 +636,8 @@ const ICONS = {
   headphones: '<path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.5" height="7" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.8"/>',
   speaker: '<path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.1"/>',
+  upload: '<path d="M12 15.5V4M7.5 8.5L12 4l4.5 4.5M5 20h14"/>',
+  chevron: '<path d="M9.5 6l6 6-6 6"/>',
   key: '<circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2L20 3.5M16.6 6.9l2.6 2.6M14.3 9.2l2 2"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
   logout: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14M10 16.5L5.5 12 10 7.5M5.5 12H15"/>',
@@ -731,6 +737,7 @@ async function fixWebmDuration(first, durMs) {
 }
 async function recoverTracks() {
   for (const t of await DB.all('tracks')) {
+    if (t.status === 'processing') { t.status = 'failed'; t.error = 'Abgebrochen'; await DB.put('tracks', t); continue; }
     if (t.status !== 'recording' && t.status !== 'receiving') continue;
     const cs = await DB.chunks(t.id); const bytes = cs.reduce((a, c) => a + chunkSize(c), 0);
     if (!bytes) { await DB.del('tracks', t.id); continue; }
@@ -1325,7 +1332,7 @@ class PcmWriter {
 }
 class MediaWriter {
   constructor(meta, stream, mime, opts) { this.stream = stream; this.mime = mime; this.opts = opts; this.meta = Object.assign({ id: uid(), owner: Auth.id(), format: 'blob', status: 'recording', created: Date.now(), size: 0, duration: 0 }, meta); this.seq = 0; this.bytes = 0; this.chain = Promise.resolve(); }
-  setType(t) { const m = String(t).split(';')[0]; if (!m) return; this.meta.mime = m; this.meta.ext = m.includes('webm') ? 'webm' : m.includes('mp4') ? 'mp4' : (m.split('/')[1] || 'bin'); }
+  setType(t) { t = String(t); const m = t.split(';')[0]; if (!m) return; this.meta.mime = m; if (/codecs/i.test(t)) this.meta.codecs = t; this.meta.ext = m.includes('webm') ? 'webm' : m.includes('mp4') ? 'mp4' : (m.split('/')[1] || 'bin'); }
   async start() {
     const o = Object.assign({}, this.opts); if (this.mime) o.mimeType = this.mime;
     this.rec = new MediaRecorder(this.stream, o);
@@ -1358,7 +1365,8 @@ async function startVideoMix(session, writers) {
   const vs = Comp.start(W, H);
   const ms = new MediaStream([vs.getVideoTracks()[0], S.N.recDest.stream.getAudioTracks()[0]]);
   const mime = pickMime(['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']);
-  const w = new MediaWriter({ session, kind: 'video', name: `Video-Mix (${H}p)`, who: 'Alle' }, ms, mime, { videoBitsPerSecond: hd ? 10000000 : 6000000, audioBitsPerSecond: 256000 });
+  // Spotify empfiehlt MP4 mit H.264 + AAC und etwa einen Keyframe pro Sekunde
+  const w = new MediaWriter({ session, kind: 'video', name: `Video-Mix (${H}p)`, who: 'Alle', codecs: mime }, ms, mime, { videoBitsPerSecond: hd ? 10000000 : 6000000, audioBitsPerSecond: 256000, videoKeyFrameIntervalDuration: 1000 });
   await w.start(); writers.push(w);
 }
 
@@ -1405,7 +1413,7 @@ const Rec = {
   resume() { if (this.state !== 'paused') return; this.t0 = performance.now(); this.state = 'rec'; this.writers.forEach(w => w.resume()); if (this.mine()) broadcast({ t: 'rec', a: 'resume' }); updateControls(); renderIsland(); },
   async stop() {
     if (this.state === 'idle' || this.state === 'stopping' || this.state === 'starting') return;
-    const mine = this.mine(), dur = this.elapsed();
+    const mine = this.mine(), dur = this.elapsed(), session = this.session;
     this.acc = dur; this.state = 'stopping'; updateControls(); renderIsland();
     if (mine) broadcast({ t: 'rec', a: 'stop' });
     await Promise.all(this.writers.map(w => w.stop(dur).catch(e => console.error(e))));
@@ -1413,7 +1421,7 @@ const Rec = {
     const studio = this.studio, by = this.by;
     this.writers = []; this.studio = null; this.state = 'idle'; this.by = null; this.acc = 0;
     updateControls(); renderIsland(); Library.refreshSoon();
-    if (mine) { Island.notify('Aufnahme gespeichert', 'check', 'var(--green)'); if (S.joined) Library.open(); }
+    if (mine) { Island.notify('Aufnahme gespeichert – Spotify-Datei wird vorbereitet', 'check', 'var(--green)'); if (S.joined) Library.open(); Spotify.make(session, true); }
     else if (studio) {
       const p = S.parts.get(by);
       if (settings.sendStudio && p && p.connected) Transfer.send(p, studio.meta.id);
@@ -1610,10 +1618,157 @@ const Transfer = {
 /* =====================================================================
    Bibliothek
    ===================================================================== */
-const KIND_ORDER = { video: 0, mix: 1, studio: 2 };
+/* =====================================================================
+   Spotify-Export
+   Aus dem Audio-Mix wird eine MP3 (192 kbit/s, Stereo) erzeugt. Vorher wird die
+   Lautheit nach ITU-R BS.1770 gemessen und auf Spotifys Ziel von −14 LUFS gebracht;
+   ein Look-ahead-Limiter hält die Spitzen unter −1,5 dBFS (≈ −1 dBTP).
+   Alles läuft in einem Worker, Stück für Stück – auch bei stundenlangen Aufnahmen.
+   ===================================================================== */
+const LAME_URL = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+const SPOTIFY_TARGET_LUFS = -14;
+function spotifyVideoOk(t) { const c = String(t.codecs || ''); return /mp4/.test(t.mime || '') && /avc1|h264/i.test(c) && /mp4a|aac/i.test(c); }
+function id3Tag(title, artist) {
+  const te = new TextEncoder(), ss = n => [(n >> 21) & 127, (n >> 14) & 127, (n >> 7) & 127, n & 127];
+  const frame = (id, text) => { const body = te.encode(text), f = new Uint8Array(11 + body.length); f.set(te.encode(id), 0); f.set(ss(body.length + 1), 4); f[10] = 3; f.set(body, 11); return f; };
+  const frames = [frame('TIT2', title), frame('TPE1', artist), frame('TALB', 'Podcast Studio')], len = frames.reduce((a, f) => a + f.length, 0);
+  const out = new Uint8Array(10 + len); out.set([0x49, 0x44, 0x33, 4, 0, 0], 0); out.set(ss(len), 6);
+  let o = 10; for (const f of frames) { out.set(f, o); o += f.length; }
+  return out;
+}
+function spotifyWorkerMain() {
+  let ch = 2, sr = 48000, enc = null;
+  const biq = (b0, b1, b2, a1, a2) => ({ b0, b1, b2, a1, a2, x1: 0, x2: 0, y1: 0, y2: 0 });
+  const run = (f, x) => { const y = f.b0 * x + f.b1 * f.x1 + f.b2 * f.x2 - f.a1 * f.y1 - f.a2 * f.y2; f.x2 = f.x1; f.x1 = x; f.y2 = f.y1; f.y1 = y; return y; };
+  function kweight(fs) {
+    let f0 = 1681.974450955533, G = 3.999843853973347, Q = 0.7071752369554196, K = Math.tan(Math.PI * f0 / fs);
+    const Vh = Math.pow(10, G / 20), Vb = Math.pow(Vh, 0.4996667741545416), a0 = 1 + K / Q + K * K;
+    const shelf = biq((Vh + Vb * K / Q + K * K) / a0, 2 * (K * K - Vh) / a0, (Vh - Vb * K / Q + K * K) / a0, 2 * (K * K - 1) / a0, (1 - K / Q + K * K) / a0);
+    f0 = 38.13547087602444; Q = 0.5003270373238773; K = Math.tan(Math.PI * f0 / fs);
+    const d = 1 + K / Q + K * K;
+    return [shelf, biq(1, -2, 1, 2 * (K * K - 1) / d, (1 - K / Q + K * K) / d)];
+  }
+  // Lautheitsmessung nach ITU-R BS.1770 (400-ms-Blöcke, 75 % Überlappung, absolute + relative Schwelle)
+  let M = null;
+  const mInit = nch => { M = { nch, f: Array.from({ length: nch }, () => kweight(sr)), subLen: Math.round(sr * 0.1), acc: 0, cnt: 0, subs: [], peak: 0 }; };
+  const mFrame = (a, b) => {
+    const ax = a < 0 ? -a : a; if (ax > M.peak) M.peak = ax;
+    let y = run(M.f[0][1], run(M.f[0][0], a)); M.acc += y * y;
+    if (M.nch > 1) { const bx = b < 0 ? -b : b; if (bx > M.peak) M.peak = bx; y = run(M.f[1][1], run(M.f[1][0], b)); M.acc += y * y; }
+    if (++M.cnt === M.subLen) { M.subs.push(M.acc / M.subLen); M.acc = 0; M.cnt = 0; }
+  };
+  const mEnd = () => {
+    if (M.cnt > M.subLen / 2) M.subs.push(M.acc / M.cnt);
+    const subs = M.subs, blocks = [];
+    for (let j = 3; j < subs.length; j++) blocks.push((subs[j - 3] + subs[j - 2] + subs[j - 1] + subs[j]) / 4);
+    if (!blocks.length && subs.length) blocks.push(subs.reduce((a, b) => a + b, 0) / subs.length);
+    const L = v => -0.691 + 10 * Math.log10(v), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const g1 = blocks.filter(v => L(v) > -70);
+    let lufs = -Infinity;
+    if (g1.length) { const relGate = L(mean(g1)) - 10, g2 = g1.filter(v => L(v) > relGate); if (g2.length) lufs = L(mean(g2)); }
+    return { lufs, peak: M.peak };
+  };
+  // Look-ahead-Limiter (5 ms Vorschau, 1,5 ms Attack, 100 ms Release), Stereo gekoppelt
+  let Lm = null;
+  const lInit = (gain, C) => { const La = Math.max(1, Math.round(sr * 0.005)), W = La + 1; Lm = { gain, C, La, W, N: W + 1, idx: new Float64Array(W + 1), val: new Float32Array(W + 1), h: 0, t: 0, bl: new Float32Array(La), br: new Float32Array(La), pos: 0, n: 0, env: 1, skip: La, atk: 1 - Math.exp(-1 / (sr * 0.0015)), rel: 1 - Math.exp(-1 / (sr * 0.1)) }; };
+  const lRun = (p, flush) => {
+    const q = Lm, src = flush ? new Int16Array(q.La * ch) : p, frames = src.length / ch, Lo = new Float32Array(frames), Ro = new Float32Array(frames), N = q.N, C = q.C;
+    for (let i = 0, k = 0; i < frames; i++, k += ch) {
+      const l = src[k] / 32768 * q.gain, r = (ch > 1 ? src[k + 1] : src[k]) / 32768 * q.gain;
+      const a = Math.max(l < 0 ? -l : l, r < 0 ? -r : r), need = a > C ? C / a : 1;
+      while (q.t > q.h && q.val[(q.t - 1) % N] >= need) q.t--;
+      q.idx[q.t % N] = q.n; q.val[q.t % N] = need; q.t++;
+      while (q.idx[q.h % N] <= q.n - q.W) q.h++;
+      q.n++;
+      const target = q.val[q.h % N];
+      q.env += (target - q.env) * (target < q.env ? q.atk : q.rel);
+      const ol = q.bl[q.pos], or = q.br[q.pos]; q.bl[q.pos] = l; q.br[q.pos] = r; q.pos = (q.pos + 1) % q.La;
+      const yl = ol * q.env, yr = or * q.env;
+      Lo[i] = yl > C ? C : yl < -C ? -C : yl; Ro[i] = yr > C ? C : yr < -C ? -C : yr;
+    }
+    const s = Math.min(q.skip, frames); q.skip -= s;
+    return s ? [Lo.subarray(s), Ro.subarray(s)] : [Lo, Ro];
+  };
+  const toI16 = f => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) o[i] = f[i] * 32767; return o; };
+  self.onmessage = e => {
+    const m = e.data;
+    try {
+      if (m.t === 'init') { ch = m.ch; sr = m.sr; self.postMessage({ t: 'ok' }); }
+      // 1) Original messen
+      else if (m.t === 'mInit') { mInit(ch); self.postMessage({ t: 'ok' }); }
+      else if (m.t === 'm') { const p = m.pcm, frames = p.length / ch; for (let i = 0, k = 0; i < frames; i++, k += ch) mFrame(p[k] / 32768, ch > 1 ? p[k + 1] / 32768 : 0); self.postMessage({ t: 'ok' }); }
+      else if (m.t === 'mEnd') self.postMessage(Object.assign({ t: 'measured' }, mEnd()));
+      // 2) Probelauf: Verstärkung + Limiter anwenden und das Ergebnis messen
+      else if (m.t === 'sInit') { lInit(m.gain, m.ceiling); mInit(2); self.postMessage({ t: 'ok' }); }
+      else if (m.t === 's' || m.t === 'sEnd') { const [l, r] = lRun(m.pcm, m.t === 'sEnd'); for (let i = 0; i < l.length; i++) mFrame(l[i], r[i]); self.postMessage(m.t === 'sEnd' ? Object.assign({ t: 'measured' }, mEnd()) : { t: 'ok' }); }
+      // 3) Endgültig: Verstärkung + Limiter + MP3
+      else if (m.t === 'eInit') { if (!self.lamejs) importScripts(m.lib); lInit(m.gain, m.ceiling); enc = new self.lamejs.Mp3Encoder(2, sr, m.kbps); self.postMessage({ t: 'ok' }); }
+      else if (m.t === 'e' || m.t === 'eEnd') {
+        const [l, r] = lRun(m.pcm, m.t === 'eEnd');
+        const parts = [enc.encodeBuffer(toI16(l), toI16(r))];
+        if (m.t === 'eEnd') parts.push(enc.flush());
+        const len = parts.reduce((x, b) => x + b.length, 0), data = new Uint8Array(len); let o = 0;
+        for (const b of parts) { data.set(new Uint8Array(b.buffer, b.byteOffset, b.length), o); o += b.length; }
+        self.postMessage({ t: 'mp3', data }, [data.buffer]);
+      }
+    } catch (err) { self.postMessage({ t: 'err', msg: String(err && err.message || err) }); }
+  };
+}
+const Spotify = {
+  running: new Set(), url: null,
+  async make(session, auto) {
+    if (!session || this.running.has(session)) return;
+    const all = await DB.all('tracks');
+    const src = all.find(t => t.session === session && t.kind === 'mix' && t.format === 'pcm' && t.status !== 'recording');
+    if (!src) { if (!auto) dialog({ title: 'Kein Audio-Mix', message: 'Für diese Aufnahme gibt es keinen Audio-Mix, aus dem die Spotify-Datei entstehen kann.' }); return; }
+    this.running.add(session);
+    for (const old of all.filter(t => t.session === session && t.kind === 'spotify')) { await DB.delChunks(old.id); await DB.del('tracks', old.id); }
+    const meta = { id: uid(), owner: src.owner || Auth.id(), session, kind: 'spotify', name: 'Spotify-Episode (MP3)', who: 'Alle', format: 'blob', mime: 'audio/mpeg', ext: 'mp3', status: 'processing', created: src.created, size: 0, duration: src.duration };
+    await DB.put('tracks', meta); Library.prog.set(meta.id, 0); Library.refreshSoon();
+    if (!this.url) this.url = URL.createObjectURL(new Blob(['(' + spotifyWorkerMain.toString() + ')()'], { type: 'text/javascript' }));
+    let w = null;
+    try {
+      w = new Worker(this.url);
+      const call = (msg, tr) => new Promise((res, rej) => { w.onmessage = e => e.data.t === 'err' ? rej(new Error(e.data.msg)) : res(e.data); w.onerror = ev => { ev.preventDefault && ev.preventDefault(); rej(new Error(ev.message || 'Worker-Fehler')); }; w.postMessage(msg, tr || []); });
+      const chunks = await DB.chunks(src.id), n = Math.max(1, chunks.length), ch = src.channels || 2, sr = src.sampleRate || 48000;
+      const pcm = async c => { const ab = await (c.data.arrayBuffer ? c.data.arrayBuffer() : new Response(c.data).arrayBuffer()); return new Int16Array(ab, 0, Math.floor(ab.byteLength / (2 * ch)) * ch); };
+      await call({ t: 'init', sr, ch });
+      const each = async (t, from, to) => { for (let i = 0; i < chunks.length; i++) { const d = await pcm(chunks[i]); const r = await call({ t, pcm: d }, [d.buffer]); if (t === 'e') await put(r.data); if (i % 4 === 0) Library.setProgress(meta.id, from + (to - from) * i / n); } };
+      let seq = 0, bytes = 0;
+      const put = async u8 => { if (!u8 || !u8.byteLength) return; await DB.put('chunks', { track: meta.id, seq: seq++, data: new Blob([u8]) }); bytes += u8.byteLength; };
+      // 1) Lautheit des Originals messen
+      await call({ t: 'mInit' }); await each('m', 0, 0.25);
+      const { lufs, peak } = await call({ t: 'mEnd' });
+      const ceiling = Math.pow(10, -1.5 / 20), T = SPOTIFY_TARGET_LUFS;
+      let gainDb = isFinite(lufs) ? Math.max(-30, Math.min(24, T - lufs)) : 0;
+      // 2) Wenn der Limiter eingreift, sinkt die Lautheit etwas: Ergebnis probehalber messen und nachjustieren (max. 2×)
+      for (let it = 0; it < 2 && isFinite(lufs) && peak * Math.pow(10, gainDb / 20) > ceiling; it++) {
+        await call({ t: 'sInit', gain: Math.pow(10, gainDb / 20), ceiling }); await each('s', 0.25 + it * 0.17, 0.42 + it * 0.17);
+        const r = await call({ t: 'sEnd' }), err = T - r.lufs;
+        if (!isFinite(r.lufs) || Math.abs(err) < 0.3) break;
+        gainDb = Math.max(-30, Math.min(30, gainDb + Math.max(-6, Math.min(6, err))));
+      }
+      // 3) MP3 schreiben (+0,27 dB gleicht die feste Pegelabsenkung des MP3-Encoders aus)
+      await call({ t: 'eInit', lib: LAME_URL, gain: Math.pow(10, (gainDb + 0.27) / 20), ceiling, kbps: 192 });
+      await put(id3Tag('Podcast ' + fmtDate(src.created), myName()));
+      await each('e', 0.6, 1);
+      await put((await call({ t: 'eEnd' })).data);
+      Object.assign(meta, { status: 'done', size: bytes, lufsIn: lufs, gainDb, targetLufs: SPOTIFY_TARGET_LUFS, kbps: 192 });
+      await DB.put('tracks', meta);
+      Island.notify('Spotify-Episode ist fertig', 'check', 'var(--green)');
+    } catch (e) {
+      console.error('Spotify-Export', e);
+      Object.assign(meta, { status: 'failed', error: String(e && e.message || e) }); await DB.put('tracks', meta); await DB.delChunks(meta.id);
+      if (!auto) dialog({ title: 'Spotify-Datei fehlgeschlagen', message: 'Die MP3 konnte nicht erstellt werden. Prüfe deine Internetverbindung (der MP3-Encoder wird einmalig geladen) und versuche es erneut.' });
+      else Island.notify('Spotify-Datei fehlgeschlagen – in „Aufnahmen“ erneut versuchen', 'x', 'var(--red)');
+    } finally { if (w) w.terminate(); this.running.delete(session); Library.prog.delete(meta.id); Library.refreshSoon(); }
+  },
+};
+
+const KIND_ORDER = { spotify: -1, video: 0, mix: 1, studio: 2 };
 function stamp(ts) { const d = new Date(ts), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`; }
 function fileName(t, sessTs) {
-  const kind = t.kind === 'video' ? 'Video-Mix' : t.kind === 'mix' ? 'Audio-Mix' : 'Studio-Spur_' + (t.who || 'Gast');
+  const kind = t.kind === 'spotify' ? 'Spotify-Episode' : t.kind === 'video' ? 'Video-Mix' : t.kind === 'mix' ? 'Audio-Mix' : 'Studio-Spur_' + (t.who || 'Gast');
   return `Podcast_${stamp(sessTs || t.created)}_${kind}.${t.ext || 'bin'}`.replace(/[^\p{L}\p{N}._ -]/gu, '_');
 }
 const Library = {
@@ -1627,11 +1782,15 @@ const Library = {
     if (pct) pct.textContent = Math.round(frac * 100) + ' %'; if (bar) bar.style.width = (frac * 100).toFixed(1) + '%';
   },
   row(t) {
-    const busy = t.status === 'recording' || t.status === 'receiving';
-    const ic = t.kind === 'video' ? 'cam' : t.kind === 'mix' ? 'wave' : 'mic';
-    const col = t.kind === 'video' ? 'var(--blue)' : t.kind === 'mix' ? 'var(--purple)' : 'var(--orange)';
+    if (t.kind === 'spotify' && t.status === 'failed') return `<button type="button" class="row rowbtn spotrow" data-act="spotify"><span class="ricon" style="--c:var(--orange)">${icon('upload')}</span><span class="lbl" style="color:var(--orange)">Spotify-Datei fehlgeschlagen – erneut versuchen</span>${icon('chevron', 'chev')}</button>`;
+    const busy = t.status === 'recording' || t.status === 'receiving' || t.status === 'processing';
+    const ic = t.kind === 'spotify' ? 'upload' : t.kind === 'video' ? 'cam' : t.kind === 'mix' ? 'wave' : 'mic';
+    const col = t.kind === 'spotify' ? 'var(--green)' : t.kind === 'video' ? 'var(--blue)' : t.kind === 'mix' ? 'var(--purple)' : 'var(--orange)';
     let meta, prog = '';
     if (t.status === 'recording') meta = '<span class="live">● Wird aufgenommen</span>';
+    else if (t.status === 'processing') { const f = this.prog.get(t.id) || 0; meta = `Wird für Spotify vorbereitet … <b class="pct">${Math.round(f * 100)} %</b>`; prog = `<div class="prog"><i style="width:${(f * 100).toFixed(1)}%;background:var(--green)"></i></div>`; }
+    else if (t.kind === 'spotify') meta = ['<span class="okc">✓ Bereit für Spotify</span>', t.duration ? fmtTime(t.duration) : '', fmtSize(t.size), 'MP3'].filter(Boolean).join(' · ');
+    else if (t.kind === 'video' && t.status === 'done') meta = [spotifyVideoOk(t) ? '<span class="okc">✓ Spotify-Video</span>' : '<span class="warnc" title="Spotify empfiehlt MP4 mit H.264 und AAC">Format für Spotify nicht ideal</span>', t.duration ? fmtTime(t.duration) : '', fmtSize(t.size), esc((t.ext || '').toUpperCase())].filter(Boolean).join(' · ');
     else if (t.status === 'receiving') { const f = this.prog.get(t.id) || 0; meta = `Empfange von ${esc(t.from || '')} … <b class="pct">${Math.round(f * 100)} %</b>`; prog = `<div class="prog"><i style="width:${(f * 100).toFixed(1)}%"></i></div>`; }
     else meta = [t.status === 'partial' ? '<span class="warnc">Unvollständig</span>' : t.status === 'recovered' ? '<span class="warnc">Wiederhergestellt</span>' : '', t.duration ? fmtTime(t.duration) : '', fmtSize(t.size), esc((t.ext || '').toUpperCase())].filter(Boolean).join(' · ');
     const shareIc = isTouch && navigator.canShare ? 'share' : 'download';
@@ -1645,11 +1804,13 @@ const Library = {
     for (const t of tracks) { if (!map.has(t.session)) map.set(t.session, []); map.get(t.session).push(t); }
     const sess = [...map.entries()].map(([id, ts]) => ({ id, tracks: ts.sort((a, b) => (KIND_ORDER[a.kind] - KIND_ORDER[b.kind]) || String(a.who).localeCompare(String(b.who))), created: Math.min(...ts.map(t => t.created || Date.now())) })).sort((a, b) => b.created - a.created);
     this.sessTs = new Map(sess.map(s => [s.id, s.created]));
-    $('#libFoot').textContent = DB.persistent ? 'Aufnahmen bleiben in diesem Browser gespeichert, bis du sie löschst. Lade sie herunter, um sie zu schneiden oder zu veröffentlichen.' : 'Achtung: Dieser Browser erlaubt keinen dauerhaften Speicher (z. B. privater Modus). Lade deine Aufnahmen herunter, bevor du die Seite schließt.';
+    $('#libFoot').textContent = DB.persistent ? 'Für Spotify: Lade die „Spotify-Episode (MP3)“ hoch – Lautstärke ist schon auf Spotifys Ziel (−14 LUFS) eingestellt. Für einen Video-Podcast nimmst du den Video-Mix (MP4). Aufnahmen bleiben in diesem Browser gespeichert, bis du sie löschst.' : 'Achtung: Dieser Browser erlaubt keinen dauerhaften Speicher (z. B. privater Modus). Lade deine Aufnahmen herunter, bevor du die Seite schließt.';
     if (!sess.length) { list.innerHTML = `<div class="empty">${icon('tray')}<h3>Noch keine Aufnahmen</h3><p>Drück im Studio auf den roten Knopf. Deine Aufnahmen landen dann hier.</p></div>`; return; }
     list.innerHTML = sess.map(s => {
-      const dur = Math.max(0, ...s.tracks.map(t => t.duration || 0)), busy = s.tracks.some(t => t.status === 'recording' || t.status === 'receiving');
-      return `<div class="sess" data-s="${esc(s.id)}"><div class="sess-head"><div><b>${esc(fmtDate(s.created))}</b><span>${dur ? fmtTime(dur) + ' · ' : ''}${s.tracks.length} ${s.tracks.length === 1 ? 'Datei' : 'Dateien'}</span></div>${busy ? '' : `<button class="txtbtn blue" data-act="all">Alle laden</button><button class="ibtn" data-act="delsess" aria-label="Aufnahme löschen">${icon('trash')}</button>`}</div><div class="group">${s.tracks.map(t => this.row(t)).join('')}</div></div>`;
+      const dur = Math.max(0, ...s.tracks.map(t => t.duration || 0)), busy = s.tracks.some(t => t.status === 'recording' || t.status === 'receiving' || t.status === 'processing');
+      const canSpot = !s.tracks.some(t => t.kind === 'spotify') && s.tracks.some(t => t.kind === 'mix' && t.format === 'pcm' && t.status !== 'recording');
+      const spotBtn = canSpot ? `<button type="button" class="row rowbtn spotrow" data-act="spotify"><span class="ricon" style="--c:var(--green)">${icon('upload')}</span><span class="lbl">Für Spotify vorbereiten</span>${icon('chevron', 'chev')}</button>` : '';
+      return `<div class="sess" data-s="${esc(s.id)}"><div class="sess-head"><div><b>${esc(fmtDate(s.created))}</b><span>${dur ? fmtTime(dur) + ' · ' : ''}${s.tracks.length} ${s.tracks.length === 1 ? 'Datei' : 'Dateien'}</span></div>${busy ? '' : `<button class="txtbtn blue" data-act="all">Alle laden</button><button class="ibtn" data-act="delsess" aria-label="Aufnahme löschen">${icon('trash')}</button>`}</div><div class="group">${spotBtn}${s.tracks.map(t => this.row(t)).join('')}</div></div>`;
     }).join('');
   },
   closePreview() { if (this.preview) { try { this.preview.el.remove(); URL.revokeObjectURL(this.preview.url); } catch {} this.preview = null; } },
@@ -2253,6 +2414,7 @@ function bind() {
   $('#segMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.recMode = b.dataset.v; saveSettings(); syncSettingsUI(); });
   $('#libList').addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'spotify') { Spotify.make(b.closest('.sess').dataset.s, false); return; }
     if (b.dataset.act === 'all' || b.dataset.act === 'delsess') {
       const sid = b.closest('.sess').dataset.s, accIds = new Set(Auth.list().map(a => a.id)), me = Auth.id();
       const ts = (await DB.all('tracks')).filter(t => t.session === sid && (!t.owner || t.owner === me || !accIds.has(t.owner)));
@@ -2327,7 +2489,7 @@ async function init() {
 init();
 
 // Für Tests & Entwicklung
-window.PodcastStudio = { S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth };
+window.PodcastStudio = { S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth, Spotify };
 })();
 </script>
 </body>
