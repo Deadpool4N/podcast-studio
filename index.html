@@ -125,7 +125,13 @@ body.in-studio .ambient i{animation-play-state:paused;opacity:.55}
 .row.pick{width:100%;background:none;border:0;color:#fff;text-align:left;cursor:pointer;font-size:17px}
 .row.pick.sel{background:rgba(255,255,255,.08)}
 .row.pick svg{color:var(--blue);width:20px;height:20px;stroke-width:2.4}
-.mini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+.mini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none;background-size:cover;background-position:center}
+.disc.hasimg,.mini.hasimg{background-size:cover!important;background-position:center!important}
+.avbtn{position:relative;width:40px;height:40px;border:0;padding:0;border-radius:50%;flex:none;cursor:pointer;background:none}
+.avbtn .mini{width:40px;height:40px;font-size:14px}
+.avbtn .cambadge{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--blue);display:grid;place-items:center;box-shadow:0 0 0 2px #1c1c1e;color:#fff}
+.avbtn .cambadge svg{width:12px;height:12px;stroke-width:2.6}
+.sfxadd{margin:4px 0 12px}
 .rowbtn{width:100%;background:none;border:0;color:#fff;text-align:left;cursor:pointer}
 .rowbtn.danger .lbl{color:var(--red)}
 .pwdone{display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -436,7 +442,7 @@ button.tchip:active{transform:scale(.93)}
 
     <div class="lobby-form">
       <div class="group">
-        <div class="row"><span class="ricon" style="--c:var(--gray)" data-icon="person"></span><span class="lbl" id="acctName"></span><button type="button" class="txtbtn blue" id="logoutBtn">Abmelden</button></div>
+        <div class="row"><button type="button" class="avbtn" id="avatarBtn" title="Profilbild ändern" aria-label="Profilbild ändern"><span class="mini" id="lobbyAvatar"></span><span class="cambadge" data-icon="plus"></span></button><span class="lbl" id="acctName"></span><button type="button" class="txtbtn blue" id="logoutBtn">Abmelden</button></div>
         <label class="row"><span class="ricon" style="--c:var(--red)" data-icon="mic"></span><span class="lbl">Mikrofon</span><select id="micSel" class="sel"><option>Standard</option></select></label>
         <label class="row"><span class="ricon" style="--c:var(--green)" data-icon="cam"></span><span class="lbl">Kamera</span><select id="camSel" class="sel"><option>Standard</option></select></label>
         <label class="row"><span class="ricon" style="--c:var(--indigo)" data-icon="headphones"></span><span class="lbl">Kopfhörer-Modus</span><input type="checkbox" class="switch" id="studioSw"></label>
@@ -445,6 +451,7 @@ button.tchip:active{transform:scale(.93)}
       <div class="warn" id="secureWarn" hidden>Kamera &amp; Mikrofon funktionieren nur über eine sichere Verbindung (HTTPS). Lade die Datei auf deine Webseite oder öffne sie lokal in Chrome.</div>
       <button class="btn-primary" id="startBtn"><span data-icon="wave"></span><span id="startLbl">Studio öffnen</span></button>
       <button class="btn-glass big" id="libLink"><span data-icon="tray"></span>Aufnahmen ansehen</button>
+      <button class="btn-glass big" id="sfxLobby"><span data-icon="pads"></span>Soundboard &amp; eigene Sounds</button>
       <div class="codejoin">
         <input id="codeIn" class="pillfield" placeholder="Raum-Code, z. B. kx7-m2p" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button class="btn-glass" id="codeBtn">Beitreten</button>
@@ -479,7 +486,7 @@ button.tchip:active{transform:scale(.93)}
     <button class="rbtn" id="bScreen"></button>
     <button class="recbtn" id="bRec" aria-label="Aufnahme"><i></i></button>
     <button class="rbtn pausebtn" id="bPause"></button>
-    <button class="rbtn" id="bSfx" title="Sounds" aria-label="Sounds"></button>
+    <button class="rbtn" id="bSfx" title="Soundboard (eigene Sounds)" aria-label="Soundboard"></button>
     <button class="rbtn danger" id="bLeave" title="Studio verlassen" aria-label="Studio verlassen"></button>
   </nav>
 </section>
@@ -489,8 +496,9 @@ button.tchip:active{transform:scale(.93)}
 
 <section class="sheet" id="sheet-sounds" aria-label="Sounds">
   <div class="grabber"></div>
-  <div class="sheet-head"><button class="txtbtn" id="sfxEdit">Bearbeiten</button><h2>Sounds</h2><button class="xbtn" data-close aria-label="Schließen"><span data-icon="x"></span></button></div>
+  <div class="sheet-head"><button class="txtbtn" id="sfxEdit">Bearbeiten</button><h2>Soundboard</h2><button class="xbtn" data-close aria-label="Schließen"><span data-icon="x"></span></button></div>
   <div class="sheet-body">
+    <button class="btn-glass big sfxadd" id="sfxAdd"><span data-icon="plus"></span>Eigenen Sound hinzufügen</button>
     <div class="pads" id="pads"></div>
     <div class="group"><div class="volrow"><span class="ricon" style="--c:var(--pink)" data-icon="speaker"></span><input type="range" class="slider" id="sfxVol" min="0" max="1" step="0.01" aria-label="Lautstärke der Sounds"></div></div>
     <p class="foot">Sounds hören alle im Raum, und sie landen in der Aufnahme. Am Computer spielen die Tasten 1–9 die Sounds ab. Eigene Sounds: MP3, WAV, M4A, OGG …</p>
@@ -520,6 +528,8 @@ button.tchip:active{transform:scale(.93)}
     <div class="group-title">Konto</div>
     <div class="group">
       <div class="row"><span class="mini" id="setAvatar"></span><span class="lbl" id="setAcct"></span></div>
+      <button type="button" class="row rowbtn" id="setAvChange"><span class="ricon" style="--c:var(--teal)" data-icon="photo"></span><span class="lbl" id="setAvLbl">Profilbild hinzufügen</span></button>
+      <button type="button" class="row rowbtn danger" id="setAvRemove" hidden><span class="ricon" style="--c:var(--gray)" data-icon="x"></span><span class="lbl">Profilbild entfernen</span></button>
       <button type="button" class="row rowbtn" id="setLogout"><span class="ricon" style="--c:var(--blue)" data-icon="logout"></span><span class="lbl">Abmelden</span></button>
       <button type="button" class="row rowbtn danger" id="setDelete"><span class="ricon" style="--c:var(--red)" data-icon="trash"></span><span class="lbl">Konto löschen</span></button>
     </div>
@@ -559,6 +569,7 @@ button.tchip:active{transform:scale(.93)}
   <div class="sheet-body"><div id="libList"></div><p class="foot" id="libFoot"></p></div>
 </section>
 
+<input type="file" id="avatarFile" accept="image/*" hidden>
 <canvas id="compCanvas" width="1920" height="1080"></canvas>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
@@ -636,6 +647,8 @@ const ICONS = {
   headphones: '<path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.5" height="7" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.8"/>',
   speaker: '<path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.1"/>',
+  pads: '<rect x="3.5" y="3.5" width="7.25" height="7.25" rx="2"/><rect x="13.25" y="3.5" width="7.25" height="7.25" rx="2"/><rect x="3.5" y="13.25" width="7.25" height="7.25" rx="2"/><path d="M19.5 13.5v5"/><circle cx="17.5" cy="18.6" r="2"/>',
+  photo: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 15.5l-5-5L6 19"/>',
   upload: '<path d="M12 15.5V4M7.5 8.5L12 4l4.5 4.5M5 20h14"/>',
   chevron: '<path d="M9.5 6l6 6-6 6"/>',
   key: '<circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2L20 3.5M16.6 6.9l2.6 2.6M14.3 9.2l2 2"/>',
@@ -670,7 +683,7 @@ const myName = () => settings.name || 'Ich';
    ===================================================================== */
 const DB = (() => {
   let db = null;
-  const mem = { tracks: new Map(), chunks: new Map(), sounds: new Map() };
+  const mem = { tracks: new Map(), chunks: new Map(), sounds: new Map(), kv: new Map() };
   const ck = (t, s) => t + '|' + String(s).padStart(9, '0');
   const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   const store = (n, m = 'readonly') => db.transaction(n, m).objectStore(n);
@@ -678,15 +691,21 @@ const DB = (() => {
     async open() {
       try {
         db = await new Promise((res, rej) => {
-          const r = indexedDB.open('podcast-studio', 1);
-          r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('tracks', { keyPath: 'id' }); d.createObjectStore('chunks', { keyPath: ['track', 'seq'] }); d.createObjectStore('sounds', { keyPath: 'id' }); };
+          const r = indexedDB.open('podcast-studio', 2);
+          r.onupgradeneeded = () => {
+            const d = r.result, has = n => d.objectStoreNames.contains(n);
+            if (!has('tracks')) d.createObjectStore('tracks', { keyPath: 'id' });
+            if (!has('chunks')) d.createObjectStore('chunks', { keyPath: ['track', 'seq'] });
+            if (!has('sounds')) d.createObjectStore('sounds', { keyPath: 'id' });
+            if (!has('kv')) d.createObjectStore('kv', { keyPath: 'k' });
+          };
           r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
           setTimeout(() => rej(new Error('timeout')), 4000);
         });
       } catch (e) { console.warn('IndexedDB nicht verfügbar – Speicher nur bis zum Schließen', e); db = null; }
     },
     get persistent() { return !!db; },
-    async put(n, v) { if (!db) { if (n === 'chunks') mem.chunks.set(ck(v.track, v.seq), v); else mem[n].set(v.id, v); return; } return req(store(n, 'readwrite').put(v)); },
+    async put(n, v) { if (!db) { if (n === 'chunks') mem.chunks.set(ck(v.track, v.seq), v); else mem[n].set(n === 'kv' ? v.k : v.id, v); return; } return req(store(n, 'readwrite').put(v)); },
     async get(n, k) { if (!db) return mem[n].get(k); return req(store(n).get(k)); },
     async all(n) { if (!db) return [...mem[n].values()]; return req(store(n).getAll()); },
     async del(n, k) { if (!db) { mem[n].delete(k); return; } return req(store(n, 'readwrite').delete(k)); },
@@ -1067,7 +1086,7 @@ function bindScreenCall(p, call) {
 function send(p, msg) { if (p && p.conn && p.connected && p.conn.open) { try { p.conn.send(msg); } catch (e) { console.warn(e); } } }
 function broadcast(msg) { for (const p of S.parts.values()) send(p, msg); }
 function hello() {
-  const h = { t: 'hello', name: myName(), micOn: S.micOn, camOn: S.camOn, screen: S.screen ? { inRec: S.screen.inRec } : null };
+  const h = { t: 'hello', name: myName(), avatar: myAvatar(), micOn: S.micOn, camOn: S.camOn, screen: S.screen ? { inRec: S.screen.inRec } : null };
   if (Rec.state !== 'idle' && Rec.mine()) h.rec = { session: Rec.session, elapsed: Rec.elapsed(), paused: Rec.state === 'paused' };
   return h;
 }
@@ -1078,7 +1097,7 @@ function onData(p, d) {
   switch (d.t) {
     case 'hello': {
       const first = !p.greeted; p.greeted = true;
-      p.name = String(d.name || 'Gast').slice(0, 24); p.micOn = d.micOn !== false; p.camOn = !!d.camOn;
+      p.name = String(d.name || 'Gast').slice(0, 24); p.micOn = d.micOn !== false; p.camOn = !!d.camOn; p.avatar = validAvatar(d.avatar);
       if (d.screen) p.screenInRec = d.screen.inRec !== false;
       updatePart(p); updateScreenBadge(p); layout(); renderIsland();
       if (first) Island.notify(`${p.name} ist im Studio`, 'personAdd', 'var(--green)');
@@ -1087,6 +1106,7 @@ function onData(p, d) {
     }
     case 'roster': (d.peers || []).forEach(x => x && x.id && connectTo(x.id)); break;
     case 'state': p.micOn = d.micOn !== false; p.camOn = !!d.camOn; if (d.name) p.name = String(d.name).slice(0, 24); updatePart(p); break;
+    case 'avatar': p.avatar = validAvatar(d.url); updatePart(p); break;
     case 'screen': p.screenInRec = d.inRec !== false; if (d.active === false) hideRemoteScreen(p); else updateScreenBadge(p); break;
     case 'rec':
       if (d.a === 'start') { if (Rec.state === 'idle') Rec.guestStart(p, { session: d.session, elapsed: 0 }); }
@@ -1124,9 +1144,9 @@ function paintTile(t, o) {
   t.el.classList.toggle('cam', !!o.cam); t.el.classList.toggle('muted', !o.mic);
   t.el.classList.toggle('connecting', !!o.connecting); t.el.classList.toggle('unstable', !!o.unstable && !o.connecting);
   t.el.classList.toggle('mirror', !!o.mirror);
-  t.nm.textContent = o.label || o.name; t.ini.textContent = initials(o.name);
+  t.nm.textContent = o.label || o.name;
   if (o.unstable && !o.connecting) t.st.textContent = 'Verbindung instabil …'; else t.st.textContent = 'Verbinde …';
-  const [a, b] = nameColors(o.name); t.disc.style.background = `linear-gradient(160deg, ${a}, ${b})`;
+  paintAvatar(t.disc, o.name, o.avatar);
 }
 function addPart(id, name) {
   let p = S.parts.get(id);
@@ -1138,10 +1158,10 @@ function addPart(id, name) {
   updatePart(p); layout(); renderIsland();
   return p;
 }
-function updatePart(p) { paintTile(p.tile, { name: p.name, cam: p.camOn && p.stream, mic: p.micOn, connecting: !p.stream || !p.connected, unstable: p.unstable }); }
+function updatePart(p) { paintTile(p.tile, { name: p.name, avatar: p.avatar, cam: p.camOn && p.stream, mic: p.micOn, connecting: !p.stream || !p.connected, unstable: p.unstable }); }
 function updateSelf() {
   if (!S.me.tile) return;
-  paintTile(S.me.tile, { name: myName(), label: myName() + ' (Du)', cam: S.camOn && S.camTrack, mic: S.micOn, mirror: S.mirror });
+  paintTile(S.me.tile, { name: myName(), avatar: myAvatar(), label: myName() + ' (Du)', cam: S.camOn && S.camTrack, mic: S.micOn, mirror: S.mirror });
   S.me.tile.tbar.innerHTML = isTouch && S.camOn && S.camCount > 1 ? `<button class="tchip round" data-act="flip" aria-label="Kamera wechseln">${icon('flip')}</button>` : '';
 }
 function removePart(id, reason, silent) {
@@ -1447,7 +1467,13 @@ function pauseToggle() { if (Rec.state === 'rec') recCtl('pause'); else if (Rec.
 
 /* ---------- Video-Mix (Canvas-Compositor) ---------- */
 const Comp = {
-  canvas: null, g: null, running: false, stream: null, floats: [], nextAt: 0,
+  canvas: null, g: null, running: false, stream: null, floats: [], nextAt: 0, imgs: new Map(),
+  img(url) {
+    if (!url) return null;
+    let i = this.imgs.get(url);
+    if (!i) { if (this.imgs.size > 12) this.imgs.clear(); i = new Image(); i.src = url; this.imgs.set(url, i); }
+    return i.complete && i.naturalWidth ? i : null;
+  },
   start(w, h) {
     this.canvas = $('#compCanvas'); this.canvas.width = w; this.canvas.height = h;
     this.g = this.canvas.getContext('2d', { alpha: false });
@@ -1457,8 +1483,8 @@ const Comp = {
   },
   stop() { this.running = false; if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; },
   people() {
-    const arr = [{ id: 'me', name: myName(), cam: S.camOn && !!S.camTrack, mic: S.micOn, level: S.me.level, video: S.me.tile && S.me.tile.video }];
-    for (const p of S.parts.values()) if (p.connected) arr.push({ id: p.id, name: p.name, cam: p.camOn && !!p.stream, mic: p.micOn, level: p.level, video: p.tile.video });
+    const arr = [{ id: 'me', name: myName(), avatar: myAvatar(), cam: S.camOn && !!S.camTrack, mic: S.micOn, level: S.me.level, video: S.me.tile && S.me.tile.video }];
+    for (const p of S.parts.values()) if (p.connected) arr.push({ id: p.id, name: p.name, avatar: p.avatar, cam: p.camOn && !!p.stream, mic: p.micOn, level: p.level, video: p.tile.video });
     return arr;
   },
   screens() {
@@ -1505,8 +1531,12 @@ const Comp = {
       const [c1, c2] = nameColors(p.name), r = Math.min(w, h) * 0.17, cx = x + w / 2, cy = y + h / 2;
       if (p.mic && p.level > 0.05) { g.beginPath(); g.arc(cx, cy, r * (1.1 + p.level * 0.28), 0, Math.PI * 2); g.fillStyle = `rgba(255,255,255,${0.06 + p.level * 0.2})`; g.fill(); }
       const gr = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
-      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = gr; g.fill();
-      g.fillStyle = '#fff'; g.font = `600 ${Math.round(r * 0.78)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initials(p.name), cx, cy + r * 0.04);
+      const img = this.img(p.avatar);
+      if (img) { g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip(); g.drawImage(img, cx - r, cy - r, r * 2, r * 2); g.restore(); }
+      else {
+        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = gr; g.fill();
+        g.fillStyle = '#fff'; g.font = `600 ${Math.round(r * 0.78)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initials(p.name), cx, cy + r * 0.04);
+      }
     }
     const now = performance.now();
     for (const f of this.floats) {
@@ -1944,6 +1974,7 @@ const Sounds = {
       const isH = hidden.includes(p.id), k = this.keyed.indexOf(p) + 1, [r, g, b] = hexRgb(p.color);
       return `<button class="pad ${isH ? 'hiddenpad' : ''}" data-id="${esc(p.id)}" style="--c1:rgba(${r},${g},${b},.62);--c2:rgba(${r},${g},${b},.18);--d:${p.buffer.duration.toFixed(2)}s"><span class="em">${esc(p.emoji)}</span><span class="pn">${esc(p.name)}</span>${!isTouch && k > 0 && k <= 9 && !this.editing ? `<span class="key">${k}</span>` : ''}<span class="bar"></span><span class="del">${icon(isH ? 'plus' : 'minus')}</span></button>`;
     }).join('') + (this.loaded ? '' : '<div class="pad loadpad"><i class="spin"></i></div>') + `<button class="pad addpad" data-act="add"><span class="em">${icon('plus')}</span><span class="pn">Eigener Sound</span></button>`;
+    $('#sfxAdd').hidden = this.editing;
     for (const p of this.pads) if (p.src) this.mark(p, true);
   },
   play(id) {
@@ -1994,13 +2025,62 @@ const Sounds = {
    (SHA-256, 300 000 Runden, zufälliges Salt pro Konto). Jeder Name und jedes
    Passwort existiert auf dem Gerät nur einmal.
    ===================================================================== */
+const AVATAR_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const validAvatar = u => typeof u === 'string' && u.length < 400000 && AVATAR_RE.test(u) ? u : null;
+// Setzt ein Profilbild (oder Farbverlauf mit Initialen) auf ein .disc- oder .mini-Element
+function paintAvatar(el, name, avatar) {
+  if (!el) return;
+  const url = validAvatar(avatar), txt = el.querySelector('span') || el;
+  if (url) { el.style.background = `#2c2c2e url("${url}") center / cover no-repeat`; el.classList.add('hasimg'); txt.textContent = ''; }
+  else { const [a, b] = nameColors(name); el.style.background = `linear-gradient(160deg, ${a}, ${b})`; el.classList.remove('hasimg'); txt.textContent = initials(name); }
+}
+async function makeAvatar(file) {
+  if (!file || !(/^image\//.test(file.type) || /\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(file.name))) throw new Error('Bitte wähle ein Bild aus (JPG, PNG, WebP …).');
+  if (file.size > 30e6) throw new Error('Das Bild ist größer als 30 MB.');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Dieses Bild kann der Browser nicht öffnen. Probier ein JPG oder PNG.')); i.src = url; });
+    const S0 = 320, c = document.createElement('canvas'); c.width = c.height = S0; const g = c.getContext('2d');
+    const sz = Math.min(img.naturalWidth, img.naturalHeight);
+    g.fillStyle = '#2c2c2e'; g.fillRect(0, 0, S0, S0);
+    g.drawImage(img, (img.naturalWidth - sz) / 2, (img.naturalHeight - sz) / 2, sz, sz, 0, 0, S0, S0);
+    return c.toDataURL('image/jpeg', 0.86);
+  } finally { URL.revokeObjectURL(url); }
+}
+const myAvatar = () => { const a = Auth.current(); return a ? validAvatar(a.avatar) : null; };
+async function pickAvatar(file) {
+  try {
+    const url = await makeAvatar(file);
+    Auth.setAvatar(url); refreshAvatars(); broadcast({ t: 'avatar', url });
+    Island.notify('Profilbild gespeichert', 'photo', 'var(--teal)');
+  } catch (e) { dialog({ title: 'Profilbild', message: e.message }); }
+}
+function removeAvatar() { Auth.setAvatar(null); refreshAvatars(); broadcast({ t: 'avatar', url: null }); }
+function refreshAvatars() {
+  const a = Auth.current(); if (!a) return;
+  paintAvatar($('#lobbyAvatar'), a.name, a.avatar); paintAvatar($('#setAvatar'), a.name, a.avatar); paintAvatar($('#pvDisc'), a.name, a.avatar);
+  $('#setAvLbl').textContent = validAvatar(a.avatar) ? 'Profilbild ändern' : 'Profilbild hinzufügen';
+  $('#setAvRemove').hidden = !validAvatar(a.avatar);
+  updateSelf();
+}
+
 const memStore = {};
 function b64enc(buf) { const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
 function b64dec(s) { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
 const Auth = {
   KEY: 'podstudio-accounts', SKEY: 'podstudio-session', LKEY: 'podstudio-lock', ITER: 300000,
   read(k, d) { try { const v = localStorage.getItem(k); return v != null ? JSON.parse(v) : d; } catch { return k in memStore ? memStore[k] : d; } },
-  write(k, v) { memStore[k] = v; try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  // Doppelt gespeichert (localStorage + IndexedDB), damit die Anmeldung auch Neuladen und Browser-Aufräumen übersteht
+  write(k, v) { memStore[k] = v; try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {} DB.put('kv', { k, v: v == null ? null : v }).catch(() => {}); },
+  async restore() {
+    for (const k of [this.KEY, this.SKEY]) {
+      let have = false; try { have = localStorage.getItem(k) != null; } catch {}
+      if (have) { try { DB.put('kv', { k, v: JSON.parse(localStorage.getItem(k)) }).catch(() => {}); } catch {} continue; }
+      try { const rec = await DB.get('kv', k); if (rec && rec.v != null) { memStore[k] = rec.v; try { localStorage.setItem(k, JSON.stringify(rec.v)); } catch {} } } catch {}
+    }
+  },
+  keep() { try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {} },
+  setAvatar(url) { const a = this.current(); if (!a) return; this.write(this.KEY, this.list().map(x => x.id === a.id ? Object.assign({}, x, { avatar: url || null }) : x)); },
   list() { const l = this.read(this.KEY, []); return Array.isArray(l) ? l : []; },
   clean(n) { return String(n || '').normalize('NFKC').trim().replace(/\s+/g, ' '); },
   norm(n) { return this.clean(n).toLowerCase(); },
@@ -2034,7 +2114,7 @@ const Auth = {
     const acc = { id: 'u' + uid(), name: this.clean(name), key: this.norm(name), salt, iter: this.ITER, hash: await this.hash(pw, salt, this.ITER), created: Date.now() };
     if (this.find(name)) throw new Error(`„${acc.name}“ ist schon vergeben. Jeden Namen gibt es nur einmal.`);
     this.write(this.KEY, this.list().concat(acc));
-    this.write(this.SKEY, { id: acc.id, at: Date.now() });
+    this.write(this.SKEY, { id: acc.id, at: Date.now() }); this.keep();
     return { acc, pw };
   },
   lockLeft() { const l = this.read(this.LKEY, null); return l && l.until > Date.now() ? Math.ceil((l.until - Date.now()) / 1000) : 0; },
@@ -2049,7 +2129,7 @@ const Auth = {
       this.write(this.LKEY, l);
       throw new Error(l.fails >= 5 ? `Name oder Passwort ist falsch. Zu viele Fehlversuche – warte ${this.lockLeft()} Sekunden.` : 'Name oder Passwort ist falsch.');
     }
-    this.write(this.LKEY, null); this.write(this.SKEY, { id: a.id, at: Date.now() });
+    this.write(this.LKEY, null); this.write(this.SKEY, { id: a.id, at: Date.now() }); this.keep();
     return a;
   },
   async check(pw) { const a = this.current(); return !!a && (await this.hash(this.pwNorm(pw), a.salt, a.iter)) === a.hash; },
@@ -2073,7 +2153,8 @@ const AuthUI = {
     $('#authSub').textContent = code ? `Melde dich an, um dem Studio ${code} beizutreten.` : this.mode === 'signup' ? 'Erstelle dein Konto – das dauert nur ein paar Sekunden.' : 'Willkommen zurück! Melde dich an.';
     const accs = Auth.list();
     $('#acctList').hidden = !accs.length;
-    $('#acctList').innerHTML = accs.map(a => { const [c1, c2] = nameColors(a.name), sel = a.id === this.pickId; return `<button type="button" class="row pick ${sel ? 'sel' : ''}" data-id="${esc(a.id)}"><span class="mini" style="background:linear-gradient(160deg,${c1},${c2})">${esc(initials(a.name))}</span><span class="lbl">${esc(a.name)}</span>${sel ? icon('check') : ''}</button>`; }).join('');
+    $('#acctList').innerHTML = accs.map(a => { const sel = a.id === this.pickId; return `<button type="button" class="row pick ${sel ? 'sel' : ''}" data-id="${esc(a.id)}"><span class="mini"></span><span class="lbl">${esc(a.name)}</span>${sel ? icon('check') : ''}</button>`; }).join('');
+    $$('#acctList .pick').forEach((b, i) => paintAvatar(b.querySelector('.mini'), accs[i].name, accs[i].avatar));
     this.hint();
   },
   hint() {
@@ -2230,7 +2311,7 @@ function updateControls() {
   const p = $('#bPause'); $('#dock').classList.toggle('recording', st === 'rec' || st === 'paused');
   p.innerHTML = icon(st === 'paused' ? 'play' : 'pause'); p.classList.toggle('paused', st === 'paused');
   p.title = st === 'paused' ? 'Fortsetzen (P)' : 'Pausieren (P)'; p.setAttribute('aria-label', p.title);
-  $('#bSfx').innerHTML = icon('sparkles'); $('#bLeave').innerHTML = icon('phoneDown');
+  $('#bSfx').innerHTML = icon('pads'); $('#bLeave').innerHTML = icon('phoneDown');
   $('#segMode').classList.toggle('disabled', st !== 'idle'); $('#segQ').classList.toggle('disabled', st !== 'idle');
 }
 function updateLobby() {
@@ -2238,12 +2319,12 @@ function updateLobby() {
   pv.classList.toggle('cam', !!(S.camOn && S.camTrack)); pv.classList.toggle('mirror', S.mirror);
   const has = !!(S.micStream || S.camTrack);
   $('#pvPerm').hidden = has; $('#pvCtrls').hidden = !has; pv.classList.toggle('ready', has);
-  const d = $('#pvDisc'), [a, b] = nameColors(myName()); d.style.background = `linear-gradient(160deg, ${a}, ${b})`; d.firstElementChild.textContent = initials(settings.name || '?');
+  paintAvatar($('#pvDisc'), settings.name || '?', myAvatar());
 }
 function syncSettingsUI() {
   $('#setStudio').checked = settings.studioMode; $('#studioSw').checked = settings.studioMode;
   $('#setSend').checked = settings.sendStudio;
-  const acc = Auth.current(); if (acc) { const [c1, c2] = nameColors(acc.name); $('#setAcct').textContent = acc.name; $('#setAvatar').textContent = initials(acc.name); $('#setAvatar').style.background = `linear-gradient(160deg, ${c1}, ${c2})`; }
+  const acc = Auth.current(); if (acc) { $('#setAcct').textContent = acc.name; refreshAvatars(); }
   $$('#segQ button').forEach(b => b.classList.toggle('on', b.dataset.v === settings.quality));
   $$('#segMode button').forEach(b => b.classList.toggle('on', b.dataset.v === settings.recMode));
   $('#kbdTitle').hidden = $('#kbdGroup').hidden = isTouch;
@@ -2266,11 +2347,14 @@ async function enter(code) {
     settings.name = acc.name; saveSettings();
     buildOutStream();
     S.joined = true; S.room = code;
+    try { sessionStorage.setItem('podstudio-room', code); } catch {}
     showStudio();
     try { history.replaceState(null, '', location.pathname + location.search + '#' + code); } catch {}
     try { await connectSignaling(code); }
     catch (e) { console.warn('Signalisierung', e); S.offline = true; renderIsland(); Island.notify(e && e.message === 'nolib' ? 'Offline – nur Solo-Aufnahme möglich' : 'Server nicht erreichbar – Solo-Modus', 'wifiOff', 'var(--orange)'); }
     Sounds.init(); wake();
+    if (S.ctx && S.ctx.state !== 'running') $('#tapAudio').hidden = false;
+    if (!settings.sbHint) { settings.sbHint = true; saveSettings(); setTimeout(() => Island.notify('Soundboard & eigene Sounds: Kachel-Knopf unten', 'pads', 'var(--pink)'), 4200); }
     if (S.isHost && !S.offline && !S.parts.size) setTimeout(() => { if (S.joined && !S.parts.size) Island.notify('Tippe auf „Einladen“, um Gäste dazuzuholen', 'personAdd', 'var(--blue)'); }, 1200);
   } finally { setBusy(btn, false); }
 }
@@ -2300,6 +2384,7 @@ async function leave(force) {
   for (const id of [...S.parts.keys()]) removePart(id, 'leave', true);
   try { S.peer && S.peer.destroy(); } catch {}
   S.peer = null; S.myId = null; S.joined = false; S.isHost = false; S.offline = false;
+  try { sessionStorage.removeItem('podstudio-room'); } catch {}
   closeSheets();
   document.body.classList.remove('in-studio');
   $('#studio').classList.remove('show'); $('#lobby').classList.add('show');
@@ -2353,6 +2438,12 @@ function bind() {
   $('#logoutBtn').addEventListener('click', logout);
   $('#setLogout').addEventListener('click', logout);
   $('#setDelete').addEventListener('click', deleteAccount);
+  $('#avatarBtn').addEventListener('click', () => $('#avatarFile').click());
+  $('#setAvChange').addEventListener('click', () => $('#avatarFile').click());
+  $('#setAvRemove').addEventListener('click', removeAvatar);
+  $('#avatarFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) pickAvatar(f); });
+  $('#sfxLobby').addEventListener('click', () => openSheet('sounds'));
+  $('#sfxAdd').addEventListener('click', () => $('#sfxFile').click());
   $('#permBtn').addEventListener('click', initMedia);
   $('#pvMic').addEventListener('click', toggleMic);
   $('#pvCam').addEventListener('click', toggleCam);
@@ -2458,7 +2549,7 @@ function views(name) { for (const v of ['auth', 'lobby', 'studio']) $('#' + v).c
 function showLobbyView() {
   const acc = Auth.current(); if (!acc) return AuthUI.show();
   settings.name = acc.name; saveSettings();
-  views('lobby'); $('#acctName').textContent = acc.name;
+  views('lobby'); $('#acctName').textContent = acc.name; refreshAvatars();
   setupLobbyText(parseCode(location.hash)); updateLobby(); updateControls();
   if (!window.isSecureContext || !navigator.mediaDevices) { $('#secureWarn').hidden = false; return; }
   if (!S.micStream && navigator.permissions) navigator.permissions.query({ name: 'microphone' }).then(st => { if (st.state === 'granted' && !S.micStream && !S.joined && Auth.current()) initMedia(); }).catch(() => {});
@@ -2482,8 +2573,17 @@ async function deleteAccount() {
 
 async function init() {
   bind();
-  if (Auth.current()) showLobbyView(); else AuthUI.show();
-  await DB.open(); recoverTracks().catch(() => {});
+  await DB.open();
+  await Auth.restore();
+  if (Auth.current()) {
+    showLobbyView();
+    // Nach dem Neuladen automatisch zurück ins Studio
+    let room = null; try { room = sessionStorage.getItem('podstudio-room'); } catch {}
+    const hashRoom = parseCode(location.hash);
+    if (room && parseCode(room) && (!hashRoom || hashRoom === room) && window.isSecureContext && navigator.mediaDevices) { if (!hashRoom) { try { history.replaceState(null, '', location.pathname + location.search + '#' + room); } catch {} } enter(room); }
+    else if (room) { try { sessionStorage.removeItem('podstudio-room'); } catch {} }
+  } else AuthUI.show();
+  recoverTracks().catch(() => {});
   Ticker.start(); requestAnimationFrame(uiLoop);
 }
 init();
