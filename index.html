@@ -108,6 +108,37 @@ body.in-studio .ambient i{animation-play-state:paused;opacity:.55}
 .pillfield::placeholder{color:var(--label3)}
 .fine{font-size:13px;color:var(--label3);text-align:center;margin:16px 0 0;line-height:1.5}
 .fine a,.link{color:var(--blue);text-decoration:none;cursor:pointer;background:none;border:0;padding:0;font-size:inherit}
+.btn-glass.big{width:100%;height:54px;font-size:17px;margin-top:10px}
+.btn-glass.big svg{width:21px;height:21px}
+/* ---------- Anmeldung ---------- */
+#auth{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.auth-wrap{min-height:100%;display:grid;place-items:center;padding:calc(28px + var(--st)) calc(16px + var(--sr)) calc(28px + var(--sb)) calc(16px + var(--sl))}
+.auth-card{width:min(420px,100%);display:flex;flex-direction:column}
+.auth-card>.appicon{margin:0 auto}
+.auth-card h1{text-align:center;font-size:30px;line-height:1.15;font-weight:700;margin:16px 0 6px}
+.auth-sub{text-align:center;color:var(--label2);margin:0 0 22px;font-size:16px;line-height:1.4}
+.seg.big{margin:0 0 16px}.seg.big button{flex:1;font-size:15px;padding:9px 12px}
+.auth-form{display:flex;flex-direction:column;gap:0}
+.auth-form .group+.group{margin-top:12px}
+.foot.err{color:var(--red)}.foot.ok{color:var(--green)}
+.field.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.5px}
+.row.pick{width:100%;background:none;border:0;color:#fff;text-align:left;cursor:pointer;font-size:17px}
+.row.pick.sel{background:rgba(255,255,255,.08)}
+.row.pick svg{color:var(--blue);width:20px;height:20px;stroke-width:2.4}
+.mini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+.rowbtn{width:100%;background:none;border:0;color:#fff;text-align:left;cursor:pointer}
+.rowbtn.danger .lbl{color:var(--red)}
+.pwdone{display:flex;flex-direction:column;align-items:center;text-align:center}
+.pwdone .okic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;box-shadow:0 10px 30px rgba(48,209,88,.35);margin-bottom:12px}
+.pwdone .okic svg{width:32px;height:32px;stroke-width:3}
+.pwdone h2{margin:0 0 6px;font-size:24px}
+.pwbox{display:flex;align-items:center;gap:12px;justify-content:space-between;width:100%;padding:16px 14px 16px 20px;border-radius:22px;background:rgba(255,255,255,.09);border:.5px solid rgba(255,255,255,.16);margin:16px 0 12px}
+.pwbox code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:clamp(17px,5vw,22px);font-weight:600;letter-spacing:1px;word-break:break-all;-webkit-user-select:all;user-select:all;text-align:left}
+.pwbox .ibtn{width:44px;height:44px}.pwbox .ibtn svg{width:20px;height:20px}
+.pwdone .group{width:100%;text-align:left}
+.shake{animation:shake .42s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.btn-primary:disabled{opacity:.4;pointer-events:none}
 .warn{background:rgba(255,159,10,.13);border:.5px solid rgba(255,159,10,.38);color:#ffd59a;border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.45;margin-top:12px}
 
 /* ---------- Avatars ---------- */
@@ -333,7 +364,47 @@ button.tchip:active{transform:scale(.93)}
 <div class="ambient"><i></i><i></i><i></i></div>
 
 <!-- =============================== LOBBY =============================== -->
-<section id="lobby" class="view show" aria-label="Lobby">
+<!-- =============================== ANMELDUNG =============================== -->
+<section id="auth" class="view" aria-label="Anmeldung">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="appicon" data-icon="wave"></div>
+      <h1>Podcast Studio</h1>
+      <p class="auth-sub" id="authSub">Melde dich an, um loszulegen.</p>
+      <div class="seg big" id="authSeg" role="tablist"><button type="button" data-v="login">Anmelden</button><button type="button" data-v="signup">Konto erstellen</button></div>
+
+      <form class="auth-form" id="signupForm" novalidate autocomplete="off">
+        <div class="group"><label class="row"><span class="ricon" style="--c:var(--gray)" data-icon="person"></span><input id="suName" class="field left" placeholder="Dein Name" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="suHint"></label></div>
+        <p class="foot" id="suHint">2–24 Zeichen. Jeden Namen gibt es nur einmal. Dein Passwort wird automatisch erstellt.</p>
+        <button class="btn-primary" type="submit" id="suBtn"><span data-icon="personAdd"></span>Konto erstellen</button>
+      </form>
+
+      <form class="auth-form" id="loginForm" novalidate>
+        <div class="group" id="acctList"></div>
+        <div class="group">
+          <label class="row"><span class="ricon" style="--c:var(--gray)" data-icon="person"></span><input id="liName" class="field left" placeholder="Name" maxlength="24" autocomplete="username" autocapitalize="words" spellcheck="false"></label>
+          <label class="row"><span class="ricon" style="--c:var(--blue)" data-icon="key"></span><input id="liPw" type="password" class="field left mono" placeholder="Passwort" autocomplete="current-password" autocapitalize="off" spellcheck="false"><button type="button" class="ibtn" id="liEye" aria-label="Passwort zeigen"></button></label>
+        </div>
+        <p class="foot err" id="liErr" role="alert" hidden></p>
+        <button class="btn-primary" type="submit" id="liBtn"><span data-icon="lock"></span>Anmelden</button>
+      </form>
+
+      <div class="pwdone" id="pwPanel" hidden>
+        <div class="okic" data-icon="check"></div>
+        <h2 id="pwTitle">Willkommen!</h2>
+        <p class="foot" style="padding:0 8px">Das ist dein persönliches Passwort. Es wird <b>nur jetzt</b> angezeigt und kann nicht wiederhergestellt werden – speichere es gut.</p>
+        <div class="pwbox"><code id="pwText"></code><button type="button" class="ibtn" id="pwCopy" aria-label="Passwort kopieren"></button></div>
+        <div class="group"><label class="row noicon"><span class="lbl" style="white-space:normal">Ich habe mein Passwort gespeichert</span><input type="checkbox" class="switch" id="pwSaved"></label></div>
+        <button class="btn-primary" type="button" id="pwDone" disabled>Weiter</button>
+      </div>
+
+      <div class="warn" id="authWarn" hidden></div>
+      <p class="fine">Konten werden nur auf diesem Gerät gespeichert. Passwörter liegen nie im Klartext vor.</p>
+    </div>
+  </div>
+</section>
+
+<section id="lobby" class="view" aria-label="Lobby">
   <div class="lobby-wrap">
     <div class="brand">
       <div class="appicon" data-icon="wave"></div>
@@ -361,7 +432,7 @@ button.tchip:active{transform:scale(.93)}
 
     <div class="lobby-form">
       <div class="group">
-        <label class="row"><span class="ricon" style="--c:var(--gray)" data-icon="person"></span><span class="lbl">Name</span><input id="nameIn" class="field" placeholder="Dein Name" maxlength="24" autocomplete="nickname"></label>
+        <div class="row"><span class="ricon" style="--c:var(--gray)" data-icon="person"></span><span class="lbl" id="acctName"></span><button type="button" class="txtbtn blue" id="logoutBtn">Abmelden</button></div>
         <label class="row"><span class="ricon" style="--c:var(--red)" data-icon="mic"></span><span class="lbl">Mikrofon</span><select id="micSel" class="sel"><option>Standard</option></select></label>
         <label class="row"><span class="ricon" style="--c:var(--green)" data-icon="cam"></span><span class="lbl">Kamera</span><select id="camSel" class="sel"><option>Standard</option></select></label>
         <label class="row"><span class="ricon" style="--c:var(--indigo)" data-icon="headphones"></span><span class="lbl">Kopfhörer-Modus</span><input type="checkbox" class="switch" id="studioSw"></label>
@@ -369,12 +440,13 @@ button.tchip:active{transform:scale(.93)}
       <p class="foot">Kopfhörer-Modus schaltet Echo- und Rauschfilter ab – unverfälschter Studioklang. Nur mit Kopfhörern nutzen.</p>
       <div class="warn" id="secureWarn" hidden>Kamera &amp; Mikrofon funktionieren nur über eine sichere Verbindung (HTTPS). Lade die Datei auf deine Webseite oder öffne sie lokal in Chrome.</div>
       <button class="btn-primary" id="startBtn"><span data-icon="wave"></span><span id="startLbl">Studio öffnen</span></button>
+      <button class="btn-glass big" id="libLink"><span data-icon="tray"></span>Aufnahmen ansehen</button>
       <div class="codejoin">
         <input id="codeIn" class="pillfield" placeholder="Raum-Code, z. B. kx7-m2p" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button class="btn-glass" id="codeBtn">Beitreten</button>
       </div>
       <p class="fine" id="newRoomHint" hidden><button class="link" id="newRoomBtn">Stattdessen ein neues Studio öffnen</button></p>
-      <p class="fine">Aufnahmen werden nur auf deinem Gerät gespeichert. <button class="link" id="libLink">Aufnahmen ansehen</button></p>
+      <p class="fine">Aufnahmen werden nur auf deinem Gerät gespeichert.</p>
     </div>
   </div>
 </section>
@@ -441,6 +513,13 @@ button.tchip:active{transform:scale(.93)}
   <div class="grabber"></div>
   <div class="sheet-head"><span></span><h2>Einstellungen</h2><button class="xbtn" data-close aria-label="Schließen"><span data-icon="x"></span></button></div>
   <div class="sheet-body">
+    <div class="group-title">Konto</div>
+    <div class="group">
+      <div class="row"><span class="mini" id="setAvatar"></span><span class="lbl" id="setAcct"></span></div>
+      <button type="button" class="row rowbtn" id="setLogout"><span class="ricon" style="--c:var(--blue)" data-icon="logout"></span><span class="lbl">Abmelden</span></button>
+      <button type="button" class="row rowbtn danger" id="setDelete"><span class="ricon" style="--c:var(--red)" data-icon="trash"></span><span class="lbl">Konto löschen</span></button>
+    </div>
+    <p class="foot">Dein Konto ist nur auf diesem Gerät gespeichert. Das Passwort kann nicht wiederhergestellt werden.</p>
     <div class="group-title">Audio</div>
     <div class="group">
       <label class="row"><span class="ricon" style="--c:var(--red)" data-icon="mic"></span><span class="lbl">Mikrofon</span><select id="setMic" class="sel"></select></label>
@@ -553,6 +632,9 @@ const ICONS = {
   headphones: '<path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.5" height="7" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.8"/>',
   speaker: '<path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.1"/>',
+  key: '<circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2L20 3.5M16.6 6.9l2.6 2.6M14.3 9.2l2 2"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
+  logout: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14M10 16.5L5.5 12 10 7.5M5.5 12H15"/>',
   wifiOff: '<path d="M2 8.8a15 15 0 0 1 4.4-2.6M10 5.1A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 3.8-2.2M15.5 10.6a10 10 0 0 1 3.5 1.9M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3.5 3.5l17 17"/>',
 };
 const FILLED = new Set(['phoneDown', 'pause', 'play', 'stop', 'rec']);
@@ -1196,7 +1278,7 @@ function ensureWorklet() {
 
 class PcmWriter {
   constructor(meta, ch) {
-    this.meta = Object.assign({ id: uid(), format: 'pcm', channels: ch, mime: 'audio/wav', ext: 'wav', status: 'recording', created: Date.now(), size: 0, duration: 0 }, meta);
+    this.meta = Object.assign({ id: uid(), owner: Auth.id(), format: 'pcm', channels: ch, mime: 'audio/wav', ext: 'wav', status: 'recording', created: Date.now(), size: 0, duration: 0 }, meta);
     this.ch = ch; this.seq = 0; this.pend = []; this.pendBytes = 0; this.bytes = 0; this.frames = 0; this.paused = false; this.stopped = false; this.chain = Promise.resolve();
   }
   async start(src) {
@@ -1242,7 +1324,7 @@ class PcmWriter {
   }
 }
 class MediaWriter {
-  constructor(meta, stream, mime, opts) { this.stream = stream; this.mime = mime; this.opts = opts; this.meta = Object.assign({ id: uid(), format: 'blob', status: 'recording', created: Date.now(), size: 0, duration: 0 }, meta); this.seq = 0; this.bytes = 0; this.chain = Promise.resolve(); }
+  constructor(meta, stream, mime, opts) { this.stream = stream; this.mime = mime; this.opts = opts; this.meta = Object.assign({ id: uid(), owner: Auth.id(), format: 'blob', status: 'recording', created: Date.now(), size: 0, duration: 0 }, meta); this.seq = 0; this.bytes = 0; this.chain = Promise.resolve(); }
   setType(t) { const m = String(t).split(';')[0]; if (!m) return; this.meta.mime = m; this.meta.ext = m.includes('webm') ? 'webm' : m.includes('mp4') ? 'mp4' : (m.split('/')[1] || 'bin'); }
   async start() {
     const o = Object.assign({}, this.opts); if (this.mime) o.mimeType = this.mime;
@@ -1509,7 +1591,7 @@ const Transfer = {
   onMsg(p, d) {
     if (d.t === 'file-start') {
       const id = uid(), f = { id, got: 0, size: d.size || 1, p, lastUi: 0 };
-      f.chain = DB.put('tracks', { id, session: String(d.session || 'x'), kind: 'studio', name: String(d.name || 'Studio-Spur'), who: String(d.who || p.name), format: 'blob', mime: 'audio/wav', ext: 'wav', size: d.size, duration: d.duration || 0, created: d.created || Date.now(), status: 'receiving', from: p.name });
+      f.chain = DB.put('tracks', { id, owner: Auth.id(), session: String(d.session || 'x'), kind: 'studio', name: String(d.name || 'Studio-Spur'), who: String(d.who || p.name), format: 'blob', mime: 'audio/wav', ext: 'wav', size: d.size, duration: d.duration || 0, created: d.created || Date.now(), status: 'receiving', from: p.name });
       this.inc.set(d.fid, f); Library.prog.set(id, 0); Library.refreshSoon();
     } else if (d.t === 'file-chunk') {
       const f = this.inc.get(d.fid); if (!f || !d.data) return;
@@ -1557,7 +1639,8 @@ const Library = {
   },
   async render() {
     const list = $('#libList'); this.closePreview();
-    const tracks = await DB.all('tracks');
+    const accIds = new Set(Auth.list().map(a => a.id)), me = Auth.id();
+    const tracks = (await DB.all('tracks')).filter(t => !t.owner || t.owner === me || !accIds.has(t.owner));
     const map = new Map();
     for (const t of tracks) { if (!map.has(t.session)) map.set(t.session, []); map.get(t.session).push(t); }
     const sess = [...map.entries()].map(([id, ts]) => ({ id, tracks: ts.sort((a, b) => (KIND_ORDER[a.kind] - KIND_ORDER[b.kind]) || String(a.who).localeCompare(String(b.who))), created: Math.min(...ts.map(t => t.created || Date.now())) })).sort((a, b) => b.created - a.created);
@@ -1745,6 +1828,147 @@ const Sounds = {
 };
 
 /* =====================================================================
+   Konten – nur auf diesem Gerät
+   Passwörter werden nie im Klartext gespeichert, sondern nur als PBKDF2-Hash
+   (SHA-256, 300 000 Runden, zufälliges Salt pro Konto). Jeder Name und jedes
+   Passwort existiert auf dem Gerät nur einmal.
+   ===================================================================== */
+const memStore = {};
+function b64enc(buf) { const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
+function b64dec(s) { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+const Auth = {
+  KEY: 'podstudio-accounts', SKEY: 'podstudio-session', LKEY: 'podstudio-lock', ITER: 300000,
+  read(k, d) { try { const v = localStorage.getItem(k); return v != null ? JSON.parse(v) : d; } catch { return k in memStore ? memStore[k] : d; } },
+  write(k, v) { memStore[k] = v; try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  list() { const l = this.read(this.KEY, []); return Array.isArray(l) ? l : []; },
+  clean(n) { return String(n || '').normalize('NFKC').trim().replace(/\s+/g, ' '); },
+  norm(n) { return this.clean(n).toLowerCase(); },
+  find(n) { const k = this.norm(n); return k ? this.list().find(a => a.key === k) || null : null; },
+  current() { const s = this.read(this.SKEY, null); return s ? this.list().find(a => a.id === s.id) || null : null; },
+  id() { const a = this.current(); return a ? a.id : null; },
+  nameError(n) {
+    const c = this.clean(n);
+    if (c.length < 2) return 'Der Name braucht mindestens 2 Zeichen.';
+    if (c.length > 24) return 'Höchstens 24 Zeichen.';
+    if (!/^[\p{L}\p{N}][\p{L}\p{N} ._'-]*$/u.test(c)) return 'Erlaubt sind Buchstaben, Zahlen, Leerzeichen und . _ - \'';
+    if (this.find(c)) return `„${c}“ ist schon vergeben. Jeden Namen gibt es nur einmal.`;
+    return null;
+  },
+  genPassword() {
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', lim = 256 - (256 % A.length), out = [];
+    while (out.length < 16) for (const x of crypto.getRandomValues(new Uint8Array(32))) if (x < lim && out.length < 16) out.push(A[x % A.length]);
+    return out.join('').match(/.{4}/g).join('-');
+  },
+  pwNorm(p) { p = String(p || '').replace(/\s+/g, ''); return /^[A-Za-z0-9]{16}$/.test(p) ? p.match(/.{4}/g).join('-') : p; },
+  async hash(pw, salt, iter) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    return b64enc(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64dec(salt), iterations: iter }, key, 256));
+  },
+  async pwInUse(pw) { for (const a of this.list()) if (await this.hash(pw, a.salt, a.iter) === a.hash) return true; return false; },
+  async create(name) {
+    if (!window.crypto || !crypto.subtle) throw new Error('Konten brauchen eine sichere Verbindung (HTTPS).');
+    const err = this.nameError(name); if (err) throw new Error(err);
+    let pw; do { pw = this.genPassword(); } while (await this.pwInUse(pw));
+    const salt = b64enc(crypto.getRandomValues(new Uint8Array(16)));
+    const acc = { id: 'u' + uid(), name: this.clean(name), key: this.norm(name), salt, iter: this.ITER, hash: await this.hash(pw, salt, this.ITER), created: Date.now() };
+    if (this.find(name)) throw new Error(`„${acc.name}“ ist schon vergeben. Jeden Namen gibt es nur einmal.`);
+    this.write(this.KEY, this.list().concat(acc));
+    this.write(this.SKEY, { id: acc.id, at: Date.now() });
+    return { acc, pw };
+  },
+  lockLeft() { const l = this.read(this.LKEY, null); return l && l.until > Date.now() ? Math.ceil((l.until - Date.now()) / 1000) : 0; },
+  async login(name, pw) {
+    if (!window.crypto || !crypto.subtle) throw new Error('Anmelden braucht eine sichere Verbindung (HTTPS).');
+    const left = this.lockLeft(); if (left) throw new Error(`Zu viele Fehlversuche. Bitte warte ${left} Sekunden.`);
+    const a = this.find(name), p = this.pwNorm(pw);
+    const ok = a ? (await this.hash(p, a.salt, a.iter)) === a.hash : (await this.hash(p, 'AAAAAAAAAAAAAAAAAAAAAA==', this.ITER), false);
+    if (!ok) {
+      const l = this.read(this.LKEY, null) || { fails: 0, until: 0 }; l.fails++;
+      if (l.fails >= 5) l.until = Date.now() + Math.min(600, 30 * 2 ** (l.fails - 5)) * 1000;
+      this.write(this.LKEY, l);
+      throw new Error(l.fails >= 5 ? `Name oder Passwort ist falsch. Zu viele Fehlversuche – warte ${this.lockLeft()} Sekunden.` : 'Name oder Passwort ist falsch.');
+    }
+    this.write(this.LKEY, null); this.write(this.SKEY, { id: a.id, at: Date.now() });
+    return a;
+  },
+  async check(pw) { const a = this.current(); return !!a && (await this.hash(this.pwNorm(pw), a.salt, a.iter)) === a.hash; },
+  remove(id) { this.write(this.KEY, this.list().filter(a => a.id !== id)); },
+  logout() { this.write(this.SKEY, null); },
+};
+const AuthUI = {
+  mode: 'signup', pickId: null, pending: null,
+  show(mode) {
+    this.mode = mode || (Auth.list().length ? 'login' : 'signup');
+    views('auth'); this.render();
+    const w = $('#authWarn');
+    if (!window.isSecureContext || !window.crypto || !crypto.subtle) { w.hidden = false; w.textContent = 'Diese Seite muss über HTTPS geöffnet werden, damit Konten, Kamera und Mikrofon funktionieren.'; }
+    setTimeout(() => { if (!isTouch) { const f = this.mode === 'signup' ? $('#suName') : ($('#liName').value ? $('#liPw') : $('#liName')); f && f.focus(); } }, 60);
+  },
+  render() {
+    $$('#authSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === this.mode));
+    $('#authSeg').hidden = false; $('#pwPanel').hidden = true;
+    $('#signupForm').hidden = this.mode !== 'signup'; $('#loginForm').hidden = this.mode !== 'login';
+    const code = parseCode(location.hash);
+    $('#authSub').textContent = code ? `Melde dich an, um dem Studio ${code} beizutreten.` : this.mode === 'signup' ? 'Erstelle dein Konto – das dauert nur ein paar Sekunden.' : 'Willkommen zurück! Melde dich an.';
+    const accs = Auth.list();
+    $('#acctList').hidden = !accs.length;
+    $('#acctList').innerHTML = accs.map(a => { const [c1, c2] = nameColors(a.name), sel = a.id === this.pickId; return `<button type="button" class="row pick ${sel ? 'sel' : ''}" data-id="${esc(a.id)}"><span class="mini" style="background:linear-gradient(160deg,${c1},${c2})">${esc(initials(a.name))}</span><span class="lbl">${esc(a.name)}</span>${sel ? icon('check') : ''}</button>`; }).join('');
+    this.hint();
+  },
+  hint() {
+    const v = $('#suName').value, h = $('#suHint');
+    if (!v.trim()) { h.className = 'foot'; h.textContent = '2–24 Zeichen. Jeden Namen gibt es nur einmal. Dein Passwort wird automatisch erstellt.'; return; }
+    const e = Auth.nameError(v); h.className = 'foot ' + (e ? 'err' : 'ok'); h.textContent = e || `✓ „${Auth.clean(v)}“ ist noch frei.`;
+  },
+  fail(el, msg) { const e = $('#liErr'); e.hidden = false; e.textContent = msg; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); },
+  bind() {
+    $('#authSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; this.mode = b.dataset.v; $('#liErr').hidden = true; this.render(); });
+    $('#suName').addEventListener('input', () => this.hint());
+    $('#signupForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = $('#suBtn'), name = $('#suName').value;
+      const err = Auth.nameError(name); if (err) { this.hint(); const g = $('#signupForm .group'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); return; }
+      setBusy(btn, true);
+      try { const { acc, pw } = await Auth.create(name); this.pending = { acc, pw }; this.reveal(acc, pw); }
+      catch (er) { const h = $('#suHint'); h.className = 'foot err'; h.textContent = er.message; }
+      finally { setBusy(btn, false); }
+    });
+    $('#acctList').addEventListener('click', e => { const b = e.target.closest('.pick'); if (!b) return; const a = Auth.list().find(x => x.id === b.dataset.id); if (!a) return; this.pickId = a.id; $('#liName').value = a.name; this.render(); $('#liPw').focus(); });
+    $('#liName').addEventListener('input', () => { const a = Auth.find($('#liName').value); const id = a ? a.id : null; if (id !== this.pickId) { this.pickId = id; this.render(); } });
+    $('#liEye').innerHTML = icon('eye');
+    $('#liEye').addEventListener('click', () => { const i = $('#liPw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('#liEye').innerHTML = icon(show ? 'eyeOff' : 'eye'); $('#liEye').setAttribute('aria-label', show ? 'Passwort verbergen' : 'Passwort zeigen'); });
+    $('#loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = $('#liBtn'), name = $('#liName').value, pw = $('#liPw').value;
+      if (!name.trim() || !pw.trim()) return this.fail($('#loginForm .group:nth-of-type(2)'), 'Bitte Name und Passwort eingeben.');
+      setBusy(btn, true);
+      try { await Auth.login(name, pw); $('#liPw').value = ''; $('#liErr').hidden = true; this.pickId = null; showLobbyView(); }
+      catch (er) { this.fail($('#loginForm .group:nth-of-type(2)'), er.message); $('#liPw').select(); }
+      finally { setBusy(btn, false); }
+    });
+    $('#pwCopy').innerHTML = icon('copy');
+    $('#pwCopy').addEventListener('click', async () => {
+      const t = $('#pwText').textContent;
+      try { await navigator.clipboard.writeText(t); } catch { const r = document.createRange(); r.selectNodeContents($('#pwText')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); } catch {} }
+      $('#pwCopy').innerHTML = icon('check'); setTimeout(() => { $('#pwCopy').innerHTML = icon('copy'); }, 1600);
+    });
+    $('#pwSaved').addEventListener('change', e => { $('#pwDone').disabled = !e.target.checked; });
+    $('#pwDone').addEventListener('click', async () => {
+      const p = this.pending; this.pending = null;
+      if (p && window.PasswordCredential && navigator.credentials) { try { await navigator.credentials.store(new PasswordCredential({ id: p.acc.name, password: p.pw, name: p.acc.name })); } catch {} }
+      $('#pwText').textContent = ''; $('#suName').value = ''; $('#pwSaved').checked = false; $('#pwDone').disabled = true;
+      showLobbyView();
+    });
+  },
+  reveal(acc, pw) {
+    $('#authSeg').hidden = true; $('#signupForm').hidden = true; $('#loginForm').hidden = true;
+    $('#pwPanel').hidden = false; $('#authSub').textContent = 'Dein Konto ist fertig.';
+    $('#pwTitle').textContent = `Willkommen, ${acc.name}!`; $('#pwText').textContent = pw;
+    $('#pwSaved').checked = false; $('#pwDone').disabled = true;
+  },
+};
+
+/* =====================================================================
    UI: Dynamic Island, Dialoge, Sheets, Steuerung
    ===================================================================== */
 const Island = {
@@ -1774,7 +1998,7 @@ function renderIsland() {
 function dialog({ title, message = '', buttons = [{ label: 'OK', style: 'primary' }], input = null }) {
   return new Promise(res => {
     const wrap = document.createElement('div'); wrap.className = 'alert-wrap';
-    wrap.innerHTML = `<div class="alert" role="alertdialog" aria-modal="true"><div class="alert-body"><h3>${esc(title)}</h3>${message ? `<p>${esc(message)}</p>` : ''}${input ? `<input class="alert-input" value="${esc(input.value || '')}" placeholder="${esc(input.placeholder || '')}" maxlength="40">` : ''}</div><div class="alert-btns ${buttons.length > 2 ? 'stack' : ''}">${buttons.map((b, i) => `<button data-i="${i}" class="${b.style || ''}">${esc(b.label)}</button>`).join('')}</div></div>`;
+    wrap.innerHTML = `<div class="alert" role="alertdialog" aria-modal="true"><div class="alert-body"><h3>${esc(title)}</h3>${message ? `<p>${esc(message)}</p>` : ''}${input ? `<input class="alert-input" type="${input.type === 'password' ? 'password' : 'text'}" value="${esc(input.value || '')}" placeholder="${esc(input.placeholder || '')}" maxlength="40" autocomplete="${input.type === 'password' ? 'current-password' : 'off'}">` : ''}</div><div class="alert-btns ${buttons.length > 2 ? 'stack' : ''}">${buttons.map((b, i) => `<button data-i="${i}" class="${b.style || ''}">${esc(b.label)}</button>`).join('')}</div></div>`;
     document.body.appendChild(wrap); requestAnimationFrame(() => wrap.classList.add('show'));
     const inp = wrap.querySelector('input');
     setTimeout(() => { if (inp) { inp.focus(); inp.select(); } else { const b = wrap.querySelector('button:last-child'); b && b.focus(); } }, 60);
@@ -1858,6 +2082,7 @@ function updateLobby() {
 function syncSettingsUI() {
   $('#setStudio').checked = settings.studioMode; $('#studioSw').checked = settings.studioMode;
   $('#setSend').checked = settings.sendStudio;
+  const acc = Auth.current(); if (acc) { const [c1, c2] = nameColors(acc.name); $('#setAcct').textContent = acc.name; $('#setAvatar').textContent = initials(acc.name); $('#setAvatar').style.background = `linear-gradient(160deg, ${c1}, ${c2})`; }
   $$('#segQ button').forEach(b => b.classList.toggle('on', b.dataset.v === settings.quality));
   $$('#segMode button').forEach(b => b.classList.toggle('on', b.dataset.v === settings.recMode));
   $('#kbdTitle').hidden = $('#kbdGroup').hidden = isTouch;
@@ -1876,8 +2101,8 @@ async function enter(code) {
     ensureCtx();
     if (!S.micStream) await initMedia();
     if (!S.micStream) return;
-    const nm = $('#nameIn').value.trim(); settings.name = (nm || settings.name || 'Gast').slice(0, 24); saveSettings();
-    $('#nameIn').value = settings.name;
+    const acc = Auth.current(); if (!acc) { AuthUI.show('login'); return; }
+    settings.name = acc.name; saveSettings();
     buildOutStream();
     S.joined = true; S.room = code;
     showStudio();
@@ -1959,12 +2184,14 @@ function uiLoop() {
 function bind() {
   $$('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)));
   $('#meter').innerHTML = '<i></i>'.repeat(16);
-  $('#nameIn').value = settings.name;
   $('#studioSw').checked = settings.studioMode;
   $('#sfxVol').value = settings.sfxVol; $('#sfxVol').style.setProperty('--v', (settings.sfxVol * 100) + '%');
 
   // Lobby
-  $('#nameIn').addEventListener('input', e => { settings.name = e.target.value.trim().slice(0, 24); saveSettings(); updateLobby(); });
+  AuthUI.bind();
+  $('#logoutBtn').addEventListener('click', logout);
+  $('#setLogout').addEventListener('click', logout);
+  $('#setDelete').addEventListener('click', deleteAccount);
   $('#permBtn').addEventListener('click', initMedia);
   $('#pvMic').addEventListener('click', toggleMic);
   $('#pvCam').addEventListener('click', toggleCam);
@@ -2027,7 +2254,8 @@ function bind() {
   $('#libList').addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'all' || b.dataset.act === 'delsess') {
-      const sid = b.closest('.sess').dataset.s; const ts = (await DB.all('tracks')).filter(t => t.session === sid);
+      const sid = b.closest('.sess').dataset.s, accIds = new Set(Auth.list().map(a => a.id)), me = Auth.id();
+      const ts = (await DB.all('tracks')).filter(t => t.session === sid && (!t.owner || t.owner === me || !accIds.has(t.owner)));
       if (b.dataset.act === 'delsess') return Library.remove(ts.map(t => t.id), 'Ganze Aufnahme löschen?');
       for (const t of ts) { await Library.download(t); await sleep(500); }
       return;
@@ -2055,27 +2283,51 @@ function bind() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.joined) { wake(); if (S.ctx && S.ctx.state !== 'running') S.ctx.resume().catch(() => {}); } });
   window.addEventListener('beforeunload', e => { if (Rec.state !== 'idle' || Transfer.busy()) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('pagehide', () => { if (S.joined) broadcast({ t: 'bye' }); });
+  window.addEventListener('hashchange', () => {
+    if ($('#auth').classList.contains('show') && $('#pwPanel').hidden) AuthUI.render();
+    else if ($('#lobby').classList.contains('show')) setupLobbyText(parseCode(location.hash));
+  });
   window.addEventListener('resize', layout);
   if (window.ResizeObserver) new ResizeObserver(() => layout()).observe($('#people'));
   if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', refreshDevices);
 }
 
+function views(name) { for (const v of ['auth', 'lobby', 'studio']) $('#' + v).classList.toggle('show', v === name); }
+function showLobbyView() {
+  const acc = Auth.current(); if (!acc) return AuthUI.show();
+  settings.name = acc.name; saveSettings();
+  views('lobby'); $('#acctName').textContent = acc.name;
+  setupLobbyText(parseCode(location.hash)); updateLobby(); updateControls();
+  if (!window.isSecureContext || !navigator.mediaDevices) { $('#secureWarn').hidden = false; return; }
+  if (!S.micStream && navigator.permissions) navigator.permissions.query({ name: 'microphone' }).then(st => { if (st.state === 'granted' && !S.micStream && !S.joined && Auth.current()) initMedia(); }).catch(() => {});
+}
+async function logout() {
+  if (S.joined) { await leave(false); if (S.joined) return; }
+  closeSheets();
+  if (S.camTrack) stopCam();
+  if (S.micStream) { S.micStream.getTracks().forEach(t => t.stop()); S.micStream = null; try { S.N.micSrc && S.N.micSrc.disconnect(); } catch {} S.N.micSrc = null; }
+  Auth.logout(); updateLobby();
+  AuthUI.show('login');
+}
+async function deleteAccount() {
+  const acc = Auth.current(); if (!acc) return;
+  const r = await dialog({ title: `Konto „${acc.name}“ löschen?`, message: 'Gib zur Bestätigung dein Passwort ein. Deine Aufnahmen auf diesem Gerät bleiben erhalten.', input: { type: 'password', placeholder: 'Passwort' }, buttons: [{ label: 'Abbrechen', style: 'cancel' }, { label: 'Löschen', style: 'destructive' }] });
+  if (r.index !== 1) return;
+  if (!(await Auth.check(r.value))) { dialog({ title: 'Falsches Passwort', message: 'Das Konto wurde nicht gelöscht.' }); return; }
+  if (S.joined) { await leave(false); if (S.joined) return; }
+  Auth.remove(acc.id); await logout();
+}
+
 async function init() {
   bind();
-  setupLobbyText(parseCode(location.hash));
-  updateLobby(); updateControls();
+  if (Auth.current()) showLobbyView(); else AuthUI.show();
   await DB.open(); recoverTracks().catch(() => {});
   Ticker.start(); requestAnimationFrame(uiLoop);
-  if (!window.isSecureContext || !navigator.mediaDevices) { $('#secureWarn').hidden = false; return; }
-  try {
-    const st = await navigator.permissions.query({ name: 'microphone' });
-    if (st.state === 'granted') initMedia();
-  } catch {}
 }
 init();
 
 // Für Tests & Entwicklung
-window.PodcastStudio = { S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration };
+window.PodcastStudio = { S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth };
 })();
 </script>
 </body>
