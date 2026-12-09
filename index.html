@@ -61,7 +61,7 @@ body.in-studio .ambient i{animation-play-state:paused;opacity:.55}
 .preview.cam video{opacity:1}
 .preview.mirror video{transform:scaleX(-1)}
 .pv-av{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .3s}
-.preview.cam .pv-av{opacity:0}
+.preview.cam .pv-av,.preview:not(.ready) .pv-av{opacity:0}
 .pv-perm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.06),transparent 70%)}
 .pv-perm p{margin:0;color:var(--label2);font-size:14px;max-width:320px;line-height:1.4}
 .pv-ctrls{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px;border-radius:999px}
@@ -1852,7 +1852,7 @@ function updateLobby() {
   const pv = $('#preview');
   pv.classList.toggle('cam', !!(S.camOn && S.camTrack)); pv.classList.toggle('mirror', S.mirror);
   const has = !!(S.micStream || S.camTrack);
-  $('#pvPerm').hidden = has; $('#pvCtrls').hidden = !has;
+  $('#pvPerm').hidden = has; $('#pvCtrls').hidden = !has; pv.classList.toggle('ready', has);
   const d = $('#pvDisc'), [a, b] = nameColors(myName()); d.style.background = `linear-gradient(160deg, ${a}, ${b})`; d.firstElementChild.textContent = initials(settings.name || '?');
 }
 function syncSettingsUI() {
