@@ -14,16 +14,18 @@
   color-scheme:dark;
   --label:#fff;--label2:rgba(235,235,245,.62);--label3:rgba(235,235,245,.32);
   --sep:rgba(84,84,88,.6);
-  --red:#FF453A;--green:#30D158;--blue:#0A84FF;--orange:#FF9F0A;--yellow:#FFD60A;--purple:#BF5AF2;--pink:#FF375F;--teal:#64D2FF;--indigo:#5E5CE6;--gray:#8E8E93;
+  --red:#FF5A4E;--green:#3DDC97;--blue:#4C9DF5;--orange:#FFA53D;--yellow:#F2C14E;--purple:#B07CF0;--pink:#E8697D;--teal:#36C5D0;--indigo:#7C83E8;--gray:#8E8E93;
+  --accent:#FFAE4C;--accent2:#FF6B4A;--accentInk:#231504;
+  --scissors:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='6' cy='6.5' r='2.8'/%3E%3Ccircle cx='6' cy='17.5' r='2.8'/%3E%3Cpath d='M8.4 8.1L20 17.5M8.4 15.9L20 6.5'/%3E%3C/svg%3E");
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Segoe UI",Roboto,system-ui,sans-serif;
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
   --ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.34,1.42,.55,1);
 }
 html,body{margin:0;height:100%;background:#000;color:var(--label);font-family:var(--font);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input:focus{outline:none}
-.pillfield:focus{border-color:rgba(10,132,255,.8);background:rgba(255,255,255,.1)}
+.pillfield:focus{border-color:rgba(255,174,76,.8);background:rgba(255,255,255,.1)}
 input,select{font:inherit}
 [hidden]{display:none!important}
 svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
@@ -32,9 +34,9 @@ svg.ic.f{fill:currentColor;stroke:none}
 /* ---------- Ambient background ---------- */
 .ambient{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:#000}
 .ambient i{position:absolute;width:80vmax;height:80vmax;border-radius:50%;animation:drift 26s ease-in-out infinite alternate;will-change:transform}
-.ambient i:nth-child(1){left:-30vmax;top:-35vmax;background:radial-gradient(circle,rgba(70,80,255,.42),rgba(70,80,255,0) 62%)}
-.ambient i:nth-child(2){right:-35vmax;top:-5vmax;background:radial-gradient(circle,rgba(255,55,120,.30),rgba(255,55,120,0) 62%);animation-delay:-9s}
-.ambient i:nth-child(3){left:5vmax;bottom:-50vmax;background:radial-gradient(circle,rgba(255,150,20,.22),rgba(255,150,20,0) 62%);animation-delay:-17s}
+.ambient i:nth-child(1){left:-30vmax;top:-35vmax;background:radial-gradient(circle,rgba(30,150,160,.34),rgba(30,150,160,0) 62%)}
+.ambient i:nth-child(2){right:-35vmax;top:-5vmax;background:radial-gradient(circle,rgba(255,150,60,.26),rgba(255,150,60,0) 62%);animation-delay:-9s}
+.ambient i:nth-child(3){left:5vmax;bottom:-50vmax;background:radial-gradient(circle,rgba(255,90,70,.22),rgba(255,90,70,0) 62%);animation-delay:-17s}
 @keyframes drift{to{transform:translate(9vmax,7vmax) scale(1.12)}}
 body.in-studio .ambient i{animation-play-state:paused;opacity:.55}
 
@@ -50,7 +52,7 @@ body.in-studio .ambient i{animation-play-state:paused;opacity:.55}
 .lobby-form{grid-area:form;align-self:start}
 .pvwrap{grid-area:pv;align-self:center;min-width:0}
 @media (max-width:880px){.lobby-wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "pv" "form";align-content:start;row-gap:16px;padding:calc(18px + var(--st)) calc(16px + var(--sr)) calc(26px + var(--sb)) calc(16px + var(--sl));max-width:560px}}
-.appicon{width:62px;height:62px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(155deg,#ff7a3d 0%,#ff2d6f 52%,#9b3bff 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 30px rgba(255,45,111,.35)}
+.appicon{width:62px;height:62px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(155deg,#FFC461 0%,#FF8A3D 50%,#E5484D 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 30px rgba(255,45,111,.35)}
 .appicon svg{width:34px;height:34px;stroke-width:2.4}
 .brand h1{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:.2px;margin:14px 0 4px}
 .brand p{margin:0;color:var(--label2);font-size:17px;line-height:1.35}
@@ -107,7 +109,7 @@ body.in-studio .ambient i{animation-play-state:paused;opacity:.55}
 .pillfield{flex:1;min-width:0;height:44px;border-radius:999px;background:rgba(255,255,255,.075);border:.5px solid rgba(255,255,255,.1);color:#fff;padding:0 18px;font-size:16px;outline:none}
 .pillfield::placeholder{color:var(--label3)}
 .fine{font-size:13px;color:var(--label3);text-align:center;margin:16px 0 0;line-height:1.5}
-.fine a,.link{color:var(--blue);text-decoration:none;cursor:pointer;background:none;border:0;padding:0;font-size:inherit}
+.fine a,.link{color:var(--accent);text-decoration:none;cursor:pointer;background:none;border:0;padding:0;font-size:inherit}
 .btn-glass.big{width:100%;height:54px;font-size:17px;margin-top:10px}
 .btn-glass.big svg{width:21px;height:21px}
 /* ---------- Anmeldung ---------- */
@@ -124,7 +126,7 @@ body.in-studio .ambient i{animation-play-state:paused;opacity:.55}
 .field.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.5px}
 .row.pick{width:100%;background:none;border:0;color:#fff;text-align:left;cursor:pointer;font-size:17px}
 .row.pick.sel{background:rgba(255,255,255,.08)}
-.row.pick svg{color:var(--blue);width:20px;height:20px;stroke-width:2.4}
+.row.pick svg{color:var(--accent);width:20px;height:20px;stroke-width:2.4}
 .mini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none;background-size:cover;background-position:center}
 .disc.hasimg,.mini.hasimg{background-size:cover!important;background-position:center!important}
 .avbtn{position:relative;width:40px;height:40px;border:0;padding:0;border-radius:50%;flex:none;cursor:pointer;background:none}
@@ -231,7 +233,8 @@ button.tchip:active{transform:scale(.93)}
 .tchip.onair{background:rgba(48,209,88,.85);border-color:rgba(255,255,255,.3)}
 .tchip.live{background:rgba(255,159,10,.88);color:#000;border-color:rgba(255,255,255,.3)}
 .floats{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
-.floater{position:absolute;bottom:16%;font-size:clamp(36px,7vmin,64px);animation:floatUp 1.9s var(--ease) forwards;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+.floater{position:absolute;bottom:16%;width:clamp(46px,8vmin,70px);height:clamp(46px,8vmin,70px);border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,var(--fc,#FFAE4C),color-mix(in srgb,var(--fc,#FFAE4C) 74%,#000));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);animation:floatUp 1.9s var(--ease) forwards;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+.floater svg{width:56%;height:56%;stroke-width:2.1}
 @keyframes floatUp{0%{transform:translateY(40px) scale(.3);opacity:0}14%{transform:translateY(0) scale(1.15);opacity:1}100%{transform:translateY(-200px) scale(1);opacity:0}}
 .invitecard{display:grid;place-items:center;background:rgba(255,255,255,.04);border:1.5px dashed rgba(255,255,255,.16);box-shadow:none;cursor:pointer;text-align:center;transition:background .2s}
 .invitecard:hover{background:rgba(255,255,255,.07)}
@@ -255,9 +258,9 @@ button.tchip:active{transform:scale(.93)}
 .recmode button:not(.on):hover{color:#fff}
 .recmode.hide{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(8px)}
 @media (max-width:600px){.recmode{bottom:calc(92px + var(--sb))}.recmode button{font-size:12.5px;padding:6px 11px}}
-.vfxbtn.on{background:linear-gradient(135deg,#BF5AF2,#FF375F)}
-.vfxbtn .em{font-size:24px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-@media (max-width:370px){.dock{gap:4px;padding:6px 7px}.rbtn{width:39px;height:39px}.rbtn svg{width:20px;height:20px}.recbtn{width:50px;height:50px}.recbtn i{width:38px;height:38px}.vfxbtn .em{font-size:20px}}
+.vfxbtn.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accentInk)}
+
+@media (max-width:370px){.dock{gap:4px;padding:6px 7px}.rbtn{width:39px;height:39px}.rbtn svg{width:20px;height:20px}.recbtn{width:50px;height:50px}.recbtn i{width:38px;height:38px}}
 .dock:not(.recording) .pausebtn{width:0;opacity:0;margin:0 -6px;pointer-events:none}
 .pausebtn.paused{background:var(--orange);color:#000}
 .recbtn{width:64px;height:64px;border-radius:50%;border:3.5px solid #fff;background:transparent;padding:0;display:grid;place-items:center;transition:transform .3s var(--spring);touch-action:manipulation;flex:none}
@@ -294,14 +297,14 @@ button.tchip:active{transform:scale(.93)}
 .xbtn{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
 .xbtn svg{width:18px;height:18px;stroke-width:2.3}
 .txtbtn{background:rgba(255,255,255,.1);border:0;color:#fff;font-size:15px;font-weight:600;padding:8px 14px;border-radius:999px;white-space:nowrap}
-.txtbtn.blue{color:var(--blue);background:none;padding:6px 8px}
+.txtbtn.blue{color:var(--accent);background:none;padding:6px 8px}
 .sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px calc(18px);overscroll-behavior:contain;flex:1 1 auto;min-height:0}
 
 /* sounds */
 .pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:12px;padding:6px 0 14px}
 .pad{position:relative;aspect-ratio:1;border-radius:26px;border:0;background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 0 0 .5px rgba(255,255,255,.2),0 8px 22px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;transition:transform .3s var(--spring);color:#fff;padding:8px;touch-action:manipulation}
 .pad:active{transform:scale(.9)}
-.pad .em{font-size:34px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.pad .em{display:grid;place-items:center;line-height:1}
 .pad .em svg{width:30px;height:30px}
 .pad .pn{font-size:12px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pad .key{position:absolute;top:9px;right:11px;font-size:11px;font-weight:700;color:rgba(255,255,255,.55)}
@@ -358,12 +361,12 @@ button.tchip:active{transform:scale(.93)}
 .sheet-cta .btn-primary{width:auto;margin:0;height:46px;padding:0 18px;font-size:16px;flex:none;display:inline-flex;align-items:center;gap:8px}
 .sheet-cta .btn-primary svg{width:19px;height:19px}
 @media (max-width:420px){.sheet-cta{flex-direction:column;align-items:stretch;gap:8px}.sheet-cta .btn-primary{width:100%;justify-content:center}}
-.dlpill{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 10px;border-radius:999px;border:0;background:var(--blue);color:#fff;font-size:14px;font-weight:700;flex:none;letter-spacing:.3px}
+.dlpill{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 10px;border-radius:999px;border:0;background:var(--accent);color:var(--accentInk);font-size:14px;font-weight:700;flex:none;letter-spacing:.3px}
 .dlpill svg{width:17px;height:17px}.dlpill:active{transform:scale(.94)}
 .novid .lbl{color:var(--orange);display:flex;flex-direction:column;gap:2px;white-space:normal}.novid .lbl small{color:var(--label2);font-weight:400;font-size:13px;line-height:1.3}
 .edrow .lbl{color:#fff;display:flex;flex-direction:column;gap:2px}.edrow .lbl small{color:var(--label2);font-weight:400;font-size:13px}
 .prog{height:4px;border-radius:2px;background:rgba(255,255,255,.14);margin-top:7px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
 .ibtn{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;flex:none;transition:transform .2s var(--spring),background .2s}
 .ibtn:hover{background:rgba(255,255,255,.18)}
 .ibtn:active{transform:scale(.88)}
@@ -389,7 +392,7 @@ button.tchip:active{transform:scale(.93)}
 .alert-btns{display:flex;gap:8px;padding:0 14px 14px}
 .alert-btns.stack{flex-direction:column}
 .alert-btns button{flex:1;min-height:46px;border-radius:999px;border:0;background:rgba(255,255,255,.12);font-size:16px;font-weight:600;color:#fff;padding:0 12px}
-.alert-btns button.primary{background:var(--blue)}
+.alert-btns button.primary{background:var(--accent);color:var(--accentInk)}
 .alert-btns button.destructive{color:var(--red)}
 
 .rau{display:none}
@@ -417,7 +420,7 @@ button.tchip:active{transform:scale(.93)}
 .ed-ruler i{position:absolute;top:0;height:8px;width:1px;background:rgba(255,255,255,.25)}
 .ed-ruler span{position:absolute;top:8px;transform:translateX(-50%);font-variant-numeric:tabular-nums}
 .ed-lane{position:relative;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.05);cursor:pointer}
-.ed-lane.vid{height:56px;background:linear-gradient(180deg,rgba(10,132,255,.22),rgba(10,132,255,.1));overflow:hidden}
+.ed-lane.vid{height:56px;background:linear-gradient(180deg,rgba(54,197,208,.2),rgba(54,197,208,.08));overflow:hidden}
 .ed-lane.snd,.ed-lane.fx{height:40px;transition:height .15s}
 .ed-lane .lab{position:sticky;left:0;z-index:2!important;display:inline-block;padding:4px 8px 4px 22px;font-size:10px;font-weight:600;color:var(--label3);pointer-events:none;z-index:1}
 #edWave{position:absolute;top:0;left:0;height:56px;pointer-events:none}
@@ -428,7 +431,7 @@ button.tchip:active{transform:scale(.93)}
 .ed-seg{position:absolute;top:0;bottom:0;z-index:1;cursor:pointer;border-left:2px solid rgba(0,0,0,.85);box-sizing:border-box}
 .ed-seg:first-of-type{border-left:0}
 .ed-seg.cut{background:repeating-linear-gradient(135deg,rgba(0,0,0,.72) 0 7px,rgba(255,69,58,.35) 7px 14px);display:grid;place-items:center}
-.ed-seg.cut::after{content:"✂︎";font-size:18px;color:#fff;opacity:.9;text-shadow:0 1px 4px #000}
+.ed-seg.cut::after{content:"";width:20px;height:20px;background:#fff;opacity:.9;-webkit-mask:var(--scissors) center/contain no-repeat;mask:var(--scissors) center/contain no-repeat}
 .ed-seg.sel{box-shadow:inset 0 0 0 3px #fff;border-radius:8px}
 .ed-seg.flash{animation:segflash .5s}
 @keyframes segflash{0%{background-color:rgba(255,255,255,.45)}100%{background-color:transparent}}
@@ -438,8 +441,8 @@ button.tchip:active{transform:scale(.93)}
 .ed-trim.l{border-radius:8px 0 0 8px}.ed-trim.r{border-radius:0 8px 8px 0}
 .ed-item{position:absolute;top:4px;height:32px;border-radius:9px;display:flex;align-items:center;gap:5px;padding:0 8px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;cursor:grab;touch-action:none;color:#fff;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25);min-width:22px;z-index:2}
 .ed-item.snd{background:linear-gradient(180deg,#30D158,#1f9d42)}
-.ed-item.fx{background:linear-gradient(180deg,#BF5AF2,#8e3bd1)}
-.ed-item.txt{background:linear-gradient(180deg,#0A84FF,#0063c7)}
+.ed-item.fx{background:linear-gradient(180deg,#FF8A5B,#E0573A)}
+.ed-item.txt{background:linear-gradient(180deg,#36C5D0,#1F96A0)}
 .ed-item.sel{box-shadow:0 0 0 2px #fff,0 6px 16px rgba(0,0,0,.5);z-index:3}
 .ed-item .rh{position:absolute;right:0;top:0;bottom:0;width:12px;cursor:ew-resize;background:rgba(255,255,255,.28)}
 .ed-head{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;z-index:4;box-shadow:0 0 8px rgba(0,0,0,.6)}
@@ -459,17 +462,26 @@ button.tchip:active{transform:scale(.93)}
 .ed-prog .card{width:min(360px,100%);padding:22px;border-radius:28px;text-align:center}
 .ed-prog h3{margin:0 0 6px;font-size:18px}.ed-prog p{margin:0 0 14px;color:var(--label2);font-size:14px;line-height:1.4}
 .ed-prog .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin-bottom:14px}
-.ed-prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8B5CF6,#EC4899);transition:width .3s}
+.ed-prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
 .pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;padding:6px 0 14px}
 .pick{aspect-ratio:1;border-radius:22px;border:0;background:rgba(255,255,255,.08);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;padding:8px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14)}
-.pick .em{font-size:32px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.pick .em{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,var(--ic,#48484A),color-mix(in srgb,var(--ic,#48484A) 72%,#000));box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28),0 4px 12px rgba(0,0,0,.25)}
+.pick .em svg{width:27px;height:27px;stroke-width:1.9}
 .pick:active{transform:scale(.94)}
-.pick.on{background:linear-gradient(135deg,rgba(191,90,242,.55),rgba(255,55,95,.45));box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)}
+.pick.on{background:linear-gradient(135deg,rgba(255,174,76,.32),rgba(255,107,74,.22));box-shadow:inset 0 0 0 2px var(--accent)}
 .voice-grid{grid-template-columns:repeat(3,1fr)}
 .voice-test{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 4px}.voice-test svg{width:18px;height:18px}
 #voiceAmtRow input{flex:1;max-width:220px;margin-left:auto}#voiceAmtRow.dis{opacity:.45;pointer-events:none}
 .rowbtn .val{margin-left:auto;color:var(--label2);font-size:15px;white-space:nowrap}
-.tile .label .vx{font-size:14px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tile .label .vx{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;margin-left:6px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accentInk);flex:none}
+.tile .label .vx svg{width:14px;height:14px;stroke-width:2.3}
+svg.inl{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.18em;margin-right:4px;stroke-width:2.3}
+svg.iic{width:15px;height:15px;flex:none;stroke-width:2.1}
+.ed-insp .chip{display:inline-flex;align-items:center;gap:6px}
+.txtbtn.ib{display:inline-flex;align-items:center;gap:2px}.txtbtn.ib svg{width:16px;height:16px;stroke-width:2.3}
+.recmode button{display:inline-flex;align-items:center;gap:6px}.recmode button svg{width:15px;height:15px;stroke-width:2.1}
+.ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px;animation:pulse 1.2s ease-in-out infinite}
+.sheet-cta .cta-txt b{display:flex;align-items:center;gap:6px}.sheet-cta .cta-txt b svg{color:var(--accent);margin:0}
 @media (max-width:440px){.ed-tools{gap:0;padding-left:calc(4px + var(--sl));padding-right:calc(4px + var(--sr))}.ed-tools button{min-width:0;flex:1;padding:4px 2px}}
 @media (max-width:600px){.ed-tl{max-height:30vh}.ed-title b{font-size:15px;white-space:nowrap}.ed-title span{font-size:11px}.ed-export{padding:0 14px;font-size:14px;height:38px}.ed-export svg{display:none}.ed-insp{gap:8px;padding-top:8px;padding-bottom:8px}.ed-insp .txtbtn{font-size:14px}.ed-tools button{min-width:44px;font-size:10px}.ed-tools .ti{width:36px;height:36px}}
 .tile[data-pid]{cursor:pointer}
@@ -609,8 +621,8 @@ button.tchip:active{transform:scale(.93)}
   <div class="pip glass" id="pip" hidden><div class="pip-head"><span class="pipdot"></span><span id="pipLbl">Vorschau – so sieht dein Video aus</span><button class="xbtn" id="pipClose" aria-label="Vorschau schließen"><span data-icon="x"></span></button></div><div id="pipBody"></div></div>
   <button class="btn-glass tapaudio" id="tapAudio" hidden><span data-icon="speaker"></span>Tippen, um Ton zu aktivieren</button>
   <div class="recmode glass" id="recModeSw" role="group" aria-label="Was soll aufgenommen werden?">
-    <button type="button" data-v="video" title="Video mit allen Kameras für deine Zuschauer (MP4)">🎥 Mit Video</button>
-    <button type="button" data-v="audio" title="Nur Ton (MP3)">🎙️ Nur Ton</button>
+    <button type="button" data-v="video" title="Video mit allen Kameras für deine Zuschauer (MP4)"><span data-icon="cam"></span>Mit Video</button>
+    <button type="button" data-v="audio" title="Nur Ton (MP3)"><span data-icon="mic"></span>Nur Ton</button>
   </div>
   <nav class="dock glass" id="dock" aria-label="Steuerung">
     <button class="rbtn" id="bMic"></button>
@@ -805,7 +817,7 @@ button.tchip:active{transform:scale(.93)}
   <div class="grabber"></div>
   <div class="sheet-head"><span></span><h2>Aufnahmen</h2><button class="xbtn" data-close aria-label="Schließen"><span data-icon="x"></span></button></div>
   <div class="sheet-body"><div id="libList"></div><p class="foot" id="libFoot"></p></div>
-  <div class="sheet-cta" id="libCta" hidden><div class="cta-txt"><b id="libCtaT">🎬 Deine Videofolge</b><span id="libCtaS"></span></div><button type="button" class="btn-primary" id="libCtaBtn"></button></div>
+  <div class="sheet-cta" id="libCta" hidden><div class="cta-txt"><b id="libCtaT">Deine Videofolge</b><span id="libCtaS"></span></div><button type="button" class="btn-primary" id="libCtaBtn"></button></div>
 </section>
 
 <input type="file" id="avatarFile" accept="image/*" hidden>
@@ -829,7 +841,7 @@ const CONFIG = {
   maxPeople: 4,
   idPrefix: 'podstudio-v1-',
 };
-const APP_VERSION = '2026-12-10.08';  // immer zweistellig hochzählen (Vergleich als Text)
+const APP_VERSION = '2026-12-11.01';  // immer zweistellig hochzählen (Vergleich als Text)
 
 /* =====================================================================
    Helfer
@@ -848,7 +860,7 @@ function fmtTime(ms) { const s = Math.max(0, Math.floor(ms / 1000)); const h = M
 function fmtSize(b) { if (!b) return '0 KB'; if (b < 1e6) return Math.max(1, Math.round(b / 1e3)) + ' KB'; if (b < 1e9) return (b / 1e6).toFixed(b < 1e7 ? 1 : 0).replace('.', ',') + ' MB'; return (b / 1e9).toFixed(2).replace('.', ',') + ' GB'; }
 function fmtDate(ts) { try { return new Date(ts).toLocaleString('de-DE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr'; } catch { return new Date(ts).toISOString(); } }
 function initials(n) { const w = String(n || '?').trim().split(/\s+/).filter(Boolean); if (!w.length) return '?'; return (Array.from(w[0])[0] + (w.length > 1 ? Array.from(w[w.length - 1])[0] : '')).toUpperCase(); }
-const PALETTE = [['#5E5CE6', '#BF5AF2'], ['#0A84FF', '#64D2FF'], ['#FF375F', '#FF9F0A'], ['#30D158', '#0A84FF'], ['#FF9F0A', '#FFD60A'], ['#BF5AF2', '#FF375F'], ['#64D2FF', '#5E5CE6']];
+const PALETTE = [['#FF8A3D', '#E5484D'], ['#1F96A0', '#36C5D0'], ['#E8697D', '#FFAE4C'], ['#3DDC97', '#1F96A0'], ['#F2C14E', '#FF8A3D'], ['#7C83E8', '#36C5D0'], ['#C98B5A', '#E5484D']];
 function nameColors(n) { let h = 7; for (const c of String(n || '')) h = (h * 31 + c.codePointAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
 function hexRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); const v = m ? parseInt(m[1], 16) : 0x888888; return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
 function loadScript(src, globalName) { return new Promise((res, rej) => { if (window[globalName]) return res(); const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = rej; document.head.appendChild(s); }); }
@@ -889,6 +901,41 @@ const ICONS = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.1"/>',
   scissors: '<circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M8.4 8.1L20 17.5M8.4 15.9L20 6.5"/>',
   voiceFx: '<path d="M10 20v-3H8a2 2 0 0 1-2-2v-2.2L4.6 12 6 9.6V9a6 6 0 0 1 9.4-4.9"/><path d="M15 9.5a3 3 0 0 1 0 5M18 7a6.5 6.5 0 0 1 0 10M20.5 4.5a10 10 0 0 1 0 15"/>',
+  chevL: '<path d="M14.5 6l-6 6 6 6"/>',
+  clap: '<rect x="5.6" y="8" width="5.6" height="12.5" rx="2.8" transform="rotate(-16 8.4 14.2)"/><rect x="12.8" y="8" width="5.6" height="12.5" rx="2.8" transform="rotate(16 15.6 14.2)"/><path d="M12 2.6v2.3M7.4 3.8l1.2 1.9M16.6 3.8l-1.2 1.9"/>',
+  drum: '<ellipse cx="12" cy="11" rx="8" ry="3"/><path d="M4 11v5.5c0 1.7 3.6 3 8 3s8-1.3 8-3V11"/><path d="M8 13.7v5.2M16 13.7v5.2M12 14v5.5"/><path d="M14 8.6l5.5-5.6M10 8.6L4.5 3"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 20.8a2.1 2.1 0 0 0 4 0"/>',
+  horn: '<rect x="3" y="10" width="6" height="10" rx="2"/><path d="M4.8 10V7.6h2.4V10"/><path d="M9 13h1.8L20 7.6v13L10.8 15.4H9"/>',
+  trendDown: '<path d="M3.5 6.5l6 6 3.5-3.5 7.5 7.5"/><path d="M20.5 11.5v5h-5"/>',
+  party: '<path d="M3.5 20.5l4.6-12.6 8 8z"/><path d="M6.3 13l4.7 4.7"/><path d="M12.4 7.4c0-1.9.8-3.1 2.3-3.6M16.6 11.6c1.9 0 3.1-.8 3.6-2.3"/><path d="M15.8 3.6h.01M20.4 5.2h.01M19.6 14.2h.01M11 3.4h.01"/>',
+  moon: '<path d="M18.8 14.6A7.6 7.6 0 1 1 9.4 5.2a6.1 6.1 0 0 0 9.4 9.4z"/><path d="M17 3.2v3.6M15.2 5h3.6"/>',
+  wind: '<path d="M3 9h10.5a2.9 2.9 0 1 0-2.9-2.9"/><path d="M3 13h14.5a2.9 2.9 0 1 1-2.9 2.9"/><path d="M3 17h6"/>',
+  note: '<path d="M9 17.8V5.6l10-2.1v11.9"/><circle cx="6.6" cy="17.8" r="2.5"/><circle cx="16.6" cy="15.4" r="2.5"/><path d="M9 9.4l10-2.1"/>',
+  note2: '<path d="M12 17V3.8l5.5 2.4"/><circle cx="9" cy="17" r="3.1"/>',
+  laugh: '<circle cx="12" cy="12" r="8.6"/><path d="M7.9 13.4h8.2a4.1 4.1 0 0 1-8.2 0z"/><path d="M8.1 8.8l2 1.3-2 1.3M15.9 8.8l-2 1.3 2 1.3"/>',
+  wow: '<circle cx="12" cy="12" r="8.6"/><ellipse cx="12" cy="15.4" rx="1.9" ry="2.3"/><path d="M9 9.2v1.2M15 9.2v1.2"/><path d="M7.6 6.9l2-.7M16.4 6.9l-2-.7"/>',
+  shades: '<circle cx="12" cy="12" r="8.6"/><path d="M5.8 10.2h12.4"/><path d="M6.9 10.2h4.2v1.3a2.1 2.1 0 0 1-4.2 0zM12.9 10.2h4.2v1.3a2.1 2.1 0 0 1-4.2 0z"/><path d="M9.6 15.6c1.5.9 3.3.9 4.8 0"/>',
+  eyes: '<ellipse cx="7.9" cy="12" rx="3.6" ry="5.4"/><ellipse cx="16.1" cy="12" rx="3.6" ry="5.4"/><circle cx="8.9" cy="13.2" r="1.2"/><circle cx="17.1" cy="13.2" r="1.2"/>',
+  flame: '<path d="M12 21c-3.8 0-6.5-2.6-6.5-6.3 0-3.4 2.5-5.4 3.6-8.2.6 1.6 1.6 2.6 2.4 3 0-2.7 1.2-5.2 3.4-6.5-.2 2.9 1.5 4.6 2.5 6.4.8 1.4 1.1 2.6 1.1 3.9 0 3.6-2.7 5.7-6.5 5.7z"/><path d="M12 21c-1.6 0-2.7-1.1-2.7-2.7 0-1.6 1.3-2.5 2.2-3.9.9 1.3 3.2 2.3 3.2 3.9S13.6 21 12 21z"/>',
+  heart: '<path d="M12 20.2s-7.6-4.6-7.6-10.1A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.7c0 5.5-7.6 10.1-7.6 10.1z"/>',
+  burst: '<path d="M12 2.8l1.9 4.6 4.6-1.9-1.9 4.6 4.6 1.9-4.6 1.9 1.9 4.6-4.6-1.9-1.9 4.6-1.9-4.6-4.6 1.9 1.9-4.6-4.6-1.9 4.6-1.9-1.9-4.6 4.6 1.9z"/>',
+  rocket: '<path d="M12 2.6c3 2 4.5 5.4 4.5 9.4l-2 3.6h-5l-2-3.6c0-4 1.5-7.4 4.5-9.4z"/><circle cx="12" cy="9.4" r="1.7"/><path d="M7.6 12.6L5 15.8l2.8 1M16.4 12.6l2.6 3.2-2.8 1M10.4 18.6L12 21.6l1.6-3"/>',
+  bolt: '<path d="M13.4 2.6L5.6 13.4h6l-1 8 7.8-10.8h-6z"/>',
+  star: '<path d="M12 3.4l2.7 5.4 5.9.9-4.3 4.2 1 5.9L12 17l-5.3 2.8 1-5.9-4.3-4.2 5.9-.9z"/>',
+  confetti: '<path d="M3.6 20.4l3.8-10.9 7.1 7.1z"/><path d="M11.2 4.6l.6 2.2M15.6 3.6l-.9 2M19.8 5.4l-2 1.1M20.4 9.8l-2.2-.2M18.8 14l-1.7-1.4M14.2 8.6l1.2 1.2"/>',
+  zoomIn: '<circle cx="10.6" cy="10.6" r="6.6"/><path d="M15.4 15.4l5 5M10.6 7.6v6M7.6 10.6h6"/>',
+  shake: '<rect x="8" y="4" width="8" height="16" rx="2.2"/><path d="M4.8 8l-1.6 2 1.6 2-1.6 2 1.6 2M19.2 8l1.6 2-1.6 2 1.6 2-1.6 2"/>',
+  pitchDown: '<path d="M2.8 10.5c1.4-2.8 2.9-2.8 4.3 0s2.9 2.8 4.3 0"/><path d="M17.4 4.5v14M13.6 14.7l3.8 3.8 3.8-3.8"/>',
+  pitchUp: '<path d="M2.8 13.5c1.4-2.8 2.9-2.8 4.3 0s2.9 2.8 4.3 0"/><path d="M17.4 19.5v-14M13.6 9.3l3.8-3.8 3.8 3.8"/>',
+  balloon: '<path d="M12 3.4c3.4 0 6 2.6 6 6 0 3.9-3.2 6.6-6 6.6s-6-2.7-6-6.6c0-3.4 2.6-6 6-6z"/><path d="M10.9 16l1.1 1.3 1.1-1.3"/><path d="M12 17.3c0 2-1.6 2.3-1.6 4"/><path d="M9 8.6a3.3 3.3 0 0 1 2-2.2"/>',
+  rough: '<path d="M2.5 12h2.2l1.4-3.6 2 8.4 2-11.6 2 13.6 2-10.6 2 7.6 1.4-3.8h2"/>',
+  monster: '<rect x="4" y="5" width="16" height="15" rx="6"/><path d="M8 15l1.33 1.6L10.67 15 12 16.6 13.33 15l1.34 1.6L16 15"/><circle cx="9" cy="10.4" r="1.3"/><circle cx="15" cy="10.4" r="1.3"/><path d="M7 5.6L5.4 2.8M17 5.6l1.6-2.8"/>',
+  robot: '<rect x="5" y="8" width="14" height="11.5" rx="3"/><path d="M12 8V5.2"/><circle cx="12" cy="4" r="1.2"/><path d="M9.4 12.4v1.2M14.6 12.4v1.2M9.6 16.2h4.8"/><path d="M2.8 12v3.6M21.2 12v3.6"/>',
+  alien: '<path d="M12 3.4c-4.4 0-7.5 3.1-7.5 7.2 0 4.6 4.6 9.9 7.5 9.9s7.5-5.3 7.5-9.9c0-4.1-3.1-7.2-7.5-7.2z"/><path d="M7.4 10.8c1.9 0 3.2 1.1 3.2 2.7-1.9 0-3.2-1.1-3.2-2.7zM16.6 10.8c-1.9 0-3.2 1.1-3.2 2.7 1.9 0 3.2-1.1 3.2-2.7z"/><path d="M10.6 17.2h2.8"/>',
+  walkie: '<rect x="6" y="7.2" width="12" height="14" rx="2.6"/><path d="M9 7.2V2.8"/><path d="M9.4 11.2h5.2M9.4 14.2h5.2"/><circle cx="12" cy="17.8" r="1.1"/>',
+  echo: '<circle cx="5" cy="12" r="1.6"/><path d="M9 8.4a5 5 0 0 1 0 7.2M12.6 5.8a8.6 8.6 0 0 1 0 12.4M16.2 3.2a12.2 12.2 0 0 1 0 17.6"/>',
+  glasses: '<circle cx="6.9" cy="13" r="3.6"/><circle cx="17.1" cy="13" r="3.6"/><path d="M10.5 12.4c1-1 2-1 3 0M3.3 12.6L2.2 9.8M20.7 12.6l1.1-2.8"/>',
+  devil: '<path d="M5.4 3.6c0 2.4 1 3.8 2.4 4.6M18.6 3.6c0 2.4-1 3.8-2.4 4.6"/><circle cx="12" cy="13.6" r="7.2"/><path d="M8.8 12.2l2.2 1.1M15.2 12.2L13 13.3"/><path d="M9.4 16.6c1.6 1.1 3.6 1.1 5.2 0"/>',
   wand: '<path d="M4 20L14.5 9.5M12.8 7.8l3.4 3.4M15.5 3.5v2.5M20.5 8.5H18M19 4.5l-1.8 1.8M9.5 3.5V5M3.5 9.5H5"/>',
   film: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/>',
   textT: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
@@ -911,9 +958,11 @@ function icon(n, cls = '') { return `<svg class="ic ${FILLED.has(n) ? 'f' : ''} 
 /* =====================================================================
    Einstellungen & Zustand
    ===================================================================== */
-const DEF = { name: '', voice: 'off', voiceAmt: 0.7, showName: '', vLayout: 'side', accent: 'violett', studioMode: false, recMode: 'video', quality: '1080', sendStudio: true, micId: '', camId: '', sfxVol: 0.8, hiddenSfx: [], sfxNames: {}, camOn: true };
+const DEF = { name: '', voice: 'off', voiceAmt: 0.7, showName: '', vLayout: 'side', accent: 'studio', studioMode: false, recMode: 'video', quality: '1080', sendStudio: true, micId: '', camId: '', sfxVol: 0.8, hiddenSfx: [], sfxNames: {}, camOn: true };
 let settings;
 try { settings = Object.assign({}, DEF, JSON.parse(localStorage.getItem('podstudio-settings') || '{}')); } catch { settings = Object.assign({}, DEF); }
+// Neuer Farbstil: wer Violett nie selbst ausgesucht hat (war nur die Voreinstellung), bekommt die neue Studio-Farbe
+if (!settings.accentPicked && settings.accent === 'violett') settings.accent = 'studio';
 const saveSettings = () => { try { localStorage.setItem('podstudio-settings', JSON.stringify(settings)); } catch {} };
 
 const S = {
@@ -1447,7 +1496,7 @@ function onData(p, d) {
       break;
     }
     case 'roster': (d.peers || []).forEach(x => x && x.id && connectTo(x.id)); break;
-    case 'state': p.micOn = d.micOn !== false; p.camOn = !!d.camOn; if (d.name) p.name = String(d.name).slice(0, 24); p.vfx = VoiceFX.emojiFor(String(d.vfx || '')); updatePart(p); break;
+    case 'state': p.micOn = d.micOn !== false; p.camOn = !!d.camOn; if (d.name) p.name = String(d.name).slice(0, 24); p.vfx = VoiceFX.iconFor(String(d.vfx || '')); updatePart(p); break;
     case 'avatar': p.avatar = validAvatar(d.url); updatePart(p); break;
     case 'screen': p.screenInRec = d.inRec !== false; if (d.active === false) hideRemoteScreen(p); else updateScreenBadge(p); break;
     case 'rec':
@@ -1465,7 +1514,7 @@ function onData(p, d) {
         else if (d.a === 'resume') { Rec.resume(); Island.notify(`${p.name} hat fortgesetzt`, 'rec', 'var(--red)'); }
       }
       break;
-    case 'sfx': floatEmoji(p, String(d.emoji || '✨').slice(0, 8)); break;
+    case 'sfx': floatIcon(p, iconKey({ icon: String(d.icon || ''), emoji: String(d.emoji || '') }, 'sparkles'), /^#[0-9a-f]{6}$/i.test(d.color || '') ? d.color : null); break;
     case 'please-update': Updater.check(true); break;
     case 'diag-req': Diag.answer(p); break;
     case 'diag': p.diag = d; p.diagAt = Date.now(); break;
@@ -1492,7 +1541,8 @@ function paintTile(t, o) {
   t.el.classList.toggle('mirror', !!o.mirror);
   t.nm.textContent = o.label || o.name;
   if (!t.vx) { t.vx = document.createElement('span'); t.vx.className = 'vx'; t.nm.after(t.vx); }
-  t.vx.textContent = o.vfx || ''; t.vx.hidden = !o.vfx; t.vx.title = o.vfx ? 'Stimmverzerrer an' : '';
+  if (t.vx.dataset.k !== (o.vfx || '')) { t.vx.dataset.k = o.vfx || ''; t.vx.innerHTML = o.vfx ? icon(o.vfx) : ''; }
+  t.vx.hidden = !o.vfx; t.vx.title = o.vfx ? 'Stimmverzerrer an' : '';
   if (o.unstable && !o.connecting) t.st.textContent = 'Verbindung instabil …'; else t.st.textContent = 'Verbinde …';
   paintAvatar(t.disc, o.name, o.avatar);
 }
@@ -1510,7 +1560,7 @@ function addPart(id, name) {
 function updatePart(p) { const hasV = !!(p.stream && p.stream.getVideoTracks().some(t => t.readyState === 'live')); paintTile(p.tile, { name: p.name, avatar: p.avatar, vfx: p.vfx, cam: p.camOn && hasV, mic: p.micOn, connecting: !p.stream || !p.connected, unstable: p.unstable }); }
 function updateSelf() {
   if (!S.me.tile) return;
-  paintTile(S.me.tile, { name: myName(), avatar: myAvatar(), vfx: VoiceFX.emojiFor(settings.voice), label: myName() + ' (Du)', cam: S.camOn && S.camTrack, mic: S.micOn, mirror: S.mirror });
+  paintTile(S.me.tile, { name: myName(), avatar: myAvatar(), vfx: VoiceFX.iconFor(settings.voice), label: myName() + ' (Du)', cam: S.camOn && S.camTrack, mic: S.micOn, mirror: S.mirror });
   S.me.tile.tbar.innerHTML = isTouch && S.camOn && S.camCount > 1 ? `<button class="tchip round" data-act="flip" aria-label="Kamera wechseln">${icon('flip')}</button>` : '';
 }
 function removePart(id, reason, silent) {
@@ -1557,13 +1607,42 @@ function hideRemoteScreen(p) {
   if (p.screenCall) { const c = p.screenCall; p.screenCall = null; try { c.close(); } catch {} }
   layout();
 }
-function floatEmoji(who, emoji) {
-  const t = who && who.tile; if (!t) return;
-  const f = document.createElement('span'); f.className = 'floater'; f.textContent = emoji;
+function floatIcon(who, key, color) {
+  const t = who && who.tile; if (!t) return; color = color || Comp.accent()[0];
+  const f = document.createElement('span'); f.className = 'floater'; f.innerHTML = icon(key); f.style.setProperty('--fc', color);
   f.style.left = (25 + Math.random() * 50) + '%';
   t.floats.appendChild(f); setTimeout(() => f.remove(), 2000);
-  Comp.floats.push({ id: who === S.me ? 'me' : who.id, emoji, t0: performance.now(), x: 0.3 + Math.random() * 0.4 });
+  Comp.floats.push({ id: who === S.me ? 'me' : who.id, key, color, t0: performance.now(), x: 0.3 + Math.random() * 0.4 });
 }
+// Icons auch auf die Video-Zeichenfläche bringen (für Reaktionen, Sticker und Sounds im Video)
+const ICON_P2D = new Map();
+function iconPath(key) {
+  if (ICON_P2D.has(key)) return ICON_P2D.get(key);
+  const all = new Path2D(), src = ICONS[key] || '', num = v => parseFloat(v || 0);
+  for (const m of src.matchAll(/<(path|circle|ellipse|rect)\b([^>]*)\/?>/g)) {
+    const a = {}; for (const x of m[2].matchAll(/([a-z-]+)="([^"]*)"/g)) a[x[1]] = x[2];
+    const p = new Path2D();
+    if (m[1] === 'path') p.addPath(new Path2D(a.d));
+    else if (m[1] === 'circle') { p.moveTo(num(a.cx) + num(a.r), num(a.cy)); p.arc(num(a.cx), num(a.cy), num(a.r), 0, Math.PI * 2); }
+    else if (m[1] === 'ellipse') { p.moveTo(num(a.cx) + num(a.rx), num(a.cy)); p.ellipse(num(a.cx), num(a.cy), num(a.rx), num(a.ry), 0, 0, Math.PI * 2); }
+    else if (m[1] === 'rect') { const r = Math.min(num(a.rx), num(a.width) / 2, num(a.height) / 2); if (p.roundRect) p.roundRect(num(a.x), num(a.y), num(a.width), num(a.height), r); else p.rect(num(a.x), num(a.y), num(a.width), num(a.height)); }
+    const tr = /rotate\(([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\)/.exec(a.transform || '');
+    all.addPath(p, tr ? new DOMMatrix().translate(+tr[2], +tr[3]).rotate(+tr[1]).translate(-tr[2], -tr[3]) : undefined);
+  }
+  ICON_P2D.set(key, all); return all;
+}
+// Rundes Abzeichen mit Icon – Farbe + weißes Linien-Icon, wie die Icons in der App
+function drawBadge(g, key, x, y, size, color, rot) {
+  g.save(); g.translate(x, y); if (rot) g.rotate(rot);
+  const r = size / 2, gr = g.createLinearGradient(0, -r, 0, r); gr.addColorStop(0, color); gr.addColorStop(1, shade(color, -0.22));
+  g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = size * 0.22; g.shadowOffsetY = size * 0.06;
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
+  g.shadowColor = 'transparent'; g.lineWidth = size * 0.035; g.strokeStyle = 'rgba(255,255,255,.35)'; g.stroke();
+  const k = size * 0.58 / 24; g.scale(k, k); g.translate(-12, -12);
+  g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(iconPath(key));
+  g.restore();
+}
+function shade(hex, f) { const [r, gg, b] = hexRgb(hex), m = v => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f); return `rgb(${m(r)},${m(gg)},${m(b)})`; }
 
 function layout() {
   const stage = $('#stage'), people = $('#people'), screens = $('#screens');
@@ -1817,7 +1896,7 @@ function recCtl(a) {
 function pauseToggle() { if (Rec.state === 'rec') recCtl('pause'); else if (Rec.state === 'paused') recCtl('resume'); }
 
 /* ---------- Video-Mix (Canvas-Compositor) ---------- */
-const ACCENTS = { violett: ['#8B5CF6', '#EC4899'], ozean: ['#0A84FF', '#30D5C8'], sunset: ['#FF7A3D', '#FF2D6F'], mint: ['#30D158', '#64D2FF'], gold: ['#FFB020', '#FF6A3D'] };
+const ACCENTS = { studio: ['#FFAE4C', '#FF6B4A'], violett: ['#8B5CF6', '#EC4899'], ozean: ['#0A84FF', '#30D5C8'], sunset: ['#FF7A3D', '#FF2D6F'], mint: ['#30D158', '#64D2FF'], gold: ['#FFB020', '#FF6A3D'] };
 function hexA(hex, a) { const [r, g, b] = hexRgb(hex); return `rgba(${r},${g},${b},${a})`; }
 const Comp = {
   canvas: null, g: null, running: false, stream: null, floats: [], nextAt: 0, imgs: new Map(),
@@ -1861,7 +1940,7 @@ const Comp = {
     else { const dw = vw * s, dh = vh * s; this.g.drawImage(v, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); }
   },
   // ---------- Profi-Look (Video-Folge) ----------
-  accent() { return ACCENTS[settings.accent] || ACCENTS.violett; },
+  accent() { return ACCENTS[settings.accent] || ACCENTS.studio; },
   drawBg(W, H, u, t) {
     const g = this.g, [a1, a2] = this.accent();
     g.fillStyle = '#07070b'; g.fillRect(0, 0, W, H);
@@ -1941,8 +2020,7 @@ const Comp = {
       if (f.id !== p.id) continue; const a = (now - f.t0) / 1800; if (a < 0 || a > 1) continue;
       const sz = Math.min(w, h) * 0.16 * (a < 0.14 ? a / 0.14 * 1.1 : 1);
       g.globalAlpha = a < 0.14 ? a / 0.14 : 1 - Math.max(0, (a - 0.5) / 0.5);
-      g.font = `${Math.round(sz)}px ${EMOJI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(f.emoji, x + w * f.x, y + h * 0.78 - a * h * 0.45); g.globalAlpha = 1;
+      drawBadge(g, f.key || 'sparkles', x + w * f.x, y + h * 0.78 - a * h * 0.45, sz * 1.15, f.color || this.accent()[0]); g.globalAlpha = 1;
     }
     // Bauchbinde: Akzentbalken + Name + Pegel / stumm
     const fs = (small ? 20 : 30) * u, pad = (small ? 12 : 18) * u, lh = fs + (small ? 20 : 28) * u, bar = (small ? 4 : 6) * u;
@@ -2253,10 +2331,10 @@ const Library = {
     const ic = t.kind === 'aedit' ? 'scissors' : t.kind === 'edit' ? 'film' : t.kind === 'spotify' ? 'upload' : t.kind === 'video' ? 'cam' : t.kind === 'mix' ? 'wave' : 'mic';
     const col = t.kind === 'aedit' || t.kind === 'edit' ? 'var(--pink)' : t.kind === 'spotify' ? 'var(--green)' : t.kind === 'video' ? 'var(--blue)' : t.kind === 'mix' ? 'var(--purple)' : 'var(--orange)';
     let meta, prog = '';
-    if (t.status === 'recording') meta = '<span class="live">● Wird aufgenommen</span>';
+    if (t.status === 'recording') meta = '<span class="live"><i class="ldot"></i>Wird aufgenommen</span>';
     else if (t.status === 'processing') { const f = this.prog.get(t.id) || 0; meta = `Wird für Spotify vorbereitet … <b class="pct">${Math.round(f * 100)} %</b>`; prog = `<div class="prog"><i style="width:${(f * 100).toFixed(1)}%;background:var(--green)"></i></div>`; }
-    else if (t.kind === 'spotify' || t.kind === 'aedit') meta = ['<span class="okc">✓ Bereit für Spotify</span>', t.duration ? fmtTime(t.duration) : '', fmtSize(t.size), 'MP3'].filter(Boolean).join(' · ');
-    else if ((t.kind === 'video' || t.kind === 'edit') && t.status === 'done') meta = [spotifyVideoOk(t) ? '<span class="okc">✓ Spotify-Video</span>' : '<span class="warnc" title="Spotify empfiehlt MP4 mit H.264 und AAC">Format für Spotify nicht ideal</span>', t.duration ? fmtTime(t.duration) : '', fmtSize(t.size), esc((t.ext || '').toUpperCase())].filter(Boolean).join(' · ');
+    else if (t.kind === 'spotify' || t.kind === 'aedit') meta = [`<span class="okc">${icon('check', 'inl')}Bereit für Spotify</span>`, t.duration ? fmtTime(t.duration) : '', fmtSize(t.size), 'MP3'].filter(Boolean).join(' · ');
+    else if ((t.kind === 'video' || t.kind === 'edit') && t.status === 'done') meta = [spotifyVideoOk(t) ? `<span class="okc">${icon('check', 'inl')}Spotify-Video</span>` : '<span class="warnc" title="Spotify empfiehlt MP4 mit H.264 und AAC">Format für Spotify nicht ideal</span>', t.duration ? fmtTime(t.duration) : '', fmtSize(t.size), esc((t.ext || '').toUpperCase())].filter(Boolean).join(' · ');
     else if (t.status === 'receiving') { const f = this.prog.get(t.id) || 0; meta = `Empfange von ${esc(t.from || '')} … <b class="pct">${Math.round(f * 100)} %</b>`; prog = `<div class="prog"><i style="width:${(f * 100).toFixed(1)}%"></i></div>`; }
     else meta = [t.status === 'partial' ? '<span class="warnc">Unvollständig</span>' : t.status === 'recovered' ? '<span class="warnc">Wiederhergestellt</span>' : '', t.duration ? fmtTime(t.duration) : '', fmtSize(t.size), esc((t.ext || '').toUpperCase())].filter(Boolean).join(' · ');
     const shareIc = isTouch && navigator.canShare ? 'share' : 'download', isVid = (t.kind === 'video' || t.kind === 'edit') && t.status === 'done', vExt = String(t.ext || 'mp4').toUpperCase();
@@ -2297,7 +2375,7 @@ const Library = {
     }
     this.ctaTrack = best; box.hidden = !best; if (!best) return;
     const ext = String(best.ext || 'mp4').toUpperCase();
-    $('#libCtaT').textContent = best.kind === 'edit' ? '🎬 Deine bearbeitete Videofolge' : '🎬 Deine Videofolge';
+    $('#libCtaT').innerHTML = icon('film', 'inl') + (best.kind === 'edit' ? 'Deine bearbeitete Videofolge' : 'Deine Videofolge');
     $('#libCtaS').textContent = `${fmtDate(best.created)}${best.duration ? ' · ' + fmtTime(best.duration) : ''} · beide Kameras mit Ton`;
     $('#libCtaBtn').innerHTML = `${icon(isTouch && navigator.canShare ? 'share' : 'download')}Als ${ext} speichern`;
   },
@@ -2359,25 +2437,25 @@ function brass(oc, out, f, t, d, peak, pan = 0) {
   }
 }
 const PRESETS = [
-  { id: 'applause', name: 'Applaus', emoji: '👏', color: '#FF9F0A', dur: 3.0, gen(oc, out) { for (let i = 0; i < 200; i++) { const t = Math.random() * 2.55, fade = t < 0.35 ? t / 0.35 : t > 1.9 ? Math.max(0.02, (2.6 - t) / 0.7) : 1; noiseHit(oc, out, { t, a: 0.001, d: 0.025 + Math.random() * 0.05, peak: 0.02 + 0.22 * fade, f: 800 + Math.random() * 2000, q: 0.7 + Math.random(), pan: Math.random() * 1.6 - 0.8 }); } } },
-  { id: 'rimshot', name: 'Ba-dum-tss', emoji: '🥁', color: '#FF453A', dur: 1.7, gen(oc, out) {
+  { id: 'applause', name: 'Applaus', icon: 'clap', color: '#FFA53D', dur: 3.0, gen(oc, out) { for (let i = 0; i < 200; i++) { const t = Math.random() * 2.55, fade = t < 0.35 ? t / 0.35 : t > 1.9 ? Math.max(0.02, (2.6 - t) / 0.7) : 1; noiseHit(oc, out, { t, a: 0.001, d: 0.025 + Math.random() * 0.05, peak: 0.02 + 0.22 * fade, f: 800 + Math.random() * 2000, q: 0.7 + Math.random(), pan: Math.random() * 1.6 - 0.8 }); } } },
+  { id: 'rimshot', name: 'Ba-dum-tss', icon: 'drum', color: '#FF6B4A', dur: 1.7, gen(oc, out) {
     oscTone(oc, out, { f: 190, f2: 120, t: 0, d: 0.2, peak: 0.55 }); noiseHit(oc, out, { t: 0, d: 0.12, peak: 0.3, f: 1900, q: 0.8 });
     oscTone(oc, out, { f: 135, f2: 85, t: 0.2, d: 0.28, peak: 0.65 }); noiseHit(oc, out, { t: 0.2, d: 0.08, peak: 0.18, f: 1000, q: 0.8 });
     oscTone(oc, out, { f: 120, f2: 45, t: 0.44, d: 0.35, peak: 0.75 });
     noiseHit(oc, out, { t: 0.44, d: 1.15, peak: 0.32, type: 'highpass', f: 7000, q: 0.5 }); noiseHit(oc, out, { t: 0.44, d: 0.45, peak: 0.16, f: 10500, q: 1 }); } },
-  { id: 'ding', name: 'Ding', emoji: '🔔', color: '#FFD60A', dur: 2.0, gen(oc, out) { const f = 1318.5; [[1, 0.32, 1.8], [2.01, 0.1, 1.1], [3.0, 0.05, 0.7], [4.17, 0.04, 0.45]].forEach(([m, pk, d]) => oscTone(oc, out, { f: f * m, t: 0.01, a: 0.003, d, peak: pk })); oscTone(oc, out, { f: 987.8, t: 0.01, a: 0.003, d: 1.4, peak: 0.08 }); } },
-  { id: 'airhorn', name: 'Airhorn', emoji: '📯', color: '#BF5AF2', dur: 1.7, gen(oc, out) {
+  { id: 'ding', name: 'Ding', icon: 'bell', color: '#F2C14E', dur: 2.0, gen(oc, out) { const f = 1318.5; [[1, 0.32, 1.8], [2.01, 0.1, 1.1], [3.0, 0.05, 0.7], [4.17, 0.04, 0.45]].forEach(([m, pk, d]) => oscTone(oc, out, { f: f * m, t: 0.01, a: 0.003, d, peak: pk })); oscTone(oc, out, { f: 987.8, t: 0.01, a: 0.003, d: 1.4, peak: 0.08 }); } },
+  { id: 'airhorn', name: 'Airhorn', icon: 'horn', color: '#E8697D', dur: 1.7, gen(oc, out) {
     for (const [t, d] of [[0, 0.2], [0.26, 0.2], [0.52, 1.05]]) for (const [f, det] of [[440, 0], [443, 9], [880, -6], [660, 4], [1320, 3]]) {
       const o = oc.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.93, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.06); o.detune.value = det;
       const lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400;
       const g = oc.createGain(), pk = f > 1000 ? 0.03 : 0.075; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pk, t + 0.02); g.gain.setValueAtTime(pk, t + d - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
       o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.05);
     } } },
-  { id: 'intro', name: 'Intro', emoji: '✨', color: '#0A84FF', dur: 2.7, gen(oc, out) {
+  { id: 'intro', name: 'Intro', icon: 'sparkles', color: '#36C5D0', dur: 2.7, gen(oc, out) {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { const t = i * 0.11; oscTone(oc, out, { type: 'triangle', f, t, d: 0.5, peak: 0.2, pan: (i - 1.5) * 0.3 }); oscTone(oc, out, { f: f * 2, t, d: 0.3, peak: 0.05 }); });
     [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => { oscTone(oc, out, { type: 'triangle', f, t: 0.47, a: 0.02, d: 2.0, peak: 0.1, detune: i % 2 ? 5 : -5 }); oscTone(oc, out, { f: f * 2, t: 0.47, a: 0.05, d: 1.6, peak: 0.025 }); });
     for (let i = 0; i < 12; i++) oscTone(oc, out, { f: 2200 + Math.random() * 3200, t: 0.5 + i * 0.08, d: 0.25, peak: 0.03, pan: Math.random() * 2 - 1 }); } },
-  { id: 'fail', name: 'Fail', emoji: '🎺', color: '#64D2FF', dur: 2.5, gen(oc, out) {
+  { id: 'fail', name: 'Fail', icon: 'trendDown', color: '#7FB2FF', dur: 2.5, gen(oc, out) {
     [[293.66, 0, 0.42], [277.18, 0.45, 0.42], [261.63, 0.9, 0.42], [246.94, 1.35, 1.05]].forEach(([f, t, d], i) => {
       const o = oc.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t);
       if (i === 3) { const l = oc.createOscillator(), lg = oc.createGain(); l.frequency.value = 6; lg.gain.value = 7; l.connect(lg); lg.connect(o.frequency); l.start(t + 0.15); l.stop(t + d); }
@@ -2385,9 +2463,9 @@ const PRESETS = [
       const g = oc.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.04); g.gain.setValueAtTime(0.2, t + d - 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
       o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.05);
     }); } },
-  { id: 'tada', name: 'Tada', emoji: '🎉', color: '#30D158', dur: 2.3, gen(oc, out) { brass(oc, out, 523.25, 0, 0.11, 0.07); brass(oc, out, 523.25, 0.13, 0.1, 0.07); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => brass(oc, out, f, 0.26, 1.9, 0.055, (i - 1.5) * 0.25)); } },
-  { id: 'crickets', name: 'Grillen', emoji: '🦗', color: '#5E5CE6', dur: 3.2, gen(oc, out) { for (let k = 0; k < 2; k++) { const base = 4300 + k * 520, pan = k ? 0.55 : -0.55; for (let c = 0; c < 5; c++) { const t0 = 0.1 + c * 0.58 + k * 0.27; for (let p = 0; p < 3; p++) oscTone(oc, out, { f: base, t: t0 + p * 0.05, a: 0.004, d: 0.03, peak: 0.08, pan }); } } } },
-  { id: 'whoosh', name: 'Whoosh', emoji: '💨', color: '#FF375F', dur: 1.3, gen(oc, out) {
+  { id: 'tada', name: 'Tada', icon: 'party', color: '#3DDC97', dur: 2.3, gen(oc, out) { brass(oc, out, 523.25, 0, 0.11, 0.07); brass(oc, out, 523.25, 0.13, 0.1, 0.07); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => brass(oc, out, f, 0.26, 1.9, 0.055, (i - 1.5) * 0.25)); } },
+  { id: 'crickets', name: 'Grillen', icon: 'moon', color: '#8C8FE8', dur: 3.2, gen(oc, out) { for (let k = 0; k < 2; k++) { const base = 4300 + k * 520, pan = k ? 0.55 : -0.55; for (let c = 0; c < 5; c++) { const t0 = 0.1 + c * 0.58 + k * 0.27; for (let p = 0; p < 3; p++) oscTone(oc, out, { f: base, t: t0 + p * 0.05, a: 0.004, d: 0.03, peak: 0.08, pan }); } } } },
+  { id: 'whoosh', name: 'Whoosh', icon: 'wind', color: '#5FD0B0', dur: 1.3, gen(oc, out) {
     const s = oc.createBufferSource(); s.buffer = noiseBuf(oc);
     const f = oc.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(220, 0); f.frequency.exponentialRampToValueAtTime(3200, 0.55); f.frequency.exponentialRampToValueAtTime(300, 1.2);
     const g = oc.createGain(); g.gain.setValueAtTime(0.0001, 0); g.gain.exponentialRampToValueAtTime(0.7, 0.5); g.gain.exponentialRampToValueAtTime(0.0001, 1.2);
@@ -2404,14 +2482,17 @@ async function renderPreset(p) {
   return buf;
 }
 function decodeAudio(ab) { return new Promise((res, rej) => { const r = S.ctx.decodeAudioData(ab, res, rej); if (r && r.then) r.then(res, rej); }); }
-const CUSTOM_EMOJI = ['🎵', '🎤', '🔊', '🎶', '😂', '🔥', '💥', '🚀', '😮', '🤯', '🙌', '⭐'];
-const CUSTOM_COL = ['#FF9F0A', '#30D158', '#0A84FF', '#BF5AF2', '#FF375F', '#64D2FF', '#FFD60A', '#5E5CE6'];
+const CUSTOM_ICONS = ['note', 'mic', 'speaker', 'note2', 'laugh', 'flame', 'burst', 'rocket', 'wow', 'bolt', 'heart', 'star'];
+// Ältere Daten (gespeicherte Sounds, Projekte, Nachrichten von Gästen mit alter Version) enthalten noch Emojis
+const LEGACY = { '\u{1F44F}': 'clap', '\u{1F941}': 'drum', '\u{1F514}': 'bell', '\u{1F4EF}': 'horn', '\u2728': 'sparkles', '\u{1F3BA}': 'trendDown', '\u{1F389}': 'party', '\u{1F997}': 'moon', '\u{1F4A8}': 'wind', '\u{1F3B5}': 'note', '\u{1F3A4}': 'mic', '\u{1F50A}': 'speaker', '\u{1F3B6}': 'note2', '\u{1F602}': 'laugh', '\u{1F525}': 'flame', '\u{1F4A5}': 'burst', '\u{1F680}': 'rocket', '\u{1F62E}': 'wow', '\u{1F92F}': 'wow', '\u{1F64C}': 'heart', '\u2B50': 'star', '\u2764\uFE0F': 'heart', '\u2764': 'heart', '\u{1F38A}': 'confetti', '\u{1F60E}': 'shades', '\u{1F440}': 'eyes', '\u{1F50D}': 'zoomIn', '\u26A1': 'bolt' };
+const iconKey = (o, fb = 'note') => { const k = o && (o.icon || (Object.prototype.hasOwnProperty.call(LEGACY, o.emoji) ? LEGACY[o.emoji] : '')); return k && Object.prototype.hasOwnProperty.call(ICONS, k) ? k : fb; };
+const CUSTOM_COL = ['#FFA53D', '#3DDC97', '#36C5D0', '#FF7A59', '#F2C14E', '#7FB2FF', '#E8697D', '#9ADB6E'];
 const Sounds = {
   pads: [], editing: false, inited: false, keyed: [],
   async init() {
     if (this.inited) return; this.inited = true; ensureCtx(); this.render();
     for (const p of PRESETS) {
-      try { const buffer = await renderPreset(p); this.pads.push({ id: p.id, name: (settings.sfxNames || {})[p.id] || p.name, emoji: p.emoji, color: p.color, buffer, builtin: true }); }
+      try { const buffer = await renderPreset(p); this.pads.push({ id: p.id, name: (settings.sfxNames || {})[p.id] || p.name, icon: p.icon, color: p.color, buffer, builtin: true }); }
       catch (e) { console.warn('Sound', p.id, e); }
       if (S.sheet === 'sounds') this.render();
     }
@@ -2430,7 +2511,7 @@ const Sounds = {
     const list = this.editing ? this.pads : this.keyed;
     el.innerHTML = list.map(p => {
       const isH = hidden.includes(p.id), k = this.keyed.indexOf(p) + 1, [r, g, b] = hexRgb(p.color);
-      return `<button class="pad ${isH ? 'hiddenpad' : ''}" data-id="${esc(p.id)}" style="--c1:rgba(${r},${g},${b},.62);--c2:rgba(${r},${g},${b},.18);--d:${p.buffer.duration.toFixed(2)}s"><span class="em">${esc(p.emoji)}</span><span class="pn">${esc(p.name)}</span>${!isTouch && k > 0 && k <= 9 && !this.editing ? `<span class="key">${k}</span>` : ''}<span class="bar"></span><span class="del">${icon(isH ? 'plus' : 'minus')}</span></button>`;
+      return `<button class="pad ${isH ? 'hiddenpad' : ''}" data-id="${esc(p.id)}" style="--c1:rgba(${r},${g},${b},.62);--c2:rgba(${r},${g},${b},.18);--d:${p.buffer.duration.toFixed(2)}s"><span class="em">${icon(iconKey(p))}</span><span class="pn">${esc(p.name)}</span>${!isTouch && k > 0 && k <= 9 && !this.editing ? `<span class="key">${k}</span>` : ''}<span class="bar"></span><span class="del">${icon(isH ? 'plus' : 'minus')}</span></button>`;
     }).join('') + (this.loaded ? '' : '<div class="pad loadpad"><i class="spin"></i></div>') + `<button class="pad addpad" data-act="add"><span class="em">${icon('plus')}</span><span class="pn">Eigener Sound</span></button>`;
     $('#sfxAdd').hidden = this.editing;
     for (const p of this.pads) if (p.src) this.mark(p, true);
@@ -2441,7 +2522,7 @@ const Sounds = {
     const s = S.ctx.createBufferSource(); s.buffer = p.buffer; s.connect(S.N.sfx); s.start();
     p.src = s; this.mark(p, true);
     s.onended = () => { if (p.src === s) p.src = null; this.mark(p, false); };
-    if (S.joined) { broadcast({ t: 'sfx', emoji: p.emoji }); floatEmoji(S.me, p.emoji); }
+    if (S.joined) { broadcast({ t: 'sfx', icon: iconKey(p), color: p.color }); floatIcon(S.me, iconKey(p), p.color); }
   },
   mark(p, on) { const b = $(`#pads .pad[data-id="${CSS.escape(p.id)}"]`); if (!b) return; b.classList.remove('playing'); if (on) { void b.offsetWidth; b.classList.add('playing'); } },
   async addFiles(files) {
@@ -2450,7 +2531,7 @@ const Sounds = {
       if (f.size > 40e6) { dialog({ title: 'Datei zu groß', message: `„${f.name}“ ist größer als 40 MB.` }); continue; }
       try {
         const ab = await f.arrayBuffer(), buffer = await decodeAudio(ab.slice(0)), n = this.pads.length;
-        const rec = { id: 'c' + uid(), name: f.name.replace(/\.[^.]+$/, '').slice(0, 22) || 'Sound', emoji: CUSTOM_EMOJI[n % CUSTOM_EMOJI.length], color: CUSTOM_COL[n % CUSTOM_COL.length], blob: new Blob([ab], { type: f.type || 'audio/mpeg' }), created: Date.now() };
+        const rec = { id: 'c' + uid(), name: f.name.replace(/\.[^.]+$/, '').slice(0, 22) || 'Sound', icon: CUSTOM_ICONS[n % CUSTOM_ICONS.length], color: CUSTOM_COL[n % CUSTOM_COL.length], blob: new Blob([ab], { type: f.type || 'audio/mpeg' }), created: Date.now() };
         await DB.put('sounds', rec);
         this.pads.push(Object.assign({}, rec, { buffer, builtin: false }));
       } catch (e) { console.warn(e); dialog({ title: 'Sound nicht lesbar', message: `„${f.name}“ konnte nicht geladen werden. Probier MP3, WAV, M4A oder OGG.` }); }
@@ -2670,7 +2751,7 @@ const AuthUI = {
   hint() {
     const v = $('#suName').value, h = $('#suHint');
     if (!v.trim()) { h.className = 'foot'; h.textContent = '2–24 Zeichen. Jeden Namen gibt es nur einmal.'; return; }
-    const e = Auth.nameError(v); h.className = 'foot ' + (e ? 'err' : 'ok'); h.textContent = e || `✓ „${Auth.clean(v)}“ ist noch frei.`;
+    const e = Auth.nameError(v); h.className = 'foot ' + (e ? 'err' : 'ok'); h.innerHTML = e ? esc(e) : `${icon('check', 'inl')}„${esc(Auth.clean(v))}“ ist noch frei.`;
   },
   fail(el, msg) { const e = $('#liErr'); e.hidden = false; e.textContent = msg; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); },
   bind() {
@@ -2890,23 +2971,23 @@ function enableSheetDrag(sh) { SheetGest.bind(sh); }
 
 /* ---------- Stimmverzerrer: wirkt live im Gespräch, in allen Aufnahmen und im Video ---------- */
 const VOICES = [
-  { id: 'off', emoji: '🎙️', name: 'Normal' },
-  { id: 'deep', emoji: '🐻', name: 'Tief', pitch: -5 },
-  { id: 'high', emoji: '🐥', name: 'Hoch', pitch: 5 },
-  { id: 'helium', emoji: '🎈', name: 'Helium', pitch: 10 },
-  { id: 'rough', emoji: '🐺', name: 'Rau', pitch: -2, drive: 0.8, am: [36, 0.4], peak: [2400, 5] },
-  { id: 'monster', emoji: '👹', name: 'Monster', pitch: -9, drive: 0.5, lp: 2600 },
-  { id: 'robot', emoji: '🤖', name: 'Roboter', ring: 50, comb: 0.006 },
-  { id: 'alien', emoji: '👽', name: 'Alien', pitch: 4, ring: 18 },
-  { id: 'radio', emoji: '📻', name: 'Funkgerät', radio: true },
-  { id: 'echo', emoji: '🏟️', name: 'Halle', echo: true },
-  { id: 'old', emoji: '👴', name: 'Opa', pitch: -1, am: [5.5, 0.22], drive: 0.25, lp: 3600 },
-  { id: 'demon', emoji: '😈', name: 'Dämon', pitch: -12, layer: true, drive: 0.35 },
+  { id: 'off', icon: 'mic', color: '#8E8E93', name: 'Normal' },
+  { id: 'deep', icon: 'pitchDown', color: '#5B8DEF', name: 'Tief', pitch: -5 },
+  { id: 'high', icon: 'pitchUp', color: '#F2C14E', name: 'Hoch', pitch: 5 },
+  { id: 'helium', icon: 'balloon', color: '#E8697D', name: 'Helium', pitch: 10 },
+  { id: 'rough', icon: 'rough', color: '#C98B5A', name: 'Rau', pitch: -2, drive: 0.8, am: [36, 0.4], peak: [2400, 5] },
+  { id: 'monster', icon: 'monster', color: '#D9534F', name: 'Monster', pitch: -9, drive: 0.5, lp: 2600 },
+  { id: 'robot', icon: 'robot', color: '#7A8CA3', name: 'Roboter', ring: 50, comb: 0.006 },
+  { id: 'alien', icon: 'alien', color: '#5FC97A', name: 'Alien', pitch: 4, ring: 18 },
+  { id: 'radio', icon: 'walkie', color: '#E09A3E', name: 'Funkgerät', radio: true },
+  { id: 'echo', icon: 'echo', color: '#36C5D0', name: 'Halle', echo: true },
+  { id: 'old', icon: 'glasses', color: '#A88B6E', name: 'Opa', pitch: -1, am: [5.5, 0.22], drive: 0.25, lp: 3600 },
+  { id: 'demon', icon: 'devil', color: '#B2455E', name: 'Dämon', pitch: -12, layer: true, drive: 0.35 },
 ];
 const VoiceFX = {
   nodes: [], oscs: [], pitchNode: null, busy: null, again: false,
   cur() { return VOICES.find(v => v.id === settings.voice) || VOICES[0]; },
-  emojiFor(id) { const v = VOICES.find(x => x.id === id); return v && v.id !== 'off' ? v.emoji : ''; },
+  iconFor(id) { const v = VOICES.find(x => x.id === id); return v && v.id !== 'off' ? v.icon : ''; },
   teardown() {
     const N = S.N; try { N.micGain.disconnect(); } catch {}
     for (const o of this.oscs) try { o.stop(); } catch {}
@@ -2973,18 +3054,18 @@ const VoiceFX = {
     updateSelf(); broadcastState();
   },
   curve(k) { const n = 2048, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); } return c; },
-  set(id) { settings.voice = id; saveSettings(); this.apply(); this.paint(); this.paintBtn(); const v = this.cur(); Island.notify(v.id === 'off' ? 'Stimme: normal' : `Stimme: ${v.name} ${v.emoji}`, 'mic', v.id === 'off' ? 'var(--gray)' : 'var(--purple)'); },
+  set(id) { settings.voice = id; saveSettings(); this.apply(); this.paint(); this.paintBtn(); const v = this.cur(); Island.notify(v.id === 'off' ? 'Stimme: normal' : `Stimme: ${v.name}`, 'mic', v.id === 'off' ? 'var(--gray)' : 'var(--purple)'); },
   paint() {
     const v = this.cur(), g = $('#voiceGrid'); if (!g) return;
-    g.innerHTML = VOICES.map(x => `<button type="button" class="pick ${x.id === v.id ? 'on' : ''}" data-voice="${x.id}" aria-pressed="${x.id === v.id}"><span class="em">${x.emoji}</span><span>${esc(x.name)}</span></button>`).join('');
+    g.innerHTML = VOICES.map(x => `<button type="button" class="pick ${x.id === v.id ? 'on' : ''}" data-voice="${x.id}" aria-pressed="${x.id === v.id}"><span class="em" style="--ic:${x.color}">${icon(x.icon)}</span><span>${esc(x.name)}</span></button>`).join('');
     $('#voiceAmt').value = settings.voiceAmt; $('#voiceAmtRow').classList.toggle('dis', v.id === 'off');
-    $('#setVoiceVal').textContent = v.id === 'off' ? 'Aus' : `${v.emoji} ${v.name}`;
+    $('#setVoiceVal').textContent = v.id === 'off' ? 'Aus' : v.name;
     this.paintBtn();
   },
   paintBtn() {
     const v = this.cur(), b = $('#bVoice'); if (!b) return;
     b.classList.toggle('on', v.id !== 'off');
-    b.innerHTML = v.id === 'off' ? icon('voiceFx') : `<span class="em">${v.emoji}</span>`;
+    b.innerHTML = icon(v.id === 'off' ? 'voiceFx' : v.icon);
     b.title = v.id === 'off' ? 'Stimmverzerrer' : `Stimmverzerrer: ${v.name}`;
   },
   async test() {
@@ -3137,22 +3218,26 @@ setInterval(() => { VideoGuard.run().catch(() => {}); }, 3000);
    Echtzeit als neue MP4 aufgenommen.
    ===================================================================== */
 const ANIMS = [
-  { kind: 'burst', emoji: '🎉', name: 'Emoji-Regen', d: 3 },
-  { kind: 'burst', emoji: '❤️', name: 'Herzen', d: 3 },
-  { kind: 'burst', emoji: '😂', name: 'Lacher', d: 3 },
-  { kind: 'burst', emoji: '🔥', name: 'Feuer', d: 3 },
-  { kind: 'burst', emoji: '👏', name: 'Applaus', d: 3 },
-  { kind: 'confetti', emoji: '🎊', name: 'Konfetti', d: 3.5 },
-  { kind: 'sticker', emoji: '😎', name: 'Sticker cool', d: 2.5 },
-  { kind: 'sticker', emoji: '🤯', name: 'Sticker wow', d: 2.5 },
-  { kind: 'sticker', emoji: '👀', name: 'Sticker Augen', d: 2.5 },
-  { kind: 'zoom', emoji: '🔍', name: 'Zoom-Effekt', d: 2.5 },
-  { kind: 'shake', emoji: '💥', name: 'Wackeln', d: 0.8 },
-  { kind: 'flash', emoji: '⚡', name: 'Blitz', d: 0.6 },
-  { kind: 'subscribe', emoji: '🔔', name: 'Folgen-Knopf', d: 4 },
+  { kind: 'burst', icon: 'party', color: '#36C5D0', name: 'Party-Regen', d: 3 },
+  { kind: 'burst', icon: 'heart', color: '#E8576B', name: 'Herzen', d: 3 },
+  { kind: 'burst', icon: 'laugh', color: '#F2B33D', name: 'Lacher', d: 3 },
+  { kind: 'burst', icon: 'flame', color: '#FF7A3D', name: 'Feuer', d: 3 },
+  { kind: 'burst', icon: 'clap', color: '#F5A142', name: 'Applaus', d: 3 },
+  { kind: 'confetti', icon: 'confetti', color: '#3DDC97', name: 'Konfetti', d: 3.5 },
+  { kind: 'sticker', icon: 'shades', color: '#36C5D0', name: 'Sticker cool', d: 2.5 },
+  { kind: 'sticker', icon: 'wow', color: '#F2B33D', name: 'Sticker wow', d: 2.5 },
+  { kind: 'sticker', icon: 'eyes', color: '#7FB2FF', name: 'Sticker Augen', d: 2.5 },
+  { kind: 'zoom', icon: 'zoomIn', color: '#8C8FE8', name: 'Zoom-Effekt', d: 2.5 },
+  { kind: 'shake', icon: 'shake', color: '#E8697D', name: 'Wackeln', d: 0.8 },
+  { kind: 'flash', icon: 'bolt', color: '#F2C14E', name: 'Blitz', d: 0.6 },
+  { kind: 'subscribe', icon: 'bell', color: '#FF8A4C', name: 'Folgen-Knopf', d: 4 },
 ];
 const FX_LABEL = { text: 'Text', lower: 'Bauchbinde', title: 'Intro', outro: 'Outro' };
-const FX_ICON = { text: 'T', lower: '▭', title: '🎬', outro: '🏁' };
+const FX_ICON = { text: 'textT', lower: 'lower', title: 'film', outro: 'flag' };
+const ANIM_COL = { burst: '#36C5D0', sticker: '#36C5D0', confetti: '#3DDC97', zoom: '#8C8FE8', shake: '#E8697D', flash: '#F2C14E', subscribe: '#FF8A4C' };
+// Gespeicherte Projekte von früher haben noch Emojis: passende Icons + Farben dazu
+const itemIcon = it => it.type === 'sound' ? iconKey(Sounds.pads.find(x => x.id === it.padId) || it) : FX_ICON[it.kind] || iconKey(it, 'sparkles');
+const itemColor = it => { if (it.color) return it.color; const a = ANIMS.find(x => x.icon === itemIcon(it)); return a ? a.color : ANIM_COL[it.kind] || '#36C5D0'; };
 const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
 const easeOut = x => 1 - Math.pow(1 - clamp01(x), 3);
 const springIn = x => { x = clamp01(x); return x >= 1 ? 1 : 1 - Math.cos(x * Math.PI * 2.3) * Math.exp(-x * 5.5); };
@@ -3175,15 +3260,15 @@ const FX = {
   burst(g, W, H, u, p, it) {
     const r = seeded(it.id); g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let i = 0; i < 22; i++) {
-      const x0 = 0.08 + r() * 0.84, delay = r() * 0.45, sp = 0.75 + r() * 0.5, sz = (0.06 + r() * 0.05) * H, ph = r() * 6.28, rot = (r() - 0.5) * 0.6;
+      const x0 = 0.08 + r() * 0.84, delay = r() * 0.45, sp = 0.75 + r() * 0.5, sz = (0.075 + r() * 0.05) * H, ph = r() * 6.28, rot = (r() - 0.5) * 0.6;
       const q = (p - delay) / (1 - delay); if (q <= 0 || q >= 1) continue;
       g.save(); g.globalAlpha = q < 0.12 ? q / 0.12 : q > 0.7 ? (1 - q) / 0.3 : 1;
       g.translate(W * x0 + Math.sin(q * 7 + ph) * W * 0.025, H * (1.08 - q * sp * 1.15)); g.rotate(rot * Math.sin(q * 5 + ph));
-      g.font = `${Math.round(sz * (0.7 + 0.3 * easeOut(q * 4)))}px ${EMOJI_FONT}`; g.fillText(it.emoji, 0, 0); g.restore();
+      drawBadge(g, itemIcon(it), 0, 0, sz * (0.7 + 0.3 * easeOut(q * 4)), itemColor(it)); g.restore();
     }
   },
   confetti(g, W, H, u, p, it) {
-    const r = seeded(it.id), cols = ['#FF453A', '#FFD60A', '#30D158', '#0A84FF', '#BF5AF2', '#FF9F0A', '#64D2FF', '#FF375F'];
+    const r = seeded(it.id), cols = ['#FF5A4E', '#F2C14E', '#3DDC97', '#36C5D0', '#FFAE4C', '#FF8A5B', '#7FB2FF', '#E8697D'];
     for (let i = 0; i < 150; i++) {
       const x0 = r() * W, delay = r() * 0.35, sp = 1 + r() * 0.5, w = (8 + r() * 8) * u, h = (14 + r() * 12) * u, rs = (r() - 0.5) * 14, sw = r() * 6.28;
       const q = (p - delay) / (1 - delay); if (q <= 0 || q >= 1) continue;
@@ -3194,7 +3279,7 @@ const FX = {
   sticker(g, W, H, u, p, it) {
     const T = p * it.d, sc = springIn(T / 0.6), out = clamp01((it.d - T) / 0.35);
     g.save(); g.globalAlpha = out; g.translate(W * 0.78, H * 0.4); g.rotate(Math.sin(T * 6) * 0.08); g.scale(sc * (0.6 + 0.4 * out), sc * (0.6 + 0.4 * out));
-    g.font = `${Math.round(H * 0.24)}px ${EMOJI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 30 * u; g.fillText(it.emoji, 0, 0); g.restore();
+    drawBadge(g, itemIcon(it), 0, 0, H * 0.27, itemColor(it)); g.restore();
   },
   flash(g, W, H, u, p) { g.fillStyle = `rgba(255,255,255,${0.85 * Math.pow(1 - clamp01(p), 2)})`; g.fillRect(0, 0, W, H); },
   zoom() {}, shake() {},
@@ -3206,7 +3291,8 @@ const FX = {
     g.fillStyle = gr; rrect(g, x, y, bw, bh, bh / 2); g.fill(); g.shadowBlur = 0;
     const ring = clicked ? Math.sin((T - clickAt) * 30) * Math.exp(-(T - clickAt) * 3) * 0.5 : 0;
     g.save(); g.translate(x + 58 * u, y + bh / 2 - 4 * u); g.rotate(ring); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-18 * u, 14 * u); g.quadraticCurveTo(-17 * u, -18 * u, 0, -20 * u); g.quadraticCurveTo(17 * u, -18 * u, 18 * u, 14 * u); g.closePath(); g.fill(); g.beginPath(); g.arc(0, 19 * u, 6 * u, 0, Math.PI * 2); g.fill(); g.restore();
-    g.fillStyle = '#fff'; g.font = `700 ${34 * u}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(clicked ? 'Gefolgt ✓' : 'Folgen', x + 100 * u, y + bh / 2 + 2 * u);
+    g.fillStyle = '#fff'; g.font = `700 ${34 * u}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(clicked ? 'Gefolgt' : 'Folgen', x + 100 * u, y + bh / 2 + 2 * u);
+    if (clicked) { const tw = g.measureText('Gefolgt').width, cx = x + 100 * u + tw + 14 * u, cy = y + bh / 2; g.strokeStyle = '#fff'; g.lineWidth = 5 * u; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(cx, cy + 1 * u); g.lineTo(cx + 8 * u, cy + 9 * u); g.lineTo(cx + 24 * u, cy - 9 * u); g.stroke(); }
     if (T > D * 0.15 && T < D * 0.8) {
       const m = easeOut((T - D * 0.15) / (clickAt - D * 0.15)), cx = W / 2 + 300 * u - m * 170 * u, cy = H - 40 * u - m * 70 * u, press = clicked && T < clickAt + 0.25 ? 0.85 : 1;
       g.save(); g.translate(cx, cy); g.scale(press, press); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 3 * u; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 44 * u); g.lineTo(11 * u, 33 * u); g.lineTo(20 * u, 52 * u); g.lineTo(28 * u, 48 * u); g.lineTo(19 * u, 30 * u); g.lineTo(34 * u, 30 * u); g.closePath(); g.fill(); g.stroke(); g.restore();
@@ -3331,7 +3417,7 @@ const Editor = {
     if (t - g.a < 0.25 || g.b - t < 0.25) { this.toast('Hier ist schon ein Schnitt', 1500); return; }
     this.pushUndo(); P.splits.push(Math.round(t * 1000) / 1000); P.splits.sort((a, b) => a - b);
     this.sel = null; this.selSeg = t; this.layout(); this.draw(); this.save();
-    this.toast('Geteilt ✂︎ – tippe einen Abschnitt an, um ihn rauszuschneiden', 2600);
+    this.toast('Geteilt – tippe einen Abschnitt an, um ihn rauszuschneiden', 2600);
   },
   cutSeg(g) {
     const P = this.proj, ks = this.segs();
@@ -3343,7 +3429,7 @@ const Editor = {
     this.layout(); this.save();
     const t = this.v.currentTime || 0, n = this.nextKept(t);
     if (!g.cut && t >= g.a && t < g.b) this.seek(n == null ? this.kept()[0][0] : n); else this.draw();
-    this.toast(g.cut ? 'Abschnitt wiederhergestellt' : 'Rausgeschnitten ✂︎ – kommt nicht ins Video', 1600);
+    this.toast(g.cut ? 'Abschnitt wiederhergestellt' : 'Rausgeschnitten – kommt nicht ins Video', 1600);
   },
   joinSeg(g, side) {
     const P = this.proj, at = side === 'l' ? g.a : g.b, segs = this.segs(), nb = segs[g.i + (side === 'l' ? -1 : 1)]; if (!nb) return;
@@ -3390,7 +3476,7 @@ const Editor = {
   paintItem(it, el) {
     el = el || $(`#edInner .ed-item[data-id="${it.id}"]`); if (!el) return;
     el.style.left = this.x(it.t) + 'px'; el.style.top = (4 + 36 * ((this.rows && this.rows[it.id]) || 0)) + 'px'; el.style.width = Math.max(22, this.x(this.itemDur(it))) + 'px';
-    el.innerHTML = `<span>${esc(it.emoji || FX_ICON[it.kind] || '')}</span><span>${esc(this.label(it))}</span>${it.type === 'sound' ? '' : '<i class="rh"></i>'}`;
+    el.innerHTML = `${icon(itemIcon(it), 'iic')}<span>${esc(this.label(it))}</span>${it.type === 'sound' ? '' : '<i class="rh"></i>'}`;
   },
   paintTrim() {
     const a = this.x(this.proj.trimIn), b = this.x(this.proj.trimOut), W = this.x(this.dur);
@@ -3404,7 +3490,7 @@ const Editor = {
     c.style.left = left + 'px'; c.style.width = vw + 'px'; c.width = Math.round(vw * dpr); c.height = Math.round(56 * dpr);
     const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, vw, 56);
     const pk = this.peaks; if (!pk) return;
-    g.fillStyle = 'rgba(120,190,255,.8)';
+    g.fillStyle = 'rgba(110,215,225,.8)';
     for (let x = 0; x < vw; x += 2) { const t = (left + x) / this.pps; if (t > this.dur) break; const a = pk[Math.min(pk.length - 1, Math.floor(t / this.dur * pk.length))] || 0, hh = Math.max(1.5, a * 46); g.fillRect(x, 28 - hh / 2, 1.5, hh); }
   },
   async loadPeaks() {
@@ -3483,8 +3569,8 @@ const Editor = {
       if (g && (segs.length > 1 || this.proj.removed.length)) {
         if (!full && box.dataset.for === 'seg' + g.a) return;
         box.dataset.for = 'seg' + g.a; box.hidden = false;
-        box.innerHTML = `<span class="chip">✂︎ Abschnitt ${g.i + 1} von ${segs.length}</span><span class="ed-time">${fmtTime((g.a - this.proj.trimIn) * 1000)}–${fmtTime((g.b - this.proj.trimIn) * 1000)} · ${(g.b - g.a).toFixed(1)} s</span><span class="sp"></span>`
-          + (g.i > 0 ? `<button type="button" class="txtbtn" data-a="joinl">◁ Verbinden</button>` : '') + (g.i < segs.length - 1 ? `<button type="button" class="txtbtn" data-a="joinr">Verbinden ▷</button>` : '')
+        box.innerHTML = `<span class="chip">${icon('scissors', 'iic')}Abschnitt ${g.i + 1} von ${segs.length}</span><span class="ed-time">${fmtTime((g.a - this.proj.trimIn) * 1000)}–${fmtTime((g.b - this.proj.trimIn) * 1000)} · ${(g.b - g.a).toFixed(1)} s</span><span class="sp"></span>`
+          + (g.i > 0 ? `<button type="button" class="txtbtn ib" data-a="joinl">${icon('chevL')}Verbinden</button>` : '') + (g.i < segs.length - 1 ? `<button type="button" class="txtbtn ib" data-a="joinr">Verbinden${icon('chevron')}</button>` : '')
           + (g.cut ? `<button type="button" class="txtbtn blue" data-a="restore">Wiederherstellen</button>` : `<button type="button" class="txtbtn" data-a="cut" style="color:var(--red)">Rausschneiden</button>`);
         return;
       }
@@ -3492,7 +3578,7 @@ const Editor = {
     if (!it) { box.hidden = true; box.innerHTML = ''; box.dataset.for = ''; return; }
     if (!full && box.dataset.for === it.id) { const tt = box.querySelector('[data-r="t"]'), dd = box.querySelector('[data-r="d"]'); if (tt) tt.textContent = 'ab ' + fmtTime(this.srcToOut(it.t) * 1000); if (dd) dd.textContent = it.d.toFixed(1) + ' s'; return; }
     box.dataset.for = it.id; box.hidden = false;
-    let h = `<span class="chip">${esc(it.emoji || FX_ICON[it.kind] || '')} ${esc(it.type === 'sound' ? it.name : FX_LABEL[it.kind] || it.name)}</span><span class="ed-time" data-r="t">ab ${fmtTime(this.srcToOut(it.t) * 1000)}</span>`;
+    let h = `<span class="chip">${icon(itemIcon(it), 'iic')}${esc(it.type === 'sound' ? it.name : FX_LABEL[it.kind] || it.name)}</span><span class="ed-time" data-r="t">ab ${fmtTime(this.srcToOut(it.t) * 1000)}</span>`;
     if (it.type === 'sound') h += `<label>Lautstärke <input type="range" min="0" max="1.5" step="0.05" value="${it.vol == null ? 1 : it.vol}" data-f="vol"></label>`;
     else {
       if (FX_LABEL[it.kind]) {
@@ -3513,11 +3599,11 @@ const Editor = {
     if (kind === 'sound') {
       $('#edPickTitle').textContent = 'Sound einfügen';
       const pads = Sounds.pads.filter(x => !(settings.hiddenSfx || []).includes(x.id));
-      grid.innerHTML = (pads.length ? pads.map(x => `<button type="button" class="pick" data-pad="${esc(x.id)}"><span class="em">${esc(x.emoji)}</span><span>${esc(x.name)}</span></button>`).join('') : '<p class="foot">Sounds werden geladen …</p>') + `<button type="button" class="pick" data-pad="__add"><span class="em">➕</span><span>Eigener Sound</span></button>`;
+      grid.innerHTML = (pads.length ? pads.map(x => `<button type="button" class="pick" data-pad="${esc(x.id)}"><span class="em" style="--ic:${esc(x.color || '#36C5D0')}">${icon(iconKey(x))}</span><span>${esc(x.name)}</span></button>`).join('') : '<p class="foot">Sounds werden geladen …</p>') + `<button type="button" class="pick" data-pad="__add"><span class="em" style="--ic:#48484A">${icon('plus')}</span><span>Eigener Sound</span></button>`;
       $('#edPickFoot').textContent = 'Der Sound wird an der weißen Abspiel-Linie eingefügt. Du kannst ihn danach in der Zeitleiste verschieben.';
     } else {
       $('#edPickTitle').textContent = 'Animation einfügen';
-      grid.innerHTML = ANIMS.map((a, i) => `<button type="button" class="pick" data-anim="${i}"><span class="em">${a.emoji}</span><span>${esc(a.name)}</span></button>`).join('');
+      grid.innerHTML = ANIMS.map((a, i) => `<button type="button" class="pick" data-anim="${i}"><span class="em" style="--ic:${a.color}">${icon(a.icon)}</span><span>${esc(a.name)}</span></button>`).join('');
       $('#edPickFoot').textContent = 'Animationen laufen über dem Video. Die Dauer änderst du am rechten Rand des Blocks oder unten im Regler.';
     }
   },
@@ -3579,7 +3665,7 @@ const Editor = {
     if (e.cancelled || (!meta && !err)) { this.toast('Export abgebrochen', 1500); return; }
     if (err || !meta) { dialog({ title: 'Export fehlgeschlagen', message: 'Die MP3 konnte nicht erstellt werden. Prüfe deine Internetverbindung (der MP3-Encoder wird einmalig geladen) und versuche es erneut.' }); return; }
     for (;;) {
-      const q = await dialog({ title: 'Folge fertig 🎉', message: `Geschnitten, mit deinen Sounds und bereit für Spotify (${fmtTime(meta.duration)}). Du findest sie auch in „Aufnahmen“ ganz oben.`, buttons: [{ label: 'Weiter bearbeiten', style: 'cancel' }, { label: 'Zu den Aufnahmen' }, { label: 'Als MP3 speichern', style: 'primary' }] });
+      const q = await dialog({ title: 'Folge fertig', message: `Geschnitten, mit deinen Sounds und bereit für Spotify (${fmtTime(meta.duration)}). Du findest sie auch in „Aufnahmen“ ganz oben.`, buttons: [{ label: 'Weiter bearbeiten', style: 'cancel' }, { label: 'Zu den Aufnahmen' }, { label: 'Als MP3 speichern', style: 'primary' }] });
       if (q === 2) { await Library.download(meta); continue; }
       if (q === 1) { await this.close(); Library.open(); }
       break;
@@ -3615,7 +3701,7 @@ const Editor = {
     if (e.cancelled) { await DB.delChunks(e.w.meta.id); await DB.del('tracks', e.w.meta.id); this.toast('Export abgebrochen', 1500); return; }
     const t = await DB.get('tracks', e.w.meta.id), ext = ((t && t.ext) || 'mp4').toUpperCase();
     for (;;) {
-      const r = await dialog({ title: 'Videofolge fertig 🎉', message: `Mit beiden Kameras, Ton und allen Effekten (${fmtTime(dur)}). Du findest sie auch in „Aufnahmen“ ganz oben.`, buttons: [{ label: 'Weiter bearbeiten', style: 'cancel' }, { label: 'Zu den Aufnahmen' }, { label: `Als ${ext} speichern`, style: 'primary' }] });
+      const r = await dialog({ title: 'Videofolge fertig', message: `Mit beiden Kameras, Ton und allen Effekten (${fmtTime(dur)}). Du findest sie auch in „Aufnahmen“ ganz oben.`, buttons: [{ label: 'Weiter bearbeiten', style: 'cancel' }, { label: 'Zu den Aufnahmen' }, { label: `Als ${ext} speichern`, style: 'primary' }] });
       if (r === 2 && t) { await Library.download(t); continue; }
       if (r === 1) { await this.close(); Library.open(); }
       break;
@@ -3642,8 +3728,8 @@ const Editor = {
     $('#edPickGrid').addEventListener('click', e => {
       const b = e.target.closest('.pick'); if (!b) return;
       if (b.dataset.pad === '__add') { closeSheets(); $('#sfxFile').click(); return; }
-      if (b.dataset.pad) { const pd = Sounds.pads.find(x => x.id === b.dataset.pad); if (!pd) return; closeSheets(); this.add({ type: 'sound', padId: pd.id, name: pd.name, emoji: pd.emoji, vol: 1 }); return; }
-      if (b.dataset.anim) { const a = ANIMS[+b.dataset.anim]; closeSheets(); this.add({ type: 'fx', kind: a.kind, emoji: a.emoji, name: a.name, d: a.d }); }
+      if (b.dataset.pad) { const pd = Sounds.pads.find(x => x.id === b.dataset.pad); if (!pd) return; closeSheets(); this.add({ type: 'sound', padId: pd.id, name: pd.name, icon: iconKey(pd), vol: 1 }); return; }
+      if (b.dataset.anim) { const a = ANIMS[+b.dataset.anim]; closeSheets(); this.add({ type: 'fx', kind: a.kind, icon: a.icon, color: a.color, name: a.name, d: a.d }); }
     });
     const insp = $('#edInsp');
     insp.addEventListener('input', e => {
@@ -3852,7 +3938,7 @@ const Invites = {
   async receive(inv) {
     if (this.showing || (S.joined && S.room === inv.room)) return;
     this.showing = true;
-    const title = document.title; document.title = '🔔 Einladung – ' + title;
+    const title = document.title; document.title = '(1) Einladung – ' + title;
     chime();
     const r = await dialog({ title: `${inv.from} lädt dich ein`, message: S.joined ? `Du bist gerade in einem anderen Studio. Ins Studio ${inv.room} wechseln?` : `Möchtest du jetzt dem Studio ${inv.room} beitreten?`, buttons: [{ label: 'Später', style: 'cancel' }, { label: 'Beitreten', style: 'primary' }] });
     document.title = title; this.showing = false;
@@ -4128,7 +4214,7 @@ function bind() {
   $('#invCopy').addEventListener('click', async () => {
     const link = Invite.link(), lbl = $('#invCopy span:last-child');
     try { await navigator.clipboard.writeText(link); } catch { const i = $('#invLink'); i.select(); try { document.execCommand('copy'); } catch {} }
-    lbl.textContent = 'Kopiert ✓'; setTimeout(() => { lbl.textContent = 'Link kopieren'; }, 1800);
+    lbl.textContent = 'Kopiert'; setTimeout(() => { lbl.textContent = 'Link kopieren'; }, 1800);
   });
   $('#invShare').addEventListener('click', () => { navigator.share({ title: 'Podcast Studio', text: `Komm in mein Podcast-Studio (Code ${S.room})`, url: Invite.link() }).catch(() => {}); });
   $('#setStudio').addEventListener('change', e => { settings.studioMode = e.target.checked; $('#studioSw').checked = settings.studioMode; saveSettings(); restartMic(); Island.notify(settings.studioMode ? 'Kopfhörer-Modus an – Filter aus' : 'Echo- & Rauschfilter an', 'headphones', 'var(--indigo)'); });
@@ -4141,7 +4227,7 @@ function bind() {
   });
   $('#segMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.recMode = b.dataset.v; saveSettings(); syncSettingsUI(); });
   $('#segLayout').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.vLayout = b.dataset.v; saveSettings(); syncSettingsUI(); });
-  $('#swatches').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; settings.accent = b.dataset.v; saveSettings(); syncSettingsUI(); });
+  $('#swatches').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; settings.accent = b.dataset.v; settings.accentPicked = true; saveSettings(); syncSettingsUI(); });
   $('#setShow').addEventListener('input', e => { settings.showName = e.target.value.trim().slice(0, 40); saveSettings(); });
   $('#libList').addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
@@ -4235,7 +4321,7 @@ async function init() {
 init();
 
 // Für Tests & Entwicklung
-window.PodcastStudio = { S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth, Spotify, Presence, Contacts, Invites, Diag, Editor, edRender, APP_VERSION };
+window.PodcastStudio = { S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth, Spotify, Presence, Contacts, Invites, Diag, Editor, edRender, icon, drawBadge, APP_VERSION };
 })();
 </script>
 </body>
