@@ -341,7 +341,8 @@ button.tchip:active{transform:scale(.93)}
 .tmeta .okc{color:var(--green)}
 .spotrow{min-height:56px}
 .spotrow .lbl{color:var(--green);font-weight:600;white-space:normal}
-.spotrow .chev{color:var(--label3);width:18px;height:18px}
+.spotrow .chev,.rowbtn .chev svg{color:var(--label3);width:18px;height:18px}
+.rowbtn .chev{display:grid;place-items:center;margin-left:6px}
 .edrow .lbl{color:#fff;display:flex;flex-direction:column;gap:2px}.edrow .lbl small{color:var(--label2);font-weight:400;font-size:13px}
 .prog{height:4px;border-radius:2px;background:rgba(255,255,255,.14);margin-top:7px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
@@ -400,8 +401,15 @@ button.tchip:active{transform:scale(.93)}
 .ed-lane{position:relative;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.05);cursor:pointer}
 .ed-lane.vid{height:56px;background:linear-gradient(180deg,rgba(10,132,255,.22),rgba(10,132,255,.1));overflow:hidden}
 .ed-lane.snd,.ed-lane.fx{height:40px;transition:height .15s}
-.ed-lane .lab{position:sticky;left:0;display:inline-block;padding:4px 8px 4px 22px;font-size:10px;font-weight:600;color:var(--label3);pointer-events:none;z-index:1}
+.ed-lane .lab{position:sticky;left:0;z-index:2!important;display:inline-block;padding:4px 8px 4px 22px;font-size:10px;font-weight:600;color:var(--label3);pointer-events:none;z-index:1}
 #edWave{position:absolute;top:0;left:0;height:56px;pointer-events:none}
+.ed-seg{position:absolute;top:0;bottom:0;z-index:1;cursor:pointer;border-left:2px solid rgba(0,0,0,.85);box-sizing:border-box}
+.ed-seg:first-of-type{border-left:0}
+.ed-seg.cut{background:repeating-linear-gradient(135deg,rgba(0,0,0,.72) 0 7px,rgba(255,69,58,.35) 7px 14px);display:grid;place-items:center}
+.ed-seg.cut::after{content:"✂︎";font-size:18px;color:#fff;opacity:.9;text-shadow:0 1px 4px #000}
+.ed-seg.sel{box-shadow:inset 0 0 0 3px #fff;border-radius:8px}
+.ed-seg.flash{animation:segflash .5s}
+@keyframes segflash{0%{background-color:rgba(255,255,255,.45)}100%{background-color:transparent}}
 .ed-shade{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.62);pointer-events:none}
 .ed-trim{position:absolute;top:0;bottom:0;width:16px;background:#FFD60A;cursor:ew-resize;touch-action:none;z-index:2;display:grid;place-items:center}
 .ed-trim::after{content:"";width:3px;height:18px;border-radius:2px;background:rgba(0,0,0,.55)}
@@ -434,6 +442,13 @@ button.tchip:active{transform:scale(.93)}
 .pick{aspect-ratio:1;border-radius:22px;border:0;background:rgba(255,255,255,.08);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;padding:8px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14)}
 .pick .em{font-size:32px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .pick:active{transform:scale(.94)}
+.pick.on{background:linear-gradient(135deg,rgba(191,90,242,.55),rgba(255,55,95,.45));box-shadow:inset 0 0 0 2px rgba(255,255,255,.85)}
+.voice-grid{grid-template-columns:repeat(3,1fr)}
+.voice-test{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 4px}.voice-test svg{width:18px;height:18px}
+#voiceAmtRow input{flex:1;max-width:220px;margin-left:auto}#voiceAmtRow.dis{opacity:.45;pointer-events:none}
+.rowbtn .val{margin-left:auto;color:var(--label2);font-size:15px;white-space:nowrap}
+.tile .label .vx{font-size:14px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+@media (max-width:440px){.ed-tools{gap:0;padding-left:calc(4px + var(--sl));padding-right:calc(4px + var(--sr))}.ed-tools button{min-width:0;flex:1;padding:4px 2px}}
 @media (max-width:600px){.ed-tl{max-height:30vh}.ed-title b{font-size:15px;white-space:nowrap}.ed-title span{font-size:11px}.ed-export{padding:0 14px;font-size:14px;height:38px}.ed-export svg{display:none}.ed-insp{gap:8px;padding-top:8px;padding-bottom:8px}.ed-insp .txtbtn{font-size:14px}.ed-tools button{min-width:44px;font-size:10px}.ed-tools .ti{width:36px;height:36px}}
 .tile[data-pid]{cursor:pointer}
 .diagsum{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.07);margin:4px 0 12px;font-size:15px;line-height:1.35}
@@ -609,6 +624,7 @@ button.tchip:active{transform:scale(.93)}
   </div>
   <div class="ed-insp" id="edInsp" hidden></div>
   <nav class="ed-tools" id="edTools">
+    <button data-tool="split"><span class="ti" data-icon="scissors"></span>Teilen</button>
     <button data-tool="sound"><span class="ti" data-icon="pads"></span>Sound</button>
     <button data-tool="anim"><span class="ti" data-icon="sparkles"></span>Animation</button>
     <button data-tool="text"><span class="ti" data-icon="textT"></span>Text</button>
@@ -678,6 +694,7 @@ button.tchip:active{transform:scale(.93)}
     <div class="group-title">Audio</div>
     <div class="group">
       <label class="row"><span class="ricon" style="--c:var(--red)" data-icon="mic"></span><span class="lbl">Mikrofon</span><select id="setMic" class="sel"></select></label>
+      <button type="button" class="row rowbtn" id="setVoice"><span class="ricon" style="--c:var(--purple)" data-icon="wave"></span><span class="lbl">Stimmverzerrer</span><span class="val" id="setVoiceVal">Aus</span><span class="chev" data-icon="chevron"></span></button>
       <label class="row"><span class="ricon" style="--c:var(--indigo)" data-icon="headphones"></span><span class="lbl">Kopfhörer-Modus</span><input type="checkbox" class="switch" id="setStudio"></label>
     </div>
     <p class="foot">Die Live-Übertragung passt sich automatisch der Verbindung an. Die Studio-Spuren werden trotzdem verlustfrei direkt auf jedem Gerät aufgenommen.</p>
@@ -719,6 +736,17 @@ button.tchip:active{transform:scale(.93)}
     <div class="group" id="diagRows"></div>
     <p class="foot">Tippe im Studio auf die Kachel einer Person, um diese Werte zu sehen. Wenn etwas nicht geht, kopiere sie und schick sie mir.</p>
     <button class="btn-glass big" id="diagCopy"><span data-icon="copy"></span>Werte kopieren</button>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-voice" aria-label="Stimmverzerrer">
+  <div class="grabber"></div>
+  <div class="sheet-head"><span></span><h2>Stimmverzerrer</h2><button class="xbtn" data-close aria-label="Schließen"><span data-icon="x"></span></button></div>
+  <div class="sheet-body">
+    <div class="pick-grid voice-grid" id="voiceGrid"></div>
+    <div class="group"><label class="row" id="voiceAmtRow"><span class="ricon" style="--c:var(--purple)" data-icon="sliders"></span><span class="lbl">Stärke</span><input type="range" id="voiceAmt" min="0.15" max="1" step="0.05" aria-label="Stärke"></label></div>
+    <button type="button" class="btn-glass voice-test" id="voiceTest"></button>
+    <p class="foot">Deine Stimme klingt so live im Gespräch, in allen Aufnahmen und in der Videofolge. Die anderen sehen ein kleines Symbol an deinem Namen. Probehören spielt dir 3 Sekunden deiner neuen Stimme vor.</p>
   </div>
 </section>
 
@@ -773,7 +801,7 @@ const CONFIG = {
   maxPeople: 4,
   idPrefix: 'podstudio-v1-',
 };
-const APP_VERSION = '2026-12-10.02';  // immer zweistellig hochzählen (Vergleich als Text)
+const APP_VERSION = '2026-12-10.03';  // immer zweistellig hochzählen (Vergleich als Text)
 
 /* =====================================================================
    Helfer
@@ -831,6 +859,7 @@ const ICONS = {
   headphones: '<path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.5" height="7" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.8"/>',
   speaker: '<path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.1"/>',
+  scissors: '<circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M8.4 8.1L20 17.5M8.4 15.9L20 6.5"/>',
   wand: '<path d="M4 20L14.5 9.5M12.8 7.8l3.4 3.4M15.5 3.5v2.5M20.5 8.5H18M19 4.5l-1.8 1.8M9.5 3.5V5M3.5 9.5H5"/>',
   film: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/>',
   textT: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
@@ -853,7 +882,7 @@ function icon(n, cls = '') { return `<svg class="ic ${FILLED.has(n) ? 'f' : ''} 
 /* =====================================================================
    Einstellungen & Zustand
    ===================================================================== */
-const DEF = { name: '', showName: '', vLayout: 'side', accent: 'violett', studioMode: false, recMode: 'video', quality: '1080', sendStudio: true, micId: '', camId: '', sfxVol: 0.8, hiddenSfx: [], sfxNames: {}, camOn: true };
+const DEF = { name: '', voice: 'off', voiceAmt: 0.7, showName: '', vLayout: 'side', accent: 'violett', studioMode: false, recMode: 'video', quality: '1080', sendStudio: true, micId: '', camId: '', sfxVol: 0.8, hiddenSfx: [], sfxNames: {}, camOn: true };
 let settings;
 try { settings = Object.assign({}, DEF, JSON.parse(localStorage.getItem('podstudio-settings') || '{}')); } catch { settings = Object.assign({}, DEF); }
 const saveSettings = () => { try { localStorage.setItem('podstudio-settings', JSON.stringify(settings)); } catch {} };
@@ -960,7 +989,7 @@ async function recoverTracks() {
 
 /* =====================================================================
    Audio-Engine
-   mic → micGain(stumm) → voice ─┬→ mix → send (zu den Gästen)
+   mic → micGain(stumm) → Stimmverzerrer → voice ─┬→ mix → send (zu den Gästen)
                        sfx ──────┘     └→ recBus → limiter → Aufnahme
    Gäste-Audio ─────────────────────────→ recBus
    ===================================================================== */
@@ -972,6 +1001,7 @@ function ensureCtx() {
     N.micGain = ctx.createGain();
     N.voice = ctx.createGain();
     N.micGain.connect(N.voice);
+    setTimeout(() => VoiceFX.apply(), 0);
     N.voiceAn = ctx.createAnalyser(); N.voiceAn.fftSize = 1024; N.voiceAn.smoothingTimeConstant = 0;
     N.voice.connect(N.voiceAn);
     N.sfx = ctx.createGain(); N.sfx.gain.value = settings.sfxVol;
@@ -1370,7 +1400,7 @@ function hello() {
   if (Rec.state !== 'idle' && Rec.mine()) h.rec = { session: Rec.session, elapsed: Rec.elapsed(), paused: Rec.state === 'paused' };
   return h;
 }
-function broadcastState() { broadcast({ t: 'state', micOn: S.micOn, camOn: S.camOn, name: myName() }); }
+function broadcastState() { broadcast({ t: 'state', micOn: S.micOn, camOn: S.camOn, name: myName(), vfx: settings.voice || 'off' }); }
 
 function onData(p, d) {
   if (!d || typeof d !== 'object') return;
@@ -1388,7 +1418,7 @@ function onData(p, d) {
       break;
     }
     case 'roster': (d.peers || []).forEach(x => x && x.id && connectTo(x.id)); break;
-    case 'state': p.micOn = d.micOn !== false; p.camOn = !!d.camOn; if (d.name) p.name = String(d.name).slice(0, 24); updatePart(p); break;
+    case 'state': p.micOn = d.micOn !== false; p.camOn = !!d.camOn; if (d.name) p.name = String(d.name).slice(0, 24); p.vfx = VoiceFX.emojiFor(String(d.vfx || '')); updatePart(p); break;
     case 'avatar': p.avatar = validAvatar(d.url); updatePart(p); break;
     case 'screen': p.screenInRec = d.inRec !== false; if (d.active === false) hideRemoteScreen(p); else updateScreenBadge(p); break;
     case 'rec':
@@ -1432,6 +1462,8 @@ function paintTile(t, o) {
   t.el.classList.toggle('connecting', !!o.connecting); t.el.classList.toggle('unstable', !!o.unstable && !o.connecting);
   t.el.classList.toggle('mirror', !!o.mirror);
   t.nm.textContent = o.label || o.name;
+  if (!t.vx) { t.vx = document.createElement('span'); t.vx.className = 'vx'; t.nm.after(t.vx); }
+  t.vx.textContent = o.vfx || ''; t.vx.hidden = !o.vfx; t.vx.title = o.vfx ? 'Stimmverzerrer an' : '';
   if (o.unstable && !o.connecting) t.st.textContent = 'Verbindung instabil …'; else t.st.textContent = 'Verbinde …';
   paintAvatar(t.disc, o.name, o.avatar);
 }
@@ -1446,10 +1478,10 @@ function addPart(id, name) {
   updatePart(p); layout(); renderIsland();
   return p;
 }
-function updatePart(p) { const hasV = !!(p.stream && p.stream.getVideoTracks().some(t => t.readyState === 'live')); paintTile(p.tile, { name: p.name, avatar: p.avatar, cam: p.camOn && hasV, mic: p.micOn, connecting: !p.stream || !p.connected, unstable: p.unstable }); }
+function updatePart(p) { const hasV = !!(p.stream && p.stream.getVideoTracks().some(t => t.readyState === 'live')); paintTile(p.tile, { name: p.name, avatar: p.avatar, vfx: p.vfx, cam: p.camOn && hasV, mic: p.micOn, connecting: !p.stream || !p.connected, unstable: p.unstable }); }
 function updateSelf() {
   if (!S.me.tile) return;
-  paintTile(S.me.tile, { name: myName(), avatar: myAvatar(), label: myName() + ' (Du)', cam: S.camOn && S.camTrack, mic: S.micOn, mirror: S.mirror });
+  paintTile(S.me.tile, { name: myName(), avatar: myAvatar(), vfx: VoiceFX.emojiFor(settings.voice), label: myName() + ' (Du)', cam: S.camOn && S.camTrack, mic: S.micOn, mirror: S.mirror });
   S.me.tile.tbar.innerHTML = isTouch && S.camOn && S.camCount > 1 ? `<button class="tchip round" data-act="flip" aria-label="Kamera wechseln">${icon('flip')}</button>` : '';
 }
 function removePart(id, reason, silent) {
@@ -1584,7 +1616,7 @@ function stopScreen(silent) {
 /* =====================================================================
    Aufnahme
    ===================================================================== */
-const WORKLET_SRC = `class C extends AudioWorkletProcessor{constructor(o){super();this.ch=o.processorOptions.channels;this.size=9600;this.alloc();this.on=true;this.port.onmessage=e=>{if(e.data==='flush')this.flush(true);else if(e.data==='stop')this.on=false}}alloc(){this.b=[];for(let c=0;c<this.ch;c++)this.b.push(new Float32Array(this.size));this.n=0}flush(f){const out=this.b.map(x=>x.slice(0,this.n));this.port.postMessage({d:out,f:!!f},out.map(x=>x.buffer));this.alloc()}process(inp){if(!this.on)return false;const i=inp[0]||[];const len=i[0]?i[0].length:128;if(this.n+len>this.size)this.flush(false);for(let c=0;c<this.ch;c++){const s=i[c]||i[0];if(s)this.b[c].set(s,this.n);else this.b[c].fill(0,this.n,this.n+len)}this.n+=len;if(this.n>=this.size)this.flush(false);return true}}registerProcessor('pcm-capture',C);`;
+const WORKLET_SRC = `class C extends AudioWorkletProcessor{constructor(o){super();this.ch=o.processorOptions.channels;this.size=9600;this.alloc();this.on=true;this.port.onmessage=e=>{if(e.data==='flush')this.flush(true);else if(e.data==='stop')this.on=false}}alloc(){this.b=[];for(let c=0;c<this.ch;c++)this.b.push(new Float32Array(this.size));this.n=0}flush(f){const out=this.b.map(x=>x.slice(0,this.n));this.port.postMessage({d:out,f:!!f},out.map(x=>x.buffer));this.alloc()}process(inp){if(!this.on)return false;const i=inp[0]||[];const len=i[0]?i[0].length:128;if(this.n+len>this.size)this.flush(false);for(let c=0;c<this.ch;c++){const s=i[c]||i[0];if(s)this.b[c].set(s,this.n);else this.b[c].fill(0,this.n,this.n+len)}this.n+=len;if(this.n>=this.size)this.flush(false);return true}}registerProcessor('pcm-capture',C);class P extends AudioWorkletProcessor{constructor(o){super();this.N=16384;this.b=new Float32Array(this.N);this.w=0;this.ph=0;this.r=(o.processorOptions&&o.processorOptions.ratio)||1;this.W=Math.round(sampleRate*0.055);this.port.onmessage=e=>{if(e.data==='stop')this.off=true;else if(e.data&&e.data.ratio)this.r=e.data.ratio}}process(inp,out){if(this.off)return false;const i=inp[0]&&inp[0][0],oo=out[0],o=oo[0],N=this.N,b=this.b,W=this.W,st=(1-this.r)/W;let w=this.w,ph=this.ph;for(let n=0;n<o.length;n++){b[w]=i?i[n]:0;let s=0;for(let k=0;k<2;k++){let p=ph+k*0.5;if(p>=1)p-=1;let r=w-(p*W+3);if(r<0)r+=N;const r0=r|0,f=r-r0,a=b[r0],c=b[r0+1<N?r0+1:0],g=Math.sin(Math.PI*p);s+=(a+(c-a)*f)*g*g}o[n]=s;w=w+1<N?w+1:0;ph+=st;if(ph>=1)ph-=1;else if(ph<0)ph+=1}this.w=w;this.ph=ph;for(let c=1;c<oo.length;c++)oo[c].set(o);return true}}registerProcessor('voice-pitch',P);`;
 let workletReady = null;
 function ensureWorklet() {
   if (!S.ctx.audioWorklet || !window.AudioWorkletNode) return Promise.resolve(false);
@@ -2782,6 +2814,116 @@ const SheetGest = {
 };
 function enableSheetDrag(sh) { SheetGest.bind(sh); }
 
+/* ---------- Stimmverzerrer: wirkt live im Gespräch, in allen Aufnahmen und im Video ---------- */
+const VOICES = [
+  { id: 'off', emoji: '🎙️', name: 'Normal' },
+  { id: 'deep', emoji: '🐻', name: 'Tief', pitch: -5 },
+  { id: 'high', emoji: '🐥', name: 'Hoch', pitch: 5 },
+  { id: 'helium', emoji: '🎈', name: 'Helium', pitch: 10 },
+  { id: 'monster', emoji: '👹', name: 'Monster', pitch: -9, drive: 0.5, lp: 2600 },
+  { id: 'robot', emoji: '🤖', name: 'Roboter', ring: 50, comb: 0.006 },
+  { id: 'alien', emoji: '👽', name: 'Alien', pitch: 4, ring: 18 },
+  { id: 'radio', emoji: '📻', name: 'Funkgerät', radio: true },
+  { id: 'echo', emoji: '🏟️', name: 'Halle', echo: true },
+];
+const VoiceFX = {
+  nodes: [], oscs: [], pitchNode: null, busy: null, again: false,
+  cur() { return VOICES.find(v => v.id === settings.voice) || VOICES[0]; },
+  emojiFor(id) { const v = VOICES.find(x => x.id === id); return v && v.id !== 'off' ? v.emoji : ''; },
+  teardown() {
+    const N = S.N; try { N.micGain.disconnect(); } catch {}
+    for (const o of this.oscs) try { o.stop(); } catch {}
+    for (const n of this.nodes) try { n.disconnect(); } catch {}
+    if (this.pitchNode) { try { this.pitchNode.port.postMessage('stop'); } catch {} this.pitchNode = null; }
+    this.nodes = []; this.oscs = [];
+  },
+  async apply() {
+    if (!S.ctx) return;
+    if (this.busy) { this.again = true; return this.busy; }
+    this.busy = (async () => {
+      do { this.again = false; await this.build(); } while (this.again);
+    })().finally(() => { this.busy = null; });
+    return this.busy;
+  },
+  async build() {
+    const ctx = S.ctx, N = S.N, v = this.cur(), amt = Math.max(0.15, Math.min(1, +settings.voiceAmt || 0.7));
+    let pitchOk = !v.pitch;
+    if (v.pitch) pitchOk = await ensureWorklet().catch(() => false);
+    this.teardown();
+    const add = n => { this.nodes.push(n); return n; }, gain = x => { const g = add(ctx.createGain()); g.gain.value = x; return g; };
+    if (v.id === 'off') { N.micGain.connect(N.voice); updateSelf(); broadcastState(); return; }
+    let head = N.micGain;
+    const into = n => { head.connect(n); head = n; return n; };
+    // 1) Tonhöhe
+    if (v.pitch && pitchOk) {
+      const ratio = Math.pow(2, v.pitch * amt / 12);
+      const pn = new AudioWorkletNode(ctx, 'voice-pitch', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit', processorOptions: { ratio } });
+      this.pitchNode = pn; add(pn); into(pn);
+    }
+    // 2) Ringmodulator (Roboter, Alien)
+    if (v.ring) {
+      const dry = gain(v.id === 'alien' ? 1 - 0.5 * amt : 1 - amt), ringG = gain(0), wet = gain((v.id === 'alien' ? 0.6 : 1.25) * amt), sum = gain(1);
+      const osc = ctx.createOscillator(); osc.frequency.value = v.ring; osc.connect(ringG.gain); osc.start(); this.oscs.push(osc); add(osc);
+      head.connect(dry); head.connect(ringG); ringG.connect(wet); dry.connect(sum); wet.connect(sum); head = sum;
+      if (v.comb) { const d = add(ctx.createDelay(0.05)); d.delayTime.value = v.comb; const fb = gain(0.45 * amt); const out = gain(1); head.connect(out); head.connect(d); d.connect(fb); fb.connect(d); d.connect(out); head = out; }
+    }
+    // 3) Funkgerät
+    if (v.radio) {
+      const hp = add(ctx.createBiquadFilter()); hp.type = 'highpass'; hp.frequency.value = 450 + 250 * amt; hp.Q.value = 0.9;
+      const lp = add(ctx.createBiquadFilter()); lp.type = 'lowpass'; lp.frequency.value = 3600 - 900 * amt; lp.Q.value = 0.9;
+      const pk = add(ctx.createBiquadFilter()); pk.type = 'peaking'; pk.frequency.value = 1700; pk.gain.value = 7 * amt; pk.Q.value = 1.2;
+      const sh = add(ctx.createWaveShaper()); sh.curve = this.curve(2 + 10 * amt); sh.oversample = '2x';
+      const dry = gain(1 - amt), wet = gain(amt * 0.9), sum = gain(1);
+      head.connect(dry); head.connect(hp); hp.connect(lp); lp.connect(pk); pk.connect(sh); sh.connect(wet); dry.connect(sum); wet.connect(sum); head = sum;
+    }
+    // 4) Monster: etwas Verzerrung und dumpfer
+    if (v.drive) { const sh = add(ctx.createWaveShaper()); sh.curve = this.curve(1 + 6 * v.drive * amt); into(sh); }
+    if (v.lp) { const lp = add(ctx.createBiquadFilter()); lp.type = 'lowpass'; lp.frequency.value = v.lp; into(lp); }
+    // 5) Halle
+    if (v.echo) {
+      const d = add(ctx.createDelay(1)); d.delayTime.value = 0.16 + 0.1 * amt; const fb = gain(0.25 + 0.3 * amt), damp = add(ctx.createBiquadFilter()); damp.type = 'lowpass'; damp.frequency.value = 3200;
+      const wet = gain(0.25 + 0.35 * amt), sum = gain(1);
+      head.connect(sum); head.connect(d); d.connect(damp); damp.connect(fb); fb.connect(d); damp.connect(wet); wet.connect(sum); head = sum;
+    }
+    head.connect(N.voice);
+    updateSelf(); broadcastState();
+  },
+  curve(k) { const n = 2048, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); } return c; },
+  set(id) { settings.voice = id; saveSettings(); this.apply(); this.paint(); const v = this.cur(); Island.notify(v.id === 'off' ? 'Stimme: normal' : `Stimme: ${v.name} ${v.emoji}`, 'mic', v.id === 'off' ? 'var(--gray)' : 'var(--purple)'); },
+  paint() {
+    const v = this.cur(), g = $('#voiceGrid'); if (!g) return;
+    g.innerHTML = VOICES.map(x => `<button type="button" class="pick ${x.id === v.id ? 'on' : ''}" data-voice="${x.id}" aria-pressed="${x.id === v.id}"><span class="em">${x.emoji}</span><span>${esc(x.name)}</span></button>`).join('');
+    $('#voiceAmt').value = settings.voiceAmt; $('#voiceAmtRow').classList.toggle('dis', v.id === 'off');
+    $('#setVoiceVal').textContent = v.id === 'off' ? 'Aus' : `${v.emoji} ${v.name}`;
+  },
+  async test() {
+    const b = $('#voiceTest'); if (this.testing) return;
+    ensureCtx(); if (!S.micStream) { dialog({ title: 'Kein Mikrofon', message: 'Erlaube zuerst den Zugriff auf dein Mikrofon.' }); return; }
+    if (!S.micOn) { dialog({ title: 'Mikrofon ist stumm', message: 'Schalte dein Mikrofon ein, um deine Stimme zu testen.' }); return; }
+    if (!window.MediaRecorder) return;
+    this.testing = true; const d = S.ctx.createMediaStreamDestination(); S.N.voice.connect(d);
+    const mt = pickMime(['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']), mr = new MediaRecorder(d.stream, mt ? { mimeType: mt } : {}), parts = [];
+    mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+    const done = new Promise(r => { mr.onstop = r; });
+    mr.start();
+    for (let i = 3; i > 0; i--) { b.innerHTML = `${icon('mic')}Sprich jetzt … ${i}`; await sleep(1000); }
+    mr.stop(); await done; try { S.N.voice.disconnect(d); } catch {}
+    b.innerHTML = `${icon('play')}Wird abgespielt …`;
+    const url = URL.createObjectURL(new Blob(parts, { type: mr.mimeType || 'audio/webm' })), a = new Audio(url);
+    await new Promise(r => { a.onended = r; a.onerror = r; a.play().catch(r); setTimeout(r, 4500); });
+    URL.revokeObjectURL(url); b.innerHTML = `${icon('mic')}Probehören (3 Sekunden)`; this.testing = false;
+  },
+  bind() {
+    $('#setVoice').addEventListener('click', () => { openSheet('voice'); this.paint(); });
+    $('#voiceGrid').addEventListener('click', e => { const b = e.target.closest('[data-voice]'); if (b) this.set(b.dataset.voice); });
+    $('#voiceAmt').addEventListener('input', e => { settings.voiceAmt = +e.target.value; saveSettings(); });
+    $('#voiceAmt').addEventListener('change', () => this.apply());
+    $('#voiceTest').addEventListener('click', () => this.test());
+    $('#voiceTest').innerHTML = `${icon('mic')}Probehören (3 Sekunden)`;
+    this.paint();
+  },
+};
+
 /* ---------- Automatische Updates: alle bekommen sofort die neueste Version ---------- */
 function deviceName() {
   const u = navigator.userAgent;
@@ -3031,6 +3173,7 @@ const Editor = {
     this.dur = Math.max(1, d);
     let saved = null; try { saved = await DB.get('kv', 'proj-' + src.id); } catch {}
     this.proj = saved && saved.v ? saved.v : { srcId: src.id, trimIn: 0, trimOut: this.dur, items: [] };
+    this.proj.splits = this.proj.splits || []; this.proj.removed = this.proj.removed || []; this.selSeg = null;
     this.proj.trimOut = Math.min(this.proj.trimOut || this.dur, this.dur);
     $('#edSub').textContent = `${fmtDate(src.created)} · ${fmtTime(this.dur * 1000)}`;
     ensureCtx(); Sounds.init(); this.waitSounds();
@@ -3051,6 +3194,57 @@ const Editor = {
   undo() { const st = this.undoStack.pop(); if (!st) { this.toast('Nichts zum Rückgängigmachen', 1200); return; } this.proj = JSON.parse(st); this.sel = null; this.layout(); this.draw(); this.save(); },
   toast(msg, ms) { const t = $('#edToast'); t.textContent = msg; t.classList.toggle('show', !!msg); clearTimeout(this.tt); if (msg && ms) this.tt = setTimeout(() => t.classList.remove('show'), ms); },
   x(t) { return t * this.pps; },
+  // ---------- Schnitte: Teilen + Abschnitte rausschneiden ----------
+  bounds() { const P = this.proj, b = [P.trimIn]; for (const t of [...P.splits].sort((a, c) => a - c)) if (t > P.trimIn + 0.05 && t < P.trimOut - 0.05) b.push(t); b.push(P.trimOut); return b; },
+  segs() { const b = this.bounds(), out = []; for (let i = 0; i < b.length - 1; i++) { const a = b[i], c = b[i + 1], m = (a + c) / 2; out.push({ i, a, b: c, cut: this.proj.removed.some(r => m > r[0] && m < r[1]) }); } return out; },
+  kept() { const r = []; for (const g of this.segs()) { if (g.cut) continue; const l = r[r.length - 1]; if (l && Math.abs(l[1] - g.a) < 1e-6) l[1] = g.b; else r.push([g.a, g.b]); } return r; },
+  outDur() { return this.kept().reduce((s, r) => s + r[1] - r[0], 0); },
+  srcToOut(t) { let o = 0; for (const [a, b] of this.kept()) { if (t >= b) o += b - a; else { if (t > a) o += t - a; break; } } return o; },
+  rangeAt(t) { return this.kept().find(r => t >= r[0] - 0.001 && t < r[1] - 0.02) || null; },
+  nextKept(t) { const r = this.kept().find(k => k[1] - 0.02 > t); return r ? Math.max(r[0], t) : null; },
+  segAt(t) { return this.segs().find(g => t >= g.a && t < g.b) || null; },
+  split() {
+    if (!this.proj) return; const P = this.proj, t = this.v.currentTime || 0;
+    const g = this.segAt(t);
+    if (!g || t < P.trimIn + 0.25 || t > P.trimOut - 0.25) { this.toast('Schiebe die weiße Linie an die Stelle, wo du teilen willst', 2200); return; }
+    if (g.cut) { this.toast('Dieser Teil ist schon rausgeschnitten', 1800); return; }
+    if (t - g.a < 0.25 || g.b - t < 0.25) { this.toast('Hier ist schon ein Schnitt', 1500); return; }
+    this.pushUndo(); P.splits.push(Math.round(t * 1000) / 1000); P.splits.sort((a, b) => a - b);
+    this.sel = null; this.selSeg = t; this.layout(); this.draw(); this.save();
+    this.toast('Geteilt ✂︎ – tippe einen Abschnitt an, um ihn rauszuschneiden', 2600);
+  },
+  cutSeg(g) {
+    const P = this.proj, ks = this.segs();
+    if (!g.cut && ks.filter(x => !x.cut).length <= 1) { this.toast('Ein Abschnitt muss bleiben', 1600); return; }
+    this.pushUndo();
+    const m = (g.a + g.b) / 2;
+    if (g.cut) P.removed = P.removed.filter(r => !(m > r[0] && m < r[1]));
+    else P.removed.push([g.a, g.b]);
+    this.layout(); this.save();
+    const t = this.v.currentTime || 0, n = this.nextKept(t);
+    if (!g.cut && t >= g.a && t < g.b) this.seek(n == null ? this.kept()[0][0] : n); else this.draw();
+    this.toast(g.cut ? 'Abschnitt wiederhergestellt' : 'Rausgeschnitten ✂︎ – kommt nicht ins Video', 1600);
+  },
+  joinSeg(g, side) {
+    const P = this.proj, at = side === 'l' ? g.a : g.b, segs = this.segs(), nb = segs[g.i + (side === 'l' ? -1 : 1)]; if (!nb) return;
+    this.pushUndo();
+    const a = Math.min(g.a, nb.a), b = Math.max(g.b, nb.b), both = g.cut && nb.cut;
+    P.removed = P.removed.filter(r => { const m = (r[0] + r[1]) / 2; return !(m > a && m < b); });
+    if (both) P.removed.push([a, b]);
+    P.splits = P.splits.filter(x => Math.abs(x - at) > 1e-6);
+    this.selSeg = a; this.layout(); this.draw(); this.save();
+  },
+  selectSeg(t) { this.sel = null; this.selSeg = t; $$('#edInner .ed-item').forEach(e => e.classList.remove('sel')); this.paintSegs(); this.renderInsp(true); },
+  paintSegs() {
+    const lane = $('#edVid'); $$('#edVid .ed-seg').forEach(e => e.remove());
+    const segs = this.segs(), single = segs.length === 1 && !this.proj.removed.length, cur = this.selSeg == null ? null : segs.find(g => this.selSeg >= g.a && this.selSeg < g.b);
+    for (const g of segs) {
+      const el = document.createElement('div'); el.className = 'ed-seg' + (g.cut ? ' cut' : '') + (cur && cur.i === g.i && !single ? ' sel' : '');
+      el.dataset.a = g.a; el.style.left = this.x(g.a) + 'px'; el.style.width = Math.max(2, this.x(g.b - g.a)) + 'px';
+      el.title = g.cut ? 'Rausgeschnitten – antippen zum Wiederherstellen' : 'Abschnitt';
+      lane.insertBefore(el, $('#edShadeL'));
+    }
+  },
   itemDur(it) { if (it.type === 'sound') { const pd = Sounds.pads.find(x => x.id === it.padId); return pd ? pd.buffer.duration : 2; } return it.d; },
   label(it) { if (it.type === 'sound') return Sounds.pads.some(x => x.id === it.padId) ? it.name : it.name + ' (fehlt)'; if (FX_LABEL[it.kind]) return it.text ? `${FX_LABEL[it.kind]}: ${it.text}` : FX_LABEL[it.kind]; return it.name || it.kind; },
   layout() {
@@ -3071,7 +3265,7 @@ const Editor = {
       el.dataset.id = it.id;
       $(isS ? '#edSnd' : '#edFx').appendChild(el); this.paintItem(it, el);
     }
-    this.paintTrim(); this.drawWave(); this.paintHead(); this.renderInsp(true);
+    this.paintTrim(); this.paintSegs(); this.drawWave(); this.paintHead(); this.renderInsp(true);
   },
   paintItem(it, el) {
     el = el || $(`#edInner .ed-item[data-id="${it.id}"]`); if (!el) return;
@@ -3083,7 +3277,7 @@ const Editor = {
     $('#edTrimL').style.left = a + 'px'; $('#edTrimR').style.left = (b - 16) + 'px';
     $('#edShadeL').style.cssText = `left:0;width:${a}px`; $('#edShadeR').style.cssText = `left:${b}px;width:${Math.max(0, W - b)}px`;
   },
-  paintHead() { if (!this.proj) return; const t = this.v.currentTime || 0; $('#edHead').style.left = this.x(t) + 'px'; $('#edCur').textContent = fmtTime(Math.max(0, t - this.proj.trimIn) * 1000); $('#edDur').textContent = fmtTime((this.proj.trimOut - this.proj.trimIn) * 1000); },
+  paintHead() { if (!this.proj) return; const t = this.v.currentTime || 0; $('#edHead').style.left = this.x(t) + 'px'; $('#edCur').textContent = fmtTime(this.srcToOut(t) * 1000); $('#edDur').textContent = fmtTime(this.outDur() * 1000); },
   drawWave() {
     const c = $('#edWave'), tl = $('#edTl'); if (!c || !this.proj) return;
     const vw = tl.clientWidth, left = Math.max(0, tl.scrollLeft - 14), dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -3116,20 +3310,27 @@ const Editor = {
   loop() {
     if (!this.playing) return;
     const v = this.v; if (v.currentTime >= this.proj.trimOut - 0.03 || v.ended) { this.pause(); return; }
+    if (!this.rangeAt(v.currentTime)) {
+      const n = this.nextKept(v.currentTime + 0.02);
+      if (n == null) { this.pause(); return; }
+      v.currentTime = n; this.stopSfx(); const r = this.rangeAt(n); this.scheduleSfx(n, S.ctx.destination, r ? r[1] : this.proj.trimOut);
+    }
     this.draw(); const tl = $('#edTl'), x = this.x(v.currentTime) + 14;
     if (!this.drag && (x < tl.scrollLeft + 30 || x > tl.scrollLeft + tl.clientWidth - 50)) tl.scrollLeft = x - tl.clientWidth * 0.3;
     this.raf = requestAnimationFrame(() => this.loop());
   },
   async play() {
     if (!this.proj || this.exp) return; const v = this.v; ensureCtx();
-    if (v.currentTime < this.proj.trimIn || v.currentTime >= this.proj.trimOut - 0.1) await this.seekWait(this.proj.trimIn);
+    if (v.currentTime < this.proj.trimIn || v.currentTime >= this.proj.trimOut - 0.1) await this.seekWait(this.kept()[0][0]);
+    else if (!this.rangeAt(v.currentTime)) { const n = this.nextKept(v.currentTime); await this.seekWait(n == null ? this.kept()[0][0] : n); }
     try { await v.play(); } catch (e) { this.toast('Abspielen nicht möglich – tippe nochmal', 2000); return; }
-    this.playing = true; this.updPlay(); this.scheduleSfx(v.currentTime, S.ctx.destination); this.loop();
+    const r = this.rangeAt(v.currentTime);
+    this.playing = true; this.updPlay(); this.scheduleSfx(v.currentTime, S.ctx.destination, r ? r[1] : this.proj.trimOut); this.loop();
   },
   pause() { this.v.pause(); this.playing = false; cancelAnimationFrame(this.raf); this.stopSfx(); this.updPlay(); this.draw(); },
   seek(t) {
     const v = this.v; t = Math.max(0, Math.min(this.dur, t)); v.currentTime = t; this.paintHead();
-    if (this.playing) { this.stopSfx(); this.scheduleSfx(t, S.ctx.destination); }
+    if (this.playing) { this.stopSfx(); const r = this.rangeAt(t); if (r) this.scheduleSfx(t, S.ctx.destination, r[1]); }
     v.addEventListener('seeked', () => this.draw(), { once: true });
   },
   seekWait(t) { return new Promise(res => { const v = this.v; let done = false; const fin = () => { if (done) return; done = true; this.draw(); res(); }; v.addEventListener('seeked', fin, { once: true }); v.currentTime = t; setTimeout(fin, 1500); }); },
@@ -3149,18 +3350,29 @@ const Editor = {
   // ---------- Bearbeiten ----------
   insertAt() { return Math.max(this.proj.trimIn, Math.min(this.v.currentTime || 0, this.dur - 0.5)); },
   add(it, at) {
-    this.pushUndo(); it.id = 'i' + uid(); it.t = at == null ? this.insertAt() : Math.max(0, Math.min(at, this.dur - 0.5));
+    this.pushUndo(); it.id = 'i' + uid(); this.selSeg = null; it.t = at == null ? this.insertAt() : Math.max(0, Math.min(at, this.dur - 0.5));
     this.proj.items.push(it); this.sel = it.id; this.layout(); this.draw(); this.save();
-    this.toast(`Eingefügt bei ${fmtTime((it.t - this.proj.trimIn) * 1000)}`, 1300);
+    this.toast(`Eingefügt bei ${fmtTime(this.srcToOut(it.t) * 1000)}`, 1300);
     const f = $('#edInsp [data-f="text"]'); if (f && !isTouch) f.focus();
   },
-  select(id) { this.sel = id; $$('#edInner .ed-item').forEach(e => e.classList.toggle('sel', e.dataset.id === id)); this.renderInsp(true); },
+  select(id) { this.sel = id; if (id) this.selSeg = null; this.paintSegs(); $$('#edInner .ed-item').forEach(e => e.classList.toggle('sel', e.dataset.id === id)); this.renderInsp(true); },
   renderInsp(full) {
     const box = $('#edInsp'), it = this.proj && this.proj.items.find(x => x.id === this.sel);
+    if (!it && this.proj && this.selSeg != null) {
+      const segs = this.segs(), g = segs.find(x => this.selSeg >= x.a && this.selSeg < x.b);
+      if (g && (segs.length > 1 || this.proj.removed.length)) {
+        if (!full && box.dataset.for === 'seg' + g.a) return;
+        box.dataset.for = 'seg' + g.a; box.hidden = false;
+        box.innerHTML = `<span class="chip">✂︎ Abschnitt ${g.i + 1} von ${segs.length}</span><span class="ed-time">${fmtTime((g.a - this.proj.trimIn) * 1000)}–${fmtTime((g.b - this.proj.trimIn) * 1000)} · ${(g.b - g.a).toFixed(1)} s</span><span class="sp"></span>`
+          + (g.i > 0 ? `<button type="button" class="txtbtn" data-a="joinl">◁ Verbinden</button>` : '') + (g.i < segs.length - 1 ? `<button type="button" class="txtbtn" data-a="joinr">Verbinden ▷</button>` : '')
+          + (g.cut ? `<button type="button" class="txtbtn blue" data-a="restore">Wiederherstellen</button>` : `<button type="button" class="txtbtn" data-a="cut" style="color:var(--red)">Rausschneiden</button>`);
+        return;
+      }
+    }
     if (!it) { box.hidden = true; box.innerHTML = ''; box.dataset.for = ''; return; }
-    if (!full && box.dataset.for === it.id) { const tt = box.querySelector('[data-r="t"]'), dd = box.querySelector('[data-r="d"]'); if (tt) tt.textContent = 'ab ' + fmtTime(Math.max(0, it.t - this.proj.trimIn) * 1000); if (dd) dd.textContent = it.d.toFixed(1) + ' s'; return; }
+    if (!full && box.dataset.for === it.id) { const tt = box.querySelector('[data-r="t"]'), dd = box.querySelector('[data-r="d"]'); if (tt) tt.textContent = 'ab ' + fmtTime(this.srcToOut(it.t) * 1000); if (dd) dd.textContent = it.d.toFixed(1) + ' s'; return; }
     box.dataset.for = it.id; box.hidden = false;
-    let h = `<span class="chip">${esc(it.emoji || FX_ICON[it.kind] || '')} ${esc(it.type === 'sound' ? it.name : FX_LABEL[it.kind] || it.name)}</span><span class="ed-time" data-r="t">ab ${fmtTime(Math.max(0, it.t - this.proj.trimIn) * 1000)}</span>`;
+    let h = `<span class="chip">${esc(it.emoji || FX_ICON[it.kind] || '')} ${esc(it.type === 'sound' ? it.name : FX_LABEL[it.kind] || it.name)}</span><span class="ed-time" data-r="t">ab ${fmtTime(this.srcToOut(it.t) * 1000)}</span>`;
     if (it.type === 'sound') h += `<label>Lautstärke <input type="range" min="0" max="1.5" step="0.05" value="${it.vol == null ? 1 : it.vol}" data-f="vol"></label>`;
     else {
       if (FX_LABEL[it.kind]) {
@@ -3192,7 +3404,7 @@ const Editor = {
   // ---------- Export ----------
   async export() {
     if (this.exp || !this.proj) return; this.pause();
-    const len = this.proj.trimOut - this.proj.trimIn;
+    const len = this.outDur(), ranges = this.kept();
     if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { dialog({ title: 'Nicht möglich', message: 'Dieser Browser kann keine Videos erstellen. Nutze Chrome, Edge oder Safari.' }); return; }
     const r = await dialog({ title: 'Videofolge exportieren?', message: `Das Video wird in Echtzeit erstellt und dauert etwa ${fmtTime(len * 1000)}. Lass diesen Tab bitte so lange geöffnet.`, buttons: [{ label: 'Abbrechen', style: 'cancel' }, { label: 'Exportieren', style: 'primary' }] });
     if (r !== 1) return;
@@ -3209,7 +3421,7 @@ const Editor = {
     const ov = document.createElement('div'); ov.className = 'ed-prog';
     ov.innerHTML = `<div class="card glass"><h3>Videofolge wird erstellt</h3><p id="edProgTxt">0 %</p><div class="bar"><i id="edProgBar"></i></div><button class="btn-glass" id="edProgCancel">Abbrechen</button></div>`;
     document.body.appendChild(ov);
-    const e = this.exp = { v, c, g, w, ms, lim, trim, W, H, start: this.proj.trimIn, end: this.proj.trimOut, cancelled: false, done: false, ov, sfx: [], lastUi: 0 };
+    const e = this.exp = { v, c, g, w, ms, lim, trim, W, H, ranges, ri: 0, before: 0, total: len, start: ranges[0][0], end: ranges[0][1], cancelled: false, done: false, jumping: false, ov, sfx: [], lastUi: 0 };
     ov.querySelector('#edProgCancel').addEventListener('click', () => { e.cancelled = true; this.finishExport(); });
     await new Promise(res => { v.addEventListener('seeked', res, { once: true }); v.currentTime = e.start; setTimeout(res, 3000); });
     edRender(g, W, H, v, v.currentTime, this.proj.items);
@@ -3217,22 +3429,40 @@ const Editor = {
     e.sfx = this.scheduleSfx(e.start, lim, e.end);
   },
   expTick() {
-    const e = this.exp; if (!e || e.done) return; const v = e.v;
+    const e = this.exp; if (!e || e.done || e.jumping) return; const v = e.v;
     edRender(e.g, e.W, e.H, v, v.currentTime, this.proj.items);
-    const now = performance.now();
-    if (now - e.lastUi > 400) { e.lastUi = now; const pr = clamp01((v.currentTime - e.start) / (e.end - e.start)); const b = $('#edProgBar'), t = $('#edProgTxt'); if (b) b.style.width = (pr * 100).toFixed(1) + '%'; if (t) t.textContent = `${Math.round(pr * 100)} % · noch ${fmtTime(Math.max(0, e.end - v.currentTime) * 1000)}`; }
-    if (v.currentTime >= e.end - 0.02 || v.ended) this.finishExport();
+    const now = performance.now(), doneS = e.before + Math.max(0, Math.min(v.currentTime, e.end) - e.start);
+    if (now - e.lastUi > 400) { e.lastUi = now; const pr = clamp01(doneS / e.total); const b = $('#edProgBar'), t = $('#edProgTxt'); if (b) b.style.width = (pr * 100).toFixed(1) + '%'; if (t) t.textContent = `${Math.round(pr * 100)} % · noch ${fmtTime(Math.max(0, e.total - doneS) * 1000)}`; }
+    if (v.currentTime >= e.end - 0.03 || v.ended) { if (e.ri < e.ranges.length - 1 && !v.ended) this.expJump(); else this.finishExport(); }
+  },
+  async expJump() {
+    const e = this.exp; e.jumping = true; const v = e.v;
+    try { if (e.w.rec && e.w.rec.state === 'recording') e.w.rec.pause(); } catch {}
+    v.pause(); for (const x of e.sfx) try { x.stop(); } catch {}
+    e.before += e.end - e.start; e.ri++; [e.start, e.end] = e.ranges[e.ri];
+    await new Promise(res => { v.addEventListener('seeked', res, { once: true }); v.currentTime = e.start; setTimeout(res, 3000); });
+    if (e.done) return;
+    edRender(e.g, e.W, e.H, v, v.currentTime, this.proj.items);
+    await new Promise(r => requestAnimationFrame(() => r()));
+    try { if (e.w.rec && e.w.rec.state === 'paused') e.w.rec.resume(); } catch {}
+    try { await v.play(); } catch {}
+    e.sfx = this.scheduleSfx(e.start, e.lim, e.end); e.jumping = false;
   },
   async finishExport() {
     const e = this.exp; if (!e || e.done) return; e.done = true;
     try { e.v.pause(); } catch {} for (const x of e.sfx) try { x.stop(); } catch {}
-    const dur = Math.max(0, Math.min(e.v.currentTime, e.end) - e.start) * 1000;
+    const dur = (e.before + Math.max(0, Math.min(e.v.currentTime, e.end) - e.start)) * 1000;
     try { await e.w.stop(dur); } catch {}
     try { e.ms.disconnect(); e.lim.disconnect(); e.trim.disconnect(); } catch {} e.c.remove(); e.ov.remove(); e.v.removeAttribute('src'); e.v.load();
     this.exp = null;
     if (e.cancelled) { await DB.delChunks(e.w.meta.id); await DB.del('tracks', e.w.meta.id); this.toast('Export abgebrochen', 1500); return; }
-    const r = await dialog({ title: 'Videofolge fertig 🎉', message: 'Du findest sie in „Aufnahmen“ ganz oben – bereit für Spotify.', buttons: [{ label: 'Weiter bearbeiten', style: 'cancel' }, { label: 'Zu den Aufnahmen', style: 'primary' }] });
-    if (r === 1) { await this.close(); Library.open(); }
+    const t = await DB.get('tracks', e.w.meta.id), ext = ((t && t.ext) || 'mp4').toUpperCase();
+    for (;;) {
+      const r = await dialog({ title: 'Videofolge fertig 🎉', message: `Mit beiden Kameras, Ton und allen Effekten (${fmtTime(dur)}). Du findest sie auch in „Aufnahmen“ ganz oben.`, buttons: [{ label: 'Weiter bearbeiten', style: 'cancel' }, { label: 'Zu den Aufnahmen' }, { label: `Als ${ext} speichern`, style: 'primary' }] });
+      if (r === 2 && t) { await Library.download(t); continue; }
+      if (r === 1) { await this.close(); Library.open(); }
+      break;
+    }
   },
   bind() {
     $('#edPlay').innerHTML = icon('play'); $('#edUndo').innerHTML = icon('undo'); $('#edZoomIn').innerHTML = icon('plus'); $('#edZoomOut').innerHTML = icon('minus');
@@ -3245,7 +3475,8 @@ const Editor = {
     $('#edTools').addEventListener('click', e => {
       const b = e.target.closest('[data-tool]'); if (!b || !this.proj) return;
       const tool = b.dataset.tool, day = new Date(this.src.created).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
-      if (tool === 'sound' || tool === 'anim') this.openPicker(tool);
+      if (tool === 'split') this.split();
+      else if (tool === 'sound' || tool === 'anim') this.openPicker(tool);
       else if (tool === 'text') this.add({ type: 'fx', kind: 'text', text: 'Dein Text', pos: 'mitte', d: 3 });
       else if (tool === 'lower') this.add({ type: 'fx', kind: 'lower', text: myName(), text2: settings.showName || 'Host', d: 5 });
       else if (tool === 'title') this.add({ type: 'fx', kind: 'title', text: settings.showName || 'Mein Podcast', text2: 'Folge vom ' + day, d: 4 }, this.proj.trimIn);
@@ -3266,6 +3497,13 @@ const Editor = {
     });
     insp.addEventListener('change', () => { this.insEdit = false; });
     insp.addEventListener('click', e => {
+      const sa = e.target.closest('[data-a]');
+      if (sa && this.proj && !this.sel && this.selSeg != null) {
+        const g = this.segs().find(x => this.selSeg >= x.a && this.selSeg < x.b); if (!g) return;
+        if (sa.dataset.a === 'cut' || sa.dataset.a === 'restore') this.cutSeg(g);
+        else if (sa.dataset.a === 'joinl') this.joinSeg(g, 'l'); else if (sa.dataset.a === 'joinr') this.joinSeg(g, 'r');
+        return;
+      }
       const it = this.proj && this.proj.items.find(x => x.id === this.sel); if (!it) return;
       const a = e.target.closest('[data-a]'), seg = e.target.closest('[data-f="pos"] button');
       if (seg) { this.pushUndo(); it.pos = seg.dataset.v; this.renderInsp(true); this.draw(); this.save(); return; }
@@ -3287,18 +3525,21 @@ const Editor = {
         this.drag = { kind: e.target.classList.contains('rh') ? 'resize' : 'move', it, x0: e.clientX, t0: it.t, d0: it.d, el: item, moved: false };
         try { inner.setPointerCapture(e.pointerId); } catch {} return;
       }
+      const seg = e.target.closest('.ed-seg');
       if (this.sel) this.select(null);
-      this.seek(tAt(e)); this.drag = { kind: 'scrub' }; try { inner.setPointerCapture(e.pointerId); } catch {}
+      this.seek(tAt(e)); this.drag = { kind: 'scrub', seg: seg ? +seg.dataset.a : null, x0: e.clientX, moved: false }; try { inner.setPointerCapture(e.pointerId); } catch {}
     });
     inner.addEventListener('pointermove', e => {
       const d = this.drag; if (!d) return;
-      if (d.kind === 'scrub') { this.seek(tAt(e)); return; }
-      if (d.kind === 'trim') { const t = tAt(e); if (d.left) this.proj.trimIn = Math.max(0, Math.min(t, this.proj.trimOut - 1)); else this.proj.trimOut = Math.min(this.dur, Math.max(t, this.proj.trimIn + 1)); this.paintTrim(); this.seek(d.left ? this.proj.trimIn : this.proj.trimOut - 0.05); return; }
+      if (d.kind === 'scrub') { if (Math.abs(e.clientX - d.x0) > 5) d.moved = true; this.seek(tAt(e)); return; }
+      if (d.kind === 'trim') { const t = tAt(e); if (d.left) this.proj.trimIn = Math.max(0, Math.min(t, this.proj.trimOut - 1)); else this.proj.trimOut = Math.min(this.dur, Math.max(t, this.proj.trimIn + 1)); this.paintTrim(); this.paintSegs(); this.seek(d.left ? this.proj.trimIn : this.proj.trimOut - 0.05); return; }
       const dt = (e.clientX - d.x0) / this.pps; if (Math.abs(e.clientX - d.x0) > 3) d.moved = true;
       if (d.kind === 'move') d.it.t = Math.max(0, Math.min(this.dur - 0.2, d.t0 + dt)); else d.it.d = Math.max(0.3, Math.min(30, d.d0 + dt));
       this.paintItem(d.it, d.el); this.renderInsp(); if (!this.playing) this.draw();
     });
-    const end = () => { const d = this.drag; if (!d) return; this.drag = null; if ((d.kind === 'move' || d.kind === 'resize') && !d.moved) this.undoStack.pop(); if (d.moved) this.layout(); this.save(); this.paintHead(); if (this.playing && d.kind !== 'scrub') { this.stopSfx(); this.scheduleSfx(this.v.currentTime, S.ctx.destination); } };
+    const end = () => { const d = this.drag; if (!d) return; this.drag = null;
+      if (d.kind === 'scrub' && !d.moved) { if (d.seg != null) this.selectSeg(d.seg + 0.0001); else if (this.selSeg != null) { this.selSeg = null; this.paintSegs(); this.renderInsp(true); } }
+      if (d.kind === 'trim') this.paintSegs(); if ((d.kind === 'move' || d.kind === 'resize') && !d.moved) this.undoStack.pop(); if (d.moved) this.layout(); this.save(); this.paintHead(); if (this.playing && d.kind !== 'scrub') { this.stopSfx(); const r = this.rangeAt(this.v.currentTime); if (r) this.scheduleSfx(this.v.currentTime, S.ctx.destination, r[1]); } };
     inner.addEventListener('pointerup', end); inner.addEventListener('pointercancel', end);
     window.addEventListener('resize', () => { if (this.proj) this.drawWave(); });
     document.addEventListener('keydown', e => {
@@ -3306,6 +3547,8 @@ const Editor = {
       if (e.target.closest && e.target.closest('input, textarea, select')) return;
       if (e.key === ' ') { e.preventDefault(); this.playing ? this.pause() : this.play(); }
       else if ((e.key === 'Delete' || e.key === 'Backspace') && this.sel) { e.preventDefault(); this.remove(this.sel); }
+      else if ((e.key === 'Delete' || e.key === 'Backspace') && this.selSeg != null) { e.preventDefault(); const g = this.segAt(this.selSeg); if (g && !g.cut) this.cutSeg(g); }
+      else if (e.key.toLowerCase() === 's' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); this.split(); }
       else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); this.undo(); }
     });
   },
@@ -3628,6 +3871,7 @@ function bind() {
   // Lobby
   AuthUI.bind();
   Editor.bind();
+  VoiceFX.bind();
   $('#logoutBtn').addEventListener('click', logout);
   $('#setLogout').addEventListener('click', logout);
   $('#setDelete').addEventListener('click', deleteAccount);
