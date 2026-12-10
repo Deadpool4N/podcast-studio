@@ -417,6 +417,8 @@ button.tchip:active{transform:scale(.93)}
 #edWave{position:absolute;top:0;left:0;height:56px;pointer-events:none}
 #editor.audio [data-tool="anim"],#editor.audio [data-tool="text"],#editor.audio [data-tool="lower"],#editor.audio [data-tool="title"],#editor.audio [data-tool="outro"],#editor.audio #edFx{display:none}
 #editor.audio .ed-tools{justify-content:center;gap:28px}
+#editor.audio #edCanvas{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#editor.audio #edCanvas.grabbing{cursor:grabbing}
 .ed-seg{position:absolute;top:0;bottom:0;z-index:1;cursor:pointer;border-left:2px solid rgba(0,0,0,.85);box-sizing:border-box}
 .ed-seg:first-of-type{border-left:0}
 .ed-seg.cut{background:repeating-linear-gradient(135deg,rgba(0,0,0,.72) 0 7px,rgba(255,69,58,.35) 7px 14px);display:grid;place-items:center}
@@ -817,7 +819,7 @@ const CONFIG = {
   maxPeople: 4,
   idPrefix: 'podstudio-v1-',
 };
-const APP_VERSION = '2026-12-10.06';  // immer zweistellig hochzählen (Vergleich als Text)
+const APP_VERSION = '2026-12-10.07';  // immer zweistellig hochzählen (Vergleich als Text)
 
 /* =====================================================================
    Helfer
@@ -3243,7 +3245,7 @@ function edRenderAudio(g, W, H, t, E) {
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
   g.font = `800 ${84 * u}px ${FONT}`; g.fillText(settings.showName || 'Mein Podcast', W / 2, H * 0.2, W * 0.86);
   g.font = `500 ${36 * u}px ${FONT}`; g.fillStyle = 'rgba(235,235,245,.7)'; g.fillText(E.src ? fmtDate(E.src.created) : '', W / 2, H * 0.2 + 74 * u, W * 0.86);
-  const pk = E.peaks, N = 90, win = 14, x0 = W * 0.08, span = W * 0.84, bw = span / N, cy = H * 0.6;
+  const pk = E.peaks, N = 90, win = ED_WIN, x0 = W * 0.08, span = W * 0.84, bw = span / N, cy = H * 0.6;
   for (let i = 0; i < N; i++) {
     const tt = t - win / 2 + (i + 0.5) * win / N; if (tt < 0 || tt > E.dur) continue;
     const cut = !E.rangeAt(tt), a = pk ? (pk[Math.min(pk.length - 1, Math.floor(tt / E.dur * pk.length))] || 0) : 0.15 + 0.1 * Math.sin(tt * 3);
@@ -3254,7 +3256,9 @@ function edRenderAudio(g, W, H, t, E) {
   g.fillStyle = '#fff'; g.fillRect(W / 2 - 1.5 * u, cy - H * 0.22, 3 * u, H * 0.44);
   g.font = `600 ${44 * u}px ui-monospace, "SF Mono", Menlo, monospace`; g.fillStyle = '#fff';
   g.fillText(fmtTime(E.srcToOut(t) * 1000) + ' / ' + fmtTime(E.outDur() * 1000), W / 2, H * 0.88);
+  if (!E.cvUsed) { g.font = `500 ${26 * u}px ${FONT}`; g.fillStyle = 'rgba(235,235,245,.5)'; g.fillText('‹  Wellenform ziehen zum Spulen  ›', W / 2, H * 0.95); }
 }
+const ED_WIN = 14; // Sekunden, die das Titelbild zeigt
 
 const Editor = {
   proj: null, src: null, dur: 1, pps: 40, sel: null, playing: false, raf: 0, sfx: [], peaks: null, undoStack: [], exp: null, prevView: 'lobby', url: null, drag: null,
@@ -3654,6 +3658,32 @@ const Editor = {
       if (a.dataset.a === 'del') this.remove(it.id);
       else if (a.dataset.a === 'dup') { const cp = JSON.parse(JSON.stringify(it)); delete cp.id; this.add(cp, it.t + this.itemDur(it)); }
     });
+    // Ton-Folge: Wellenform im Bild ziehen = spulen, antippen = dorthin springen
+    const cv = $('#edCanvas'), spp = () => ED_WIN / (cv.width * 0.84);
+    const follow = () => { const tl = $('#edTl'), x = this.x(this.v.currentTime || 0) + 14; if (x < tl.scrollLeft + 30 || x > tl.scrollLeft + tl.clientWidth - 30) tl.scrollLeft = x - tl.clientWidth / 2; };
+    cv.addEventListener('pointerdown', e => {
+      if (!this.audioMode || !this.proj || this.exp || e.button > 0) return;
+      e.preventDefault(); const r = cv.getBoundingClientRect();
+      this.cvDrag = { x0: e.clientX, t0: this.v.currentTime || 0, k: cv.width / r.width, left: r.left, moved: false, wasPlaying: this.playing };
+      if (this.playing) this.pause();
+      try { cv.setPointerCapture(e.pointerId); } catch {} cv.classList.add('grabbing');
+    });
+    cv.addEventListener('pointermove', e => {
+      const d = this.cvDrag; if (!d) return;
+      if (Math.abs(e.clientX - d.x0) > 4) d.moved = true; if (!d.moved) return;
+      this.seek(d.t0 - (e.clientX - d.x0) * d.k * spp()); this.cvUsed = true; this.draw(); follow();
+    });
+    const cvEnd = e => {
+      const d = this.cvDrag; if (!d) return; this.cvDrag = null; cv.classList.remove('grabbing');
+      if (!d.moved && e.type === 'pointerup') { const x = (e.clientX - d.left) * d.k; this.seek(d.t0 + (x - cv.width / 2) * spp()); this.cvUsed = true; this.draw(); follow(); }
+      if (d.wasPlaying) setTimeout(() => this.play(), 60);
+    };
+    cv.addEventListener('pointerup', cvEnd); cv.addEventListener('pointercancel', cvEnd);
+    cv.addEventListener('wheel', e => {
+      if (!this.audioMode || !this.proj || this.exp) return; e.preventDefault();
+      const dt = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.02;
+      this.seek((this.v.currentTime || 0) + dt); this.cvUsed = true; this.draw(); follow();
+    }, { passive: false });
     // Zeitleiste
     const tl = $('#edTl'), inner = $('#edInner');
     tl.addEventListener('scroll', () => this.drawWave(), { passive: true });
