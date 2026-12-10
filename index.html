@@ -249,6 +249,12 @@ button.tchip:active{transform:scale(.93)}
 .rbtn.danger{background:var(--red)}
 .rbtn.danger:hover{background:#ff5d54}
 .pausebtn{overflow:hidden}
+.recmode{position:absolute;left:50%;bottom:calc(104px + var(--sb));transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:999px;z-index:30;transition:opacity .25s,transform .35s var(--spring)}
+.recmode button{border:0;background:none;color:rgba(255,255,255,.75);font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;white-space:nowrap;transition:background .2s,color .2s}
+.recmode button.on{background:#fff;color:#000;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.recmode button:not(.on):hover{color:#fff}
+.recmode.hide{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(8px)}
+@media (max-width:600px){.recmode{bottom:calc(92px + var(--sb))}.recmode button{font-size:12.5px;padding:6px 11px}}
 .vfxbtn.on{background:linear-gradient(135deg,#BF5AF2,#FF375F)}
 .vfxbtn .em{font-size:24px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 @media (max-width:370px){.dock{gap:4px;padding:6px 7px}.rbtn{width:39px;height:39px}.rbtn svg{width:20px;height:20px}.recbtn{width:50px;height:50px}.recbtn i{width:38px;height:38px}.vfxbtn .em{font-size:20px}}
@@ -602,6 +608,10 @@ button.tchip:active{transform:scale(.93)}
   </main>
   <div class="pip glass" id="pip" hidden><div class="pip-head"><span class="pipdot"></span><span id="pipLbl">Vorschau – so sieht dein Video aus</span><button class="xbtn" id="pipClose" aria-label="Vorschau schließen"><span data-icon="x"></span></button></div><div id="pipBody"></div></div>
   <button class="btn-glass tapaudio" id="tapAudio" hidden><span data-icon="speaker"></span>Tippen, um Ton zu aktivieren</button>
+  <div class="recmode glass" id="recModeSw" role="group" aria-label="Was soll aufgenommen werden?">
+    <button type="button" data-v="video" title="Video mit allen Kameras für deine Zuschauer (MP4)">🎥 Mit Video</button>
+    <button type="button" data-v="audio" title="Nur Ton (MP3)">🎙️ Nur Ton</button>
+  </div>
   <nav class="dock glass" id="dock" aria-label="Steuerung">
     <button class="rbtn" id="bMic"></button>
     <button class="rbtn" id="bCam"></button>
@@ -819,7 +829,7 @@ const CONFIG = {
   maxPeople: 4,
   idPrefix: 'podstudio-v1-',
 };
-const APP_VERSION = '2026-12-10.07';  // immer zweistellig hochzählen (Vergleich als Text)
+const APP_VERSION = '2026-12-10.08';  // immer zweistellig hochzählen (Vergleich als Text)
 
 /* =====================================================================
    Helfer
@@ -3913,6 +3923,7 @@ function updateControls() {
   r.classList.toggle('busy', st === 'starting' || st === 'stopping');
   r.title = st === 'idle' ? 'Aufnahme starten (R)' : 'Aufnahme beenden (R)'; r.setAttribute('aria-label', r.title);
   const p = $('#bPause'); $('#dock').classList.toggle('recording', st === 'rec' || st === 'paused');
+  $('#recModeSw').classList.toggle('hide', st !== 'idle');
   p.innerHTML = icon(st === 'paused' ? 'play' : 'pause'); p.classList.toggle('paused', st === 'paused');
   p.title = st === 'paused' ? 'Fortsetzen (P)' : 'Pausieren (P)'; p.setAttribute('aria-label', p.title);
   $('#bSfx').innerHTML = icon('pads'); $('#bLeave').innerHTML = icon('phoneDown');
@@ -3925,7 +3936,9 @@ function updateLobby() {
   $('#pvPerm').hidden = has; $('#pvCtrls').hidden = !has; pv.classList.toggle('ready', has);
   paintAvatar($('#pvDisc'), settings.name || '?', myAvatar());
 }
+function paintRecMode() { $$('#recModeSw button').forEach(b => { const on = b.dataset.v === settings.recMode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 function syncSettingsUI() {
+  paintRecMode();
   $('#setStudio').checked = settings.studioMode; $('#studioSw').checked = settings.studioMode;
   $('#setSend').checked = settings.sendStudio;
   const acc = Auth.current(); if (acc) { $('#setAcct').textContent = acc.name; refreshAvatars(); }
@@ -4045,6 +4058,7 @@ function bind() {
   AuthUI.bind();
   Editor.bind();
   VoiceFX.bind();
+  paintRecMode();
   $('#logoutBtn').addEventListener('click', logout);
   $('#setLogout').addEventListener('click', logout);
   $('#setDelete').addEventListener('click', deleteAccount);
@@ -4120,6 +4134,11 @@ function bind() {
   $('#setStudio').addEventListener('change', e => { settings.studioMode = e.target.checked; $('#studioSw').checked = settings.studioMode; saveSettings(); restartMic(); Island.notify(settings.studioMode ? 'Kopfhörer-Modus an – Filter aus' : 'Echo- & Rauschfilter an', 'headphones', 'var(--indigo)'); });
   $('#setSend').addEventListener('change', e => { settings.sendStudio = e.target.checked; saveSettings(); });
   $('#segQ').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; settings.quality = b.dataset.v; saveSettings(); syncSettingsUI(); if (S.camOn && Rec.state === 'idle') { try { await startCam(); } catch (er) { mediaError(er, 'Kamera'); } } });
+  $('#recModeSw').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || Rec.state !== 'idle' || settings.recMode === b.dataset.v) return;
+    settings.recMode = b.dataset.v; saveSettings(); syncSettingsUI();
+    Island.notify(settings.recMode === 'video' ? 'Aufnahme mit Video – MP4 für deine Zuschauer' : 'Aufnahme nur Ton – kein Video', settings.recMode === 'video' ? 'cam' : 'mic', settings.recMode === 'video' ? 'var(--green)' : 'var(--orange)');
+  });
   $('#segMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.recMode = b.dataset.v; saveSettings(); syncSettingsUI(); });
   $('#segLayout').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.vLayout = b.dataset.v; saveSettings(); syncSettingsUI(); });
   $('#swatches').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; settings.accent = b.dataset.v; saveSettings(); syncSettingsUI(); });
