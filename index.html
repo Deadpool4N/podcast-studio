@@ -491,6 +491,14 @@ svg.iic{width:15px;height:15px;flex:none;stroke-width:2.1}
 .drow .lbl{white-space:normal;font-size:15px}
 .drow .val{font-size:15px;color:var(--label2);text-align:right;max-width:55%;overflow-wrap:anywhere}
 .drow .val.ok{color:var(--green)}.drow .val.bad{color:var(--red)}.drow .val.warn{color:var(--orange)}
+/* Szenen-Ansicht im Anruf */
+.stage.scenemode #people{position:absolute;inset:0;opacity:0;pointer-events:none}
+.stage.scenemode #screens{display:none!important}
+.stage.scenemode #compCanvas{position:absolute;inset:0;width:100%;height:100%;opacity:1;z-index:1;pointer-events:none;object-fit:contain;border-radius:26px;background:#05050a}
+#stageTiles{position:absolute;left:10px;top:10px;z-index:3;display:none;padding:8px 14px;font-size:13.5px;border-radius:999px;gap:6px;align-items:center}
+.stage.scenemode #stageTiles{display:inline-flex}
+#stageTiles svg{width:16px;height:16px}
+body.stage-scene #bPreview{display:none}
 #compCanvas{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
 .pip{position:absolute;right:calc(14px + var(--sr));bottom:calc(110px + var(--sb));width:min(340px,46vw);z-index:25;border-radius:22px;padding:6px;transition:transform .35s var(--spring)}
 .pip-head{display:flex;align-items:center;gap:8px;padding:4px 6px 8px 8px;font-size:12px;font-weight:600;color:var(--label2)}
@@ -635,6 +643,7 @@ body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
   </header>
   <div class="island" id="island" role="status" aria-live="polite"><div class="im" id="islandMain"></div><div class="in" id="islandNote"></div></div>
   <main class="stage" id="stage">
+    <button type="button" class="btn-glass" id="stageTiles"><span data-icon="pads"></span>Kacheln</button>
     <div id="screens"></div>
     <div id="people">
       <div class="tile invitecard" id="inviteCard" role="button" tabindex="0">
@@ -822,6 +831,7 @@ body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
     <div class="group">
       <label class="row"><span class="ricon" style="--c:var(--gray)" data-icon="sliders"></span><span class="lbl">Abdunkeln</span><input type="range" id="scDim" min="0" max="0.8" step="0.05" aria-label="Abdunkeln"></label>
       <label class="row"><span class="ricon" style="--c:var(--teal)" data-icon="imageI"></span><span class="lbl">Auch als App-Hintergrund</span><input type="checkbox" class="switch" id="scApp"></label>
+      <label class="row"><span class="ricon" style="--c:var(--green)" data-icon="layoutI"></span><span class="lbl">Im Anruf anzeigen</span><input type="checkbox" class="switch" id="scLive"></label>
     </div>
     <div class="group-title">Layout</div>
     <div class="seg big" id="scLay"><button data-v="side">Nebeneinander</button><button data-v="speaker">Sprecher groß</button></div>
@@ -939,7 +949,7 @@ const CONFIG = {
   maxPeople: 4,
   idPrefix: 'podstudio-v1-',
 };
-const APP_VERSION = '2026-12-11.06';  // immer zweistellig hochzählen (Vergleich als Text)
+const APP_VERSION = '2026-12-11.07';  // immer zweistellig hochzählen (Vergleich als Text)
 
 /* =====================================================================
    Helfer
@@ -2323,11 +2333,11 @@ const Comp = {
     preview.sync();
     return this.stream;
   },
-  stop() { this.recording = false; if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; this.running = this.previewOn; preview.sync(); },
+  stop() { this.recording = false; if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; this.running = this.previewOn || !!this.stageOn; preview.sync(); if (this.stageOn) Stage.resize(); },
   setPreview(on) {
     this.previewOn = on;
     if (on && !this.running) { this.size(1280, 720); this.running = true; this.nextAt = 0; this.draw(); }
-    if (!on && !this.recording) this.running = false;
+    if (!on && !this.recording) this.running = !!this.stageOn;
   },
   people() {
     const arr = [{ id: 'me', name: myName(), avatar: myAvatar(), cam: S.camOn && !!S.camTrack, mic: S.micOn, level: S.me.level, video: S.me.tile && S.me.tile.video }];
@@ -2514,7 +2524,7 @@ const SceneUI = {
   sync() {
     const L = lay();
     $$('#scGrid .sctile').forEach(b => b.classList.toggle('on', b.dataset.id === settings.scene));
-    $('#scDim').value = settings.sceneDim || 0; $('#scApp').checked = settings.appBg !== false;
+    $('#scDim').value = settings.sceneDim || 0; $('#scApp').checked = settings.appBg !== false; $('#scLive').checked = Stage.raw();
     const set = (id, k) => { const el = $(id); if (el) el.value = L[k]; };
     set('#scW', 'w'); set('#scH', 'h'); set('#scGap', 'gap'); set('#scRad', 'radius');
     $$('#scLay button').forEach(b => b.classList.toggle('on', b.dataset.v === settings.vLayout));
@@ -2533,7 +2543,7 @@ const SceneUI = {
     if (people.length < 2) people.push({ id: 'demo2', name: 'Gast', avatar: null, cam: false, mic: true, level: 0.5 + 0.45 * Math.sin(t * 1.1 + 2), video: null });
     try { Comp.paint(g, 1280, 720, people, []); } catch (e) { console.warn(e); }
   },
-  changed(thumbs) { saveSettings(); this.sync(); if (thumbs) this.thumbs(); AppBg.tick(true); },
+  changed(thumbs) { saveSettings(); this.sync(); if (thumbs) this.thumbs(); AppBg.tick(true); Stage.sync(); },
   bind() {
     $('#scGrid').addEventListener('click', e => {
       const b = e.target.closest('.sctile'); if (!b) return; const id = b.dataset.id;
@@ -2556,6 +2566,7 @@ const SceneUI = {
     });
     $('#scClear').addEventListener('click', async () => { await BgStore.clear(); if (settings.scene === 'custom' || settings.scene === 'video') settings.scene = 'studio'; if (this.built) this.buildGrid(); this.changed(true); });
     $('#scDim').addEventListener('input', e => { settings.sceneDim = +e.target.value; saveSettings(); AppBg.tick(true); });
+    $('#scLive').addEventListener('change', e => { settings.stageScene = e.target.checked; saveSettings(); Stage.sync(); });
     $('#scApp').addEventListener('change', e => { settings.appBg = e.target.checked; saveSettings(); AppBg.tick(true); });
     const seg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); this.sync(); saveSettings(); syncSettingsUI(); });
     seg('#scLay', v => { settings.vLayout = v; }); seg('#scShape', v => { lay().shape = v; }); seg('#scFrame', v => { lay().frame = v; });
@@ -2658,7 +2669,7 @@ function tick() {
   if (Comp.running && now >= Comp.nextAt) {
     // Adaptiv: auf schwachen Geräten seltener zeichnen, damit die Seite flüssig bleibt
     try { Comp.draw(); } catch (e) { console.error(e); }
-    const dt = performance.now() - now; Comp.nextAt = now + Math.max(Comp.recording ? 32 : 66, dt * 2.4);
+    const dt = performance.now() - now; Comp.nextAt = now + Math.max(Comp.recording ? 32 : Comp.stageOn ? 40 : 66, dt * 2.4);
   }
 }
 const Ticker = {
@@ -4488,9 +4499,36 @@ const Editor = {
   },
 };
 
+/* ---------- Szenen-Ansicht: Hintergrund und Layout direkt im Anruf ---------- */
+const Stage = {
+  on: false,
+  raw() { const v = settings.stageScene; return v === undefined ? settings.scene !== 'studio' : !!v; },
+  want() { return this.raw() && document.body.classList.contains('in-studio'); },
+  resize() {
+    if (!this.on || Comp.recording) return; const r = $('#stage').getBoundingClientRect(); if (!r.width || !r.height) return;
+    const dpr = Math.min(2, devicePixelRatio || 1), k = Math.min(1, 1920 / Math.max(r.width * dpr, r.height * dpr)) * dpr;
+    Comp.size(Math.max(320, Math.round(r.width * k)), Math.max(180, Math.round(r.height * k)));
+  },
+  sync() {
+    const w = this.want(), st = $('#stage'), c = $('#compCanvas');
+    if (w && !this.on) {
+      if (Comp.previewOn) preview.toggle(false);
+      this.on = true; Comp.stageOn = true; st.classList.add('scenemode'); document.body.classList.add('stage-scene'); st.appendChild(c);
+      Comp.running = true; Comp.nextAt = 0; this.resize(); if (!Comp.recording) Comp.draw();
+    } else if (!w && this.on) {
+      this.on = false; Comp.stageOn = false; st.classList.remove('scenemode'); document.body.classList.remove('stage-scene'); document.body.appendChild(c);
+      if (!Comp.recording && !Comp.previewOn) Comp.running = false;
+    } else if (w) this.resize();
+  },
+  bind() {
+    $('#stageTiles').addEventListener('click', () => { settings.stageScene = false; saveSettings(); this.sync(); SceneUI.sync(); });
+    let rt; const rs = () => { clearTimeout(rt); rt = setTimeout(() => this.sync(), 120); }; addEventListener('resize', rs); addEventListener('orientationchange', rs);
+  },
+};
 /* ---------- Vorschau: genau das Bild, das im Video (und auf Spotify) landet ---------- */
 const preview = {
   toggle(on) {
+    if (on !== false && Stage.on) return;
     on = on == null ? !Comp.previewOn : on;
     const c = $('#compCanvas');
     if (on) { $('#pipBody').appendChild(c); Comp.setPreview(true); $('#pip').hidden = false; }
@@ -4731,7 +4769,7 @@ async function enter(code) {
   } finally { setBusy(btn, false); }
 }
 function showStudio() {
-  document.body.classList.add('in-studio');
+  document.body.classList.add('in-studio'); setTimeout(() => Stage.sync(), 0);
   $('#lobby').classList.remove('show'); $('#studio').classList.add('show');
   if (!S.me.tile) {
     S.me.tile = makeTile('person self'); S.me.tile.video.muted = true;
@@ -4759,7 +4797,7 @@ async function leave(force) {
   S.peer = null; S.myId = null; S.joined = false; S.isHost = false; S.offline = false;
   try { sessionStorage.removeItem('podstudio-room'); } catch {}
   closeSheets();
-  document.body.classList.remove('in-studio');
+  document.body.classList.remove('in-studio'); Stage.sync();
   $('#studio').classList.remove('show'); $('#lobby').classList.add('show');
   if (S.wakeLock) { try { S.wakeLock.release(); } catch {} S.wakeLock = null; }
   applyCamViews(); setupLobbyText(parseCode(location.hash));
@@ -4823,7 +4861,7 @@ function bind() {
   $('#outroLobby').addEventListener('click', () => openSheet('outro'));
   $('#setScene').addEventListener('click', () => SceneUI.open());
   $('#setOutro').addEventListener('click', () => openSheet('outro'));
-  SceneUI.bind(); OutroUI.bind();
+  SceneUI.bind(); OutroUI.bind(); Stage.bind();
   $('#sfxAdd').addEventListener('click', () => $('#sfxFile').click());
   $('#permBtn').addEventListener('click', initMedia);
   $('#pvMic').addEventListener('click', toggleMic);
@@ -4996,7 +5034,7 @@ init();
 
 // Für Tests & Entwicklung
 document.addEventListener('pointerdown', () => { const v = Scenes.videoEl; if (v && v.paused) v.play().catch(() => {}); }, { passive: true });
-window.PodcastStudio = { BgStore, Scenes, Outro, S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth, Spotify, Presence, Contacts, Invites, Diag, Editor, edRender, icon, drawBadge, APP_VERSION };
+window.PodcastStudio = { Stage, BgStore, Scenes, Outro, S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth, Spotify, Presence, Contacts, Invites, Diag, Editor, edRender, icon, drawBadge, APP_VERSION };
 })();
 </script>
 </body>
