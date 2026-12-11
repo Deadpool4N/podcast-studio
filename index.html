@@ -424,7 +424,7 @@ button.tchip:active{transform:scale(.93)}
 .ed-lane.snd,.ed-lane.fx{height:40px;transition:height .15s}
 .ed-lane .lab{position:sticky;left:0;z-index:2!important;display:inline-block;padding:4px 8px 4px 22px;font-size:10px;font-weight:600;color:var(--label3);pointer-events:none;z-index:1}
 #edWave{position:absolute;top:0;left:0;height:56px;pointer-events:none}
-#editor.audio [data-tool="anim"],#editor.audio [data-tool="text"],#editor.audio [data-tool="lower"],#editor.audio [data-tool="title"],#editor.audio [data-tool="outro"],#editor.audio #edFx{display:none}
+#editor.audio [data-tool="anim"],#editor.audio [data-tool="text"],#editor.audio [data-tool="lower"],#editor.audio [data-tool="title"],#editor.audio #edFx{display:none}
 #editor.audio .ed-tools{justify-content:center;gap:28px}
 #editor.audio #edCanvas{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 #editor.audio #edCanvas.grabbing{cursor:grabbing}
@@ -508,10 +508,31 @@ svg.iic{width:15px;height:15px;flex:none;stroke-width:2.1}
 .stdot.busy{background:var(--orange)}
 .cstate{font-size:13px;color:var(--label2);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---- Szenen, Layout, Outro ---- */
+#appBg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:none;background:#000}
+body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
+.scprev{width:100%;aspect-ratio:16/9;display:block;border-radius:18px;background:#000;touch-action:none;cursor:grab;border:.5px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.scprev:active{cursor:grabbing}
+.scgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;padding:2px 0 12px}
+.sctile{border:0;background:none;color:#fff;padding:0;display:flex;flex-direction:column;gap:6px;align-items:stretch;font-size:12.5px;font-weight:600;text-align:center}
+.sctile canvas,.sctile .scadd{width:100%;aspect-ratio:16/9;border-radius:12px;display:block;background:rgba(118,118,128,.28);border:2px solid transparent;transition:border-color .2s,transform .25s var(--spring)}
+.sctile .scadd{display:flex;align-items:center;justify-content:center}.sctile .scadd svg{width:24px;height:24px}
+.sctile.on canvas,.sctile.on .scadd{border-color:var(--accent)}
+.sctile:active canvas,.sctile:active .scadd{transform:scale(.95)}
+#sheet-scene .seg.big,#sheet-scene .group{margin-bottom:10px}
+#sheet-scene .row input[type=range]{flex:1;max-width:210px;margin-left:auto}
+.outro-card{display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;background:rgba(118,118,128,.2);margin-bottom:8px}
+.outro-card .th{width:104px;aspect-ratio:16/9;border-radius:10px;background:#000 center/cover;flex:none;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.7)}
+.outro-card .th svg{width:26px;height:26px}
+.outro-card .nm{font-weight:600;font-size:15px;word-break:break-word}.outro-card small{display:block;color:var(--label2);font-size:13px;font-weight:400;margin-top:2px}
+#sheet-outro .btn-glass{width:100%;margin-top:10px}
+#sheet-outro .group{margin-top:12px}
 </style>
 </head>
 <body>
 <div class="ambient"><i></i><i></i><i></i></div>
+<canvas id="appBg" width="480" height="270"></canvas>
 
 <!-- =============================== LOBBY =============================== -->
 <!-- =============================== ANMELDUNG =============================== -->
@@ -590,6 +611,8 @@ svg.iic{width:15px;height:15px;flex:none;stroke-width:2.1}
       <button class="btn-primary" id="startBtn"><span data-icon="wave"></span><span id="startLbl">Studio öffnen</span></button>
       <button class="btn-glass big" id="libLink"><span data-icon="tray"></span>Aufnahmen ansehen</button>
       <button class="btn-glass big" id="sfxLobby"><span data-icon="pads"></span>Soundboard &amp; eigene Sounds</button>
+      <button class="btn-glass big" id="sceneLobby"><span data-icon="imageI"></span>Hintergrund &amp; Layout</button>
+      <button class="btn-glass big" id="outroLobby"><span data-icon="flag"></span>Eigenes Outro</button>
       <div class="codejoin">
         <input id="codeIn" class="pillfield" placeholder="Raum-Code, z. B. kx7-m2p" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button class="btn-glass" id="codeBtn">Beitreten</button>
@@ -623,6 +646,7 @@ svg.iic{width:15px;height:15px;flex:none;stroke-width:2.1}
   <div class="recmode glass" id="recModeSw" role="group" aria-label="Was soll aufgenommen werden?">
     <button type="button" data-v="video" title="Video mit allen Kameras für deine Zuschauer (MP4)"><span data-icon="cam"></span>Mit Video</button>
     <button type="button" data-v="audio" title="Nur Ton (MP3)"><span data-icon="mic"></span>Nur Ton</button>
+    <button type="button" data-act="scene" title="Hintergrund &amp; Layout"><span data-icon="imageI"></span>Szene</button>
   </div>
   <nav class="dock glass" id="dock" aria-label="Steuerung">
     <button class="rbtn" id="bMic"></button>
@@ -747,6 +771,8 @@ svg.iic{width:15px;height:15px;flex:none;stroke-width:2.1}
       <label class="row"><span class="ricon" style="--c:var(--pink)" data-icon="wave"></span><span class="lbl">Sendung</span><input id="setShow" class="field" placeholder="Name deines Podcasts" maxlength="40"></label>
       <div class="row"><span class="ricon" style="--c:var(--indigo)" data-icon="pads"></span><span class="lbl">Layout</span><div class="seg" id="segLayout"><button data-v="side">Nebeneinander</button><button data-v="speaker">Sprecher groß</button></div></div>
       <div class="row"><span class="ricon" style="--c:var(--purple)" data-icon="sparkles"></span><span class="lbl">Farbe</span><div class="swatches" id="swatches"></div></div>
+      <button type="button" class="row rowbtn" id="setScene"><span class="ricon" style="--c:var(--teal)" data-icon="imageI"></span><span class="lbl">Hintergrund &amp; Layout</span><span class="val" id="setSceneVal">Studio</span><span class="chev" data-icon="chevron"></span></button>
+      <button type="button" class="row rowbtn" id="setOutro"><span class="ricon" style="--c:var(--orange)" data-icon="flag"></span><span class="lbl">Eigenes Outro</span><span class="val" id="setOutroVal">Keins</span><span class="chev" data-icon="chevron"></span></button>
     </div>
     <p class="foot">So sieht deine Videofolge aus: Kameras nebeneinander mit Namen, Sprecher-Leuchten und deinem Sendungsnamen oben links. Öffne die Vorschau im Studio, um es live zu sehen.</p>
     <div class="group-title">Aufnahme</div>
@@ -775,6 +801,53 @@ svg.iic{width:15px;height:15px;flex:none;stroke-width:2.1}
     <div class="group" id="diagRows"></div>
     <p class="foot">Tippe im Studio auf die Kachel einer Person, um diese Werte zu sehen. Wenn etwas nicht geht, kopiere sie und schick sie mir.</p>
     <button class="btn-glass big" id="diagCopy"><span data-icon="copy"></span>Werte kopieren</button>
+  </div>
+</section>
+
+
+<section class="sheet" id="sheet-scene" aria-label="Hintergrund und Layout">
+  <div class="grabber"></div>
+  <div class="sheet-head"><span></span><h2>Hintergrund &amp; Layout</h2><button class="xbtn" data-close aria-label="Schließen"><span data-icon="x"></span></button></div>
+  <div class="sheet-body">
+    <canvas id="scPrev" class="scprev" width="640" height="360"></canvas>
+    <p class="foot" id="scHint">Zieh die Figuren in der Vorschau, um sie zu verschieben.</p>
+    <div class="group-title">Hintergrund</div>
+    <div class="scgrid" id="scGrid"></div>
+    <input type="file" id="scFile" accept="image/*" hidden>
+    <button type="button" class="btn-glass" id="scPick" style="width:100%;margin-bottom:10px"><span data-icon="upload"></span><span id="scPickLbl">Eigenes Bild hochladen</span></button>
+    <div class="group">
+      <label class="row"><span class="ricon" style="--c:var(--gray)" data-icon="sliders"></span><span class="lbl">Abdunkeln</span><input type="range" id="scDim" min="0" max="0.8" step="0.05" aria-label="Abdunkeln"></label>
+      <label class="row"><span class="ricon" style="--c:var(--teal)" data-icon="imageI"></span><span class="lbl">Auch als App-Hintergrund</span><input type="checkbox" class="switch" id="scApp"></label>
+    </div>
+    <div class="group-title">Layout</div>
+    <div class="seg big" id="scLay"><button data-v="side">Nebeneinander</button><button data-v="speaker">Sprecher groß</button></div>
+    <div class="seg big" id="scShape"><button data-v="card">Karte</button><button data-v="circle">Kreis</button></div>
+    <div class="seg big" id="scFrame"><button data-v="glass">Glas</button><button data-v="accent">Farbe</button><button data-v="none">Ohne</button></div>
+    <div class="group">
+      <label class="row"><span class="ricon" style="--c:var(--blue)" data-icon="sliders"></span><span class="lbl">Breite</span><input type="range" id="scW" min="0.45" max="1" step="0.01" aria-label="Breite"></label>
+      <label class="row"><span class="ricon" style="--c:var(--blue)" data-icon="sliders"></span><span class="lbl">Höhe</span><input type="range" id="scH" min="0.4" max="1" step="0.01" aria-label="Höhe"></label>
+      <label class="row"><span class="ricon" style="--c:var(--indigo)" data-icon="sliders"></span><span class="lbl">Abstand</span><input type="range" id="scGap" min="0" max="2.5" step="0.05" aria-label="Abstand"></label>
+      <label class="row"><span class="ricon" style="--c:var(--indigo)" data-icon="sliders"></span><span class="lbl">Ecken</span><input type="range" id="scRad" min="0" max="1.6" step="0.05" aria-label="Ecken"></label>
+    </div>
+    <button type="button" class="btn-glass" id="scReset" style="width:100%">Layout zurücksetzen</button>
+    <p class="foot">Hintergrund und Layout gelten für die Videofolge, die du aufnimmst. Sie werden beim Aufnehmen ins Video eingebaut. Ändern kannst du sie vorher im Startmenü oder im Studio.</p>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-outro" aria-label="Eigenes Outro">
+  <div class="grabber"></div>
+  <div class="sheet-head"><span></span><h2>Eigenes Outro</h2><button class="xbtn" data-close aria-label="Schließen"><span data-icon="x"></span></button></div>
+  <div class="sheet-body">
+    <div class="outro-card" id="outroCard"></div>
+    <input type="file" id="outroFile" accept="video/*,image/*,audio/*" hidden>
+    <button type="button" class="btn-primary" id="outroPick"><span data-icon="upload"></span><span id="outroPickLbl">Outro auswählen</span></button>
+    <div class="group">
+      <label class="row"><span class="ricon" style="--c:var(--green)" data-icon="check"></span><span class="lbl">Beim Export anhängen</span><input type="checkbox" class="switch" id="outroOn"></label>
+      <label class="row" id="outroDurRow"><span class="ricon" style="--c:var(--gray)" data-icon="sliders"></span><span class="lbl">Bild zeigen für</span><span class="val" id="outroDurVal">5 s</span><input type="range" id="outroDur" min="3" max="15" step="1" aria-label="Dauer des Bildes" style="max-width:120px"></label>
+    </div>
+    <button type="button" class="btn-glass" id="outroText" hidden><span data-icon="textT"></span>Text-Outro in die Folge einfügen</button>
+    <button type="button" class="btn-glass" id="outroDel" style="color:var(--red)"><span data-icon="trash"></span>Outro entfernen</button>
+    <p class="foot">Video, Bild oder Audio – dein Outro wird beim Export automatisch ans Ende der Folge gehängt, bei Videofolgen mit sanfter Überblendung. Bei „Nur Ton“ wird der Ton des Outros angehängt. Es bleibt auf diesem Gerät gespeichert.</p>
   </div>
 </section>
 
@@ -841,7 +914,7 @@ const CONFIG = {
   maxPeople: 4,
   idPrefix: 'podstudio-v1-',
 };
-const APP_VERSION = '2026-12-11.01';  // immer zweistellig hochzählen (Vergleich als Text)
+const APP_VERSION = '2026-12-11.02';  // immer zweistellig hochzählen (Vergleich als Text)
 
 /* =====================================================================
    Helfer
@@ -895,6 +968,13 @@ const ICONS = {
   copy: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/>',
   flip: '<path d="M4 8.5h2.8l1.6-2.2h7.2l1.6 2.2H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z"/><path d="M8.8 13.6a3.2 3.2 0 0 1 5.6-2.1M15.2 13.4a3.2 3.2 0 0 1-5.6 2.1M14.8 9.8v1.9h-1.9M9.2 17.2v-1.9h1.9"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  flake: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.7L12 7.2l2.5-2.5M9.5 19.3L12 16.8l2.5 2.5"/>',
+  planet: '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.2" ry="3.4" transform="rotate(-24 12 12)"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>',
+  leaf: '<path d="M5 19C5 10 10 5 20 4c0 9-4 15-12 15.5M5 19l8-8"/>',
+  city: '<path d="M3.5 20.5v-9l5-2.5v11.5M8.5 20.5V6.5l6-2.5v16.5M14.5 20.5v-8l6 2v6M2.5 20.5h19M11.2 9h.01M11.2 12.5h.01M11.2 16h.01"/>',
+  imageI: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4"/>',
+  layoutI: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M12 4.5v15"/><circle cx="7.5" cy="10" r="1.6"/><circle cx="16.5" cy="10" r="1.6"/>',
   wave: '<path d="M4 10v4M7.5 7v10M11 4v16M14.5 8v8M18 6v12M21 10.5v3"/>',
   headphones: '<path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="3" y="14" width="4.5" height="7" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.8"/>',
   speaker: '<path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/>',
@@ -958,9 +1038,12 @@ function icon(n, cls = '') { return `<svg class="ic ${FILLED.has(n) ? 'f' : ''} 
 /* =====================================================================
    Einstellungen & Zustand
    ===================================================================== */
-const DEF = { name: '', voice: 'off', voiceAmt: 0.7, showName: '', vLayout: 'side', accent: 'studio', studioMode: false, recMode: 'video', quality: '1080', sendStudio: true, micId: '', camId: '', sfxVol: 0.8, hiddenSfx: [], sfxNames: {}, camOn: true };
+const LAYDEF = { w: 0.94, h: 0.8, gap: 1, radius: 1, ox: 0, oy: 0, shape: 'card', frame: 'glass' };
+const DEF = { scene: 'studio', sceneDim: 0, appBg: true, outroOn: true, outroImgDur: 5, name: '', voice: 'off', voiceAmt: 0.7, showName: '', vLayout: 'side', accent: 'studio', studioMode: false, recMode: 'video', quality: '1080', sendStudio: true, micId: '', camId: '', sfxVol: 0.8, hiddenSfx: [], sfxNames: {}, camOn: true };
 let settings;
 try { settings = Object.assign({}, DEF, JSON.parse(localStorage.getItem('podstudio-settings') || '{}')); } catch { settings = Object.assign({}, DEF); }
+settings.lay = Object.assign({}, LAYDEF, settings.lay || {});
+const lay = () => settings.lay;
 // Neuer Farbstil: wer Violett nie selbst ausgesucht hat (war nur die Voreinstellung), bekommt die neue Studio-Farbe
 if (!settings.accentPicked && settings.accent === 'violett') settings.accent = 'studio';
 const saveSettings = () => { try { localStorage.setItem('podstudio-settings', JSON.stringify(settings)); } catch {} };
@@ -1895,6 +1978,235 @@ function recCtl(a) {
 }
 function pauseToggle() { if (Rec.state === 'rec') recCtl('pause'); else if (Rec.state === 'paused') recCtl('resume'); }
 
+/* ---------- Szenen-Hintergründe (selbst gezeichnet, laufen live mit) ---------- */
+const hs = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const SCENES = [
+  { id: 'studio', name: 'Studio', color: '#FFAE4C' },
+  { id: 'winter', name: 'Winter', color: '#7FB2FF' },
+  { id: 'space', name: 'Weltall', color: '#8C8FE8' },
+  { id: 'neon', name: 'Neon', color: '#FF4FA3' },
+  { id: 'beach', name: 'Strand', color: '#FF8A4C' },
+  { id: 'autumn', name: 'Herbst', color: '#E8963D' },
+  { id: 'city', name: 'Stadt', color: '#36C5D0' },
+];
+const Scenes = {
+  cache: new Map(), customImg: null,
+  layer(key, W, H, fn) {
+    const k = key + ':' + W + 'x' + H; let c = this.cache.get(k);
+    if (!c) { if (this.cache.size > 90) this.cache.clear(); c = document.createElement('canvas'); c.width = W; c.height = H; fn(c.getContext('2d'), W, H, H / 1080); this.cache.set(k, c); }
+    return c;
+  },
+  has(id) { return id === 'custom' ? !!this.customImg : !!this[id] && typeof this[id] === 'function' && SCENES.some(x => x.id === id); },
+  draw(g, id, W, H, t) {
+    if (id === 'custom') { if (!this.customImg) return false; this.custom(g, W, H, t); return true; }
+    if (id === 'studio' || !SCENES.some(x => x.id === id)) return false;
+    this[id](g, W, H, H / 1080, t); return true;
+  },
+  custom(g, W, H, t) {
+    const i = this.customImg, z = 1.03 + 0.02 * Math.sin(t * 0.07), s = Math.max(W / i.naturalWidth, H / i.naturalHeight) * z;
+    const dw = i.naturalWidth * s, dh = i.naturalHeight * s; g.drawImage(i, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  },
+  pine(c, x, y, h, col, snow) {
+    const w = h * 0.46; c.fillStyle = '#3a2a22'; c.fillRect(x - h * 0.03, y - h * 0.12, h * 0.06, h * 0.12);
+    for (let i = 0; i < 3; i++) {
+      const ty = y - h * (0.1 + 0.25 * i), tw = w * (1 - 0.24 * i), th = h * 0.44;
+      c.fillStyle = col; c.beginPath(); c.moveTo(x, ty - th); c.lineTo(x + tw / 2, ty); c.lineTo(x - tw / 2, ty); c.closePath(); c.fill();
+      if (snow) { c.fillStyle = snow; c.beginPath(); c.moveTo(x, ty - th); c.lineTo(x + tw * 0.27, ty - th * 0.5); c.lineTo(x + tw * 0.1, ty - th * 0.42); c.lineTo(x, ty - th * 0.52); c.lineTo(x - tw * 0.12, ty - th * 0.4); c.lineTo(x - tw * 0.27, ty - th * 0.5); c.closePath(); c.fill(); }
+    }
+  },
+  hillY(x, W, base, amp, f1, f2, ph) { return base - amp * (0.5 + 0.5 * Math.sin(x / W * f1 * 6.2832 + ph)) - amp * 0.4 * Math.sin(x / W * f2 * 6.2832 + ph * 2); },
+  hill(c, W, H, base, amp, f1, f2, ph, c1, c2) {
+    const gr = c.createLinearGradient(0, base - amp, 0, H); gr.addColorStop(0, c1); gr.addColorStop(1, c2); c.fillStyle = gr; c.beginPath(); c.moveTo(0, H);
+    for (let x = 0; x <= W + 1; x += W / 90) c.lineTo(x, this.hillY(x, W, base, amp, f1, f2, ph)); c.lineTo(W, H); c.closePath(); c.fill();
+  },
+  stars(g, W, H, n, maxY, t, seed, size) {
+    g.fillStyle = '#fff';
+    for (let i = 0; i < n; i++) { const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * (0.8 + hs(i + seed) * 1.8) + i * 3)); g.globalAlpha = a * 0.9; const r = (0.6 + hs(i * 5 + seed) * 1.5) * size; g.fillRect(hs(i + seed + 40) * W, hs(i + seed + 90) * maxY, r, r); }
+    g.globalAlpha = 1;
+  },
+  // ----- Winter: Schnee, Tannen, Polarlicht – und ab und zu fliegt ein Weihnachtsbaum auf dem Schlitten vorbei
+  winter(g, W, H, u, t) {
+    g.drawImage(this.layer('winter-sky', W, H, (c, W, H) => {
+      const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#07112b'); sky.addColorStop(0.5, '#1b3665'); sky.addColorStop(1, '#4f86b4'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+      const mx = W * 0.82, my = H * 0.17, gr = c.createRadialGradient(mx, my, 0, mx, my, H * 0.27); gr.addColorStop(0, 'rgba(255,248,225,.5)'); gr.addColorStop(1, 'rgba(255,248,225,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#fff6df'; c.beginPath(); c.arc(mx, my, H * 0.045, 0, 6.3); c.fill(); c.fillStyle = 'rgba(190,200,225,.35)'; c.beginPath(); c.arc(mx - H * 0.012, my - H * 0.008, H * 0.011, 0, 6.3); c.arc(mx + H * 0.014, my + H * 0.014, H * 0.008, 0, 6.3); c.fill();
+    }), 0, 0);
+    this.stars(g, W, H, 70, H * 0.5, t, 3, u * 1.6);
+    g.save(); g.globalCompositeOperation = 'screen';
+    for (let k = 0; k < 2; k++) {
+      const col = k ? '170,120,255' : '70,255,170', y0 = H * (0.18 + k * 0.07), gr = g.createLinearGradient(0, y0 - H * 0.12, 0, y0 + H * 0.12); gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(0.5, `rgba(${col},${0.13 + 0.05 * Math.sin(t * 0.5 + k)})`); gr.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = gr; g.beginPath(); g.moveTo(0, y0 + H * 0.12);
+      for (let x = 0; x <= W; x += W / 40) g.lineTo(x, y0 - H * 0.06 * Math.sin(x / W * 5 + t * 0.35 + k * 2) - H * 0.03 * Math.sin(x / W * 11 - t * 0.5));
+      g.lineTo(W, y0 + H * 0.2); g.lineTo(0, y0 + H * 0.2); g.closePath(); g.fill();
+    }
+    g.restore();
+    this.sleigh(g, W, H, u, t);
+    g.drawImage(this.layer('winter-ground', W, H, (c, W, H) => {
+      const trees = (n, base, amp, f1, f2, ph, hmin, hmax, col, snow, seed) => { for (let i = 0; i < n; i++) { const x = hs(i + seed) * W, y = this.hillY(x, W, base, amp, f1, f2, ph) + H * 0.01; this.pine(c, x, y, H * (hmin + hs(i * 7 + seed) * (hmax - hmin)), col, snow); } };
+      this.hill(c, W, H, H * 0.62, H * 0.07, 1.3, 2.7, 1, '#bcd2ea', '#8fb0d2'); trees(26, H * 0.62, H * 0.07, 1.3, 2.7, 1, 0.07, 0.11, '#2c5b66', '#dbe9f6', 11);
+      this.hill(c, W, H, H * 0.74, H * 0.06, 1.1, 3.1, 2.4, '#dce9f6', '#b3cbe4'); trees(15, H * 0.74, H * 0.06, 1.1, 3.1, 2.4, 0.13, 0.2, '#14473f', '#f3f8fd', 31);
+      this.hill(c, W, H, H * 0.88, H * 0.05, 0.9, 2.2, 4, '#f4f9ff', '#d4e4f4');
+      for (const [fx, hh] of [[0.03, 0.42], [0.1, 0.33], [0.2, 0.25], [0.88, 0.3], [0.96, 0.44], [0.8, 0.2]]) this.pine(c, W * fx, H * (0.97 + hh * 0.03), H * hh, '#0f3a33', '#fbfdff');
+    }), 0, 0);
+    // Schneefall
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath();
+    for (let i = 0; i < 120; i++) { const z = 0.3 + 0.7 * hs(i * 3.1), r = (1 + 3 * z) * u, x = (((hs(i) * W + Math.sin(t * 0.6 + i) * 22 * u * z + t * 12 * u * z) % W) + W) % W, y = (hs(i + 500) * H + t * (45 + 95 * z) * u) % H; g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.3); }
+    g.fill();
+  },
+  sleigh(g, W, H, u, t) {
+    const cyc = (t - 3) % 34; if (cyc < 0 || cyc > 11) return; const p = cyc / 11;
+    const S = H * 0.13, x = -S * 4 + p * (W + S * 8), y = H * 0.3 - Math.sin(p * Math.PI) * H * 0.1 + Math.sin(t * 2.2) * H * 0.008, tilt = -Math.cos(p * Math.PI) * 0.1 + Math.sin(t * 2.2) * 0.02;
+    // Glitzerspur
+    for (let i = 0; i < 26; i++) { const a = i / 26, k = (a + (t * 1.6) % 1) % 1, sx = x - S * 1.5 - k * S * 6 + (hs(i) - 0.5) * S * 0.3, sy = y + (hs(i + 9) - 0.2) * S * 0.9 + k * S * 0.5, al = (1 - k) * 0.9; g.globalAlpha = al; g.fillStyle = i % 3 ? '#ffe9a8' : '#fff'; const r = (1 + 2.4 * (1 - k)) * u; g.fillRect(sx - r, sy - r, r * 2, r * 2); }
+    g.globalAlpha = 1; g.save(); g.translate(x, y); g.rotate(tilt);
+    // Rentiere
+    for (let d = 0; d < 2; d++) {
+      const rx = S * (2.3 + d * 1.15), ry = Math.sin(t * 7 + d) * S * 0.04 - d * S * 0.03, ph = Math.sin(t * 9 + d * 2);
+      g.strokeStyle = '#4a2c1a'; g.lineWidth = S * 0.05; g.lineCap = 'round';
+      for (const [lx, sw] of [[-0.2, ph], [-0.12, -ph], [0.2, -ph], [0.28, ph]]) { g.beginPath(); g.moveTo(rx + lx * S, ry); g.lineTo(rx + lx * S + sw * S * 0.17, ry + S * 0.3); g.stroke(); }
+      g.fillStyle = '#7a4a2a'; g.beginPath(); g.ellipse(rx, ry - S * 0.02, S * 0.34, S * 0.16, 0, 0, 6.3); g.fill();
+      g.beginPath(); g.moveTo(rx + S * 0.24, ry - S * 0.06); g.lineTo(rx + S * 0.4, ry - S * 0.26); g.lineTo(rx + S * 0.5, ry - S * 0.2); g.lineTo(rx + S * 0.34, ry + S * 0.04); g.closePath(); g.fill();
+      g.beginPath(); g.ellipse(rx + S * 0.5, ry - S * 0.22, S * 0.1, S * 0.07, 0.3, 0, 6.3); g.fill();
+      g.strokeStyle = '#e8cf9c'; g.lineWidth = S * 0.025; g.beginPath(); g.moveTo(rx + S * 0.4, ry - S * 0.3); g.lineTo(rx + S * 0.36, ry - S * 0.5); g.moveTo(rx + S * 0.38, ry - S * 0.42); g.lineTo(rx + S * 0.5, ry - S * 0.5); g.moveTo(rx + S * 0.36, ry - S * 0.5); g.lineTo(rx + S * 0.28, ry - S * 0.56); g.stroke();
+      if (!d) { g.fillStyle = '#ff3b30'; g.beginPath(); g.arc(rx + S * 0.6, ry - S * 0.21, S * 0.045, 0, 6.3); g.fill(); }
+      g.strokeStyle = '#d9b55a'; g.lineWidth = S * 0.018; g.beginPath(); g.moveTo(rx - S * 0.3, ry); g.lineTo(rx - S * (d ? 0.85 : 0.9), ry + S * 0.05); g.stroke();
+    }
+    // Schlitten
+    g.strokeStyle = '#d9b55a'; g.lineWidth = S * 0.05; g.beginPath(); g.moveTo(-S * 0.8, S * 0.42); g.lineTo(S * 0.8, S * 0.42); g.quadraticCurveTo(S * 1.05, S * 0.42, S * 1.02, S * 0.2); g.stroke();
+    g.fillStyle = '#c42d3a'; g.beginPath(); g.moveTo(-S * 0.78, S * 0.04); g.lineTo(S * 0.85, S * 0.04); g.quadraticCurveTo(S * 0.95, S * 0.1, S * 0.9, S * 0.34); g.lineTo(-S * 0.7, S * 0.34); g.quadraticCurveTo(-S * 0.84, S * 0.2, -S * 0.78, S * 0.04); g.closePath(); g.fill();
+    g.fillStyle = '#e8c15a'; g.fillRect(-S * 0.72, S * 0.12, S * 1.6, S * 0.04);
+    // Weihnachtsbaum auf dem Schlitten
+    const th = S * 1.15, bx = -S * 0.05, by = S * 0.05;
+    for (let i = 0; i < 4; i++) { const ty = by - th * (0.14 * i) * 1.55 + 0, tw = th * (0.62 - i * 0.13), tt = th * 0.42; g.fillStyle = i % 2 ? '#1d7a4a' : '#26904f'; g.beginPath(); g.moveTo(bx, ty - tt); g.lineTo(bx + tw / 2, ty); g.lineTo(bx - tw / 2, ty); g.closePath(); g.fill(); }
+    const bauble = ['#ff4a5a', '#ffd34a', '#5ab4ff', '#ff8ad8', '#ffd34a'];
+    for (let i = 0; i < 7; i++) { const a = 0.55 + 0.45 * Math.sin(t * 4 + i * 1.7), yy = by - th * (0.1 + 0.8 * hs(i + 4)), ww = (1 - (by - yy) / th) * th * 0.28; g.fillStyle = bauble[i % 5]; g.globalAlpha = 0.6 + 0.4 * a; g.beginPath(); g.arc(bx + (hs(i + 17) - 0.5) * 2 * ww, yy, S * 0.045, 0, 6.3); g.fill(); }
+    g.globalAlpha = 1;
+    const sy2 = by - th * 0.93 - S * 0.1; const sg = g.createRadialGradient(bx, sy2, 0, bx, sy2, S * 0.35); sg.addColorStop(0, 'rgba(255,230,120,.85)'); sg.addColorStop(1, 'rgba(255,230,120,0)'); g.fillStyle = sg; g.fillRect(bx - S * 0.4, sy2 - S * 0.4, S * 0.8, S * 0.8);
+    g.fillStyle = '#ffe27a'; g.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? S * 0.07 : S * 0.15, a = -1.5708 + i * 0.6283; g.lineTo(bx + Math.cos(a) * rr, sy2 + Math.sin(a) * rr); } g.closePath(); g.fill();
+    g.fillStyle = '#7a4a2a'; g.fillRect(bx - S * 0.04, by, S * 0.08, S * 0.1);
+    g.restore();
+  },
+  // ----- Weltall
+  space(g, W, H, u, t) {
+    g.drawImage(this.layer('space', W, H, (c, W, H, u) => {
+      c.fillStyle = '#03030c'; c.fillRect(0, 0, W, H);
+      for (const [cx, cy, r, col] of [[0.2, 0.25, 0.55, '110,60,200'], [0.85, 0.7, 0.5, '30,110,230'], [0.6, 0.1, 0.35, '230,60,150'], [0.35, 0.9, 0.4, '60,200,200']]) { const gr = c.createRadialGradient(W * cx, H * cy, 0, W * cx, H * cy, W * r); gr.addColorStop(0, `rgba(${col},.28)`); gr.addColorStop(1, `rgba(${col},0)`); c.fillStyle = gr; c.fillRect(0, 0, W, H); }
+      const px = W * 0.84, py = H * 0.3, pr = H * 0.13, pg = c.createRadialGradient(px - pr * 0.4, py - pr * 0.4, pr * 0.1, px, py, pr); pg.addColorStop(0, '#ffd9a8'); pg.addColorStop(0.6, '#e0805a'); pg.addColorStop(1, '#6a2a52');
+      c.save(); c.translate(px, py); c.rotate(-0.38); c.strokeStyle = 'rgba(255,225,190,.55)'; c.lineWidth = pr * 0.14; c.beginPath(); c.ellipse(0, 0, pr * 1.8, pr * 0.45, 0, Math.PI, 6.2832); c.stroke(); c.restore();
+      c.fillStyle = pg; c.beginPath(); c.arc(px, py, pr, 0, 6.3); c.fill();
+      c.save(); c.translate(px, py); c.rotate(-0.38); c.strokeStyle = 'rgba(255,225,190,.75)'; c.lineWidth = pr * 0.14; c.beginPath(); c.ellipse(0, 0, pr * 1.8, pr * 0.45, 0, 0, Math.PI); c.stroke(); c.restore();
+      const mx = W * 0.1, my = H * 0.78, mr = H * 0.06, mg = c.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, 0, mx, my, mr); mg.addColorStop(0, '#f2f4ff'); mg.addColorStop(1, '#7c82a8'); c.fillStyle = mg; c.beginPath(); c.arc(mx, my, mr, 0, 6.3); c.fill();
+    }), 0, 0);
+    this.stars(g, W, H, 170, H, t, 5, u * 1.8);
+    for (let k = 0; k < 2; k++) { const per = 7 + k * 4.3, ph = ((t + k * 3.1) % per) / 1.1; if (ph > 1) continue; const sx = W * (0.15 + 0.6 * hs(Math.floor((t + k * 3.1) / per) + k * 9)) + ph * W * 0.22, sy = H * (0.05 + 0.3 * hs(Math.floor((t + k * 3.1) / per) + 40 + k)) + ph * H * 0.2; const gr = g.createLinearGradient(sx, sy, sx - W * 0.1, sy - H * 0.07); gr.addColorStop(0, `rgba(255,255,255,${1 - ph})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.strokeStyle = gr; g.lineWidth = 2.4 * u; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx - W * 0.1, sy - H * 0.07); g.stroke(); }
+    // kleine Rakete zieht vorbei
+    const cyc = (t - 6) % 40; if (cyc >= 0 && cyc < 12) { const p = cyc / 12, rx = W * 1.1 - p * W * 1.3, ry = H * 0.62 + Math.sin(p * 5) * H * 0.03; g.save(); g.translate(rx, ry); g.rotate(-0.12 + Math.PI / 2); const s = H * 0.05; const fl = g.createLinearGradient(0, s, 0, s * 3.4); fl.addColorStop(0, 'rgba(255,200,80,.95)'); fl.addColorStop(1, 'rgba(255,90,60,0)'); g.fillStyle = fl; g.beginPath(); g.moveTo(-s * 0.4, s * 0.9); g.lineTo(0, s * (2.2 + 1.2 * Math.random())); g.lineTo(s * 0.4, s * 0.9); g.fill(); g.fillStyle = '#e9ecf7'; g.beginPath(); g.moveTo(0, -s * 1.3); g.quadraticCurveTo(s * 0.7, -s * 0.2, s * 0.45, s); g.lineTo(-s * 0.45, s); g.quadraticCurveTo(-s * 0.7, -s * 0.2, 0, -s * 1.3); g.fill(); g.fillStyle = '#ff5a6a'; g.beginPath(); g.moveTo(0, -s * 1.3); g.quadraticCurveTo(s * 0.3, -s * 0.9, s * 0.33, -s * 0.6); g.lineTo(-s * 0.33, -s * 0.6); g.quadraticCurveTo(-s * 0.3, -s * 0.9, 0, -s * 1.3); g.fill(); g.fillStyle = '#5ab4ff'; g.beginPath(); g.arc(0, -s * 0.1, s * 0.2, 0, 6.3); g.fill(); g.restore(); }
+  },
+  // ----- Neon / Retro
+  neon(g, W, H, u, t) {
+    const hz = H * 0.58;
+    g.drawImage(this.layer('neon', W, H, (c, W, H, u) => {
+      const sky = c.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, '#0b0020'); sky.addColorStop(0.6, '#3b0a70'); sky.addColorStop(1, '#ff3d8b'); c.fillStyle = sky; c.fillRect(0, 0, W, hz);
+      const sx = W / 2, sy = hz - H * 0.02, sr = H * 0.22, sg = c.createLinearGradient(0, sy - sr, 0, sy + sr); sg.addColorStop(0, '#ffe45a'); sg.addColorStop(1, '#ff3d8b');
+      const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; const tg = tmp.getContext('2d');
+      tg.fillStyle = sg; tg.beginPath(); tg.arc(sx, sy, sr, 0, 6.3); tg.fill(); tg.globalCompositeOperation = 'destination-out';
+      for (let i = 0; i < 7; i++) { const yy = sy + sr * (-0.05 + i * 0.15), hh = sr * (0.02 + i * 0.022); tg.fillRect(sx - sr, yy, sr * 2, hh); }
+      c.save(); c.beginPath(); c.rect(0, 0, W, hz); c.clip(); c.drawImage(tmp, 0, 0); c.restore();
+      c.fillStyle = '#12002b'; c.beginPath(); c.moveTo(0, hz); for (let i = 0; i <= 14; i++) { const x = W * (i / 14) * 0.38; c.lineTo(x, hz - H * (0.04 + 0.09 * hs(i + 2)) * (1 - i / 16)); } c.lineTo(W * 0.38, hz); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(W, hz); for (let i = 0; i <= 14; i++) { const x = W - W * (i / 14) * 0.38; c.lineTo(x, hz - H * (0.04 + 0.09 * hs(i + 22)) * (1 - i / 16)); } c.lineTo(W * 0.62, hz); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(0,240,255,.7)'; c.lineWidth = 2 * u; c.beginPath(); c.moveTo(0, hz - 1); c.lineTo(W, hz - 1); c.stroke();
+      const gg = c.createLinearGradient(0, hz, 0, H); gg.addColorStop(0, '#2a0050'); gg.addColorStop(1, '#0a0018'); c.fillStyle = gg; c.fillRect(0, hz, W, H - hz);
+    }), 0, 0);
+    this.stars(g, W, H, 60, hz * 0.7, t, 8, u * 1.5);
+    g.lineWidth = 2.2 * u;
+    for (let pass = 0; pass < 2; pass++) {
+      g.strokeStyle = pass ? 'rgba(255,60,200,.95)' : 'rgba(255,60,200,.25)'; g.lineWidth = (pass ? 1.6 : 5) * u; g.beginPath();
+      for (let i = -14; i <= 14; i++) { g.moveTo(W / 2 + i * W * 0.012, hz); g.lineTo(W / 2 + i * W * 0.15, H); }
+      for (let k = 0; k < 14; k++) { const z = ((k + (t * 0.45) % 1) / 14), y = hz + (H - hz) * z * z; g.moveTo(0, y); g.lineTo(W, y); }
+      g.stroke();
+    }
+  },
+  // ----- Strand bei Sonnenuntergang
+  beach(g, W, H, u, t) {
+    const hz = H * 0.52;
+    g.drawImage(this.layer('beach', W, H, (c, W, H) => {
+      const sky = c.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, '#1d2a6e'); sky.addColorStop(0.55, '#d4547a'); sky.addColorStop(1, '#ffcf8a'); c.fillStyle = sky; c.fillRect(0, 0, W, hz);
+      const sx = W * 0.5, sy = hz - H * 0.03, gr = c.createRadialGradient(sx, sy, 0, sx, sy, H * 0.5); gr.addColorStop(0, 'rgba(255,220,150,.8)'); gr.addColorStop(1, 'rgba(255,160,100,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, hz);
+      c.save(); c.beginPath(); c.rect(0, 0, W, hz); c.clip(); c.fillStyle = '#fff1c0'; c.beginPath(); c.arc(sx, sy, H * 0.07, 0, 6.3); c.fill(); c.restore();
+      const sea = c.createLinearGradient(0, hz, 0, H * 0.82); sea.addColorStop(0, '#ff9a76'); sea.addColorStop(0.3, '#c0527a'); sea.addColorStop(1, '#0d4a6e'); c.fillStyle = sea; c.fillRect(0, hz, W, H * 0.3);
+      c.fillStyle = '#e9c68b'; c.beginPath(); c.moveTo(0, H); c.lineTo(0, H * 0.86); c.quadraticCurveTo(W * 0.5, H * 0.76, W, H * 0.88); c.lineTo(W, H); c.closePath(); c.fill();
+      const sg = c.createLinearGradient(0, H * 0.8, 0, H); sg.addColorStop(0, 'rgba(255,255,255,.3)'); sg.addColorStop(1, 'rgba(120,80,40,.25)'); c.fillStyle = sg; c.fill();
+    }), 0, 0);
+    // Wellen + Glitzer
+    for (let k = 0; k < 7; k++) { const y = hz + (H * 0.3) * Math.pow((k + 1) / 8, 1.5), a = 0.12 + 0.14 * (k / 7); g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = (1 + k * 0.4) * u; g.beginPath(); for (let x = 0; x <= W; x += W / 60) { const yy = y + Math.sin(x / W * (10 + k) + t * (0.8 + k * 0.12) + k) * (2 + k * 1.2) * u; if (!x) g.moveTo(x, yy); else g.lineTo(x, yy); } g.stroke(); }
+    g.fillStyle = 'rgba(255,240,190,.85)'; for (let i = 0; i < 40; i++) { const yy = hz + H * 0.02 + hs(i) * H * 0.26, k = (yy - hz) / (H * 0.3), xx = W * 0.5 + (hs(i + 60) - 0.5) * W * (0.08 + k * 0.3) + Math.sin(t * 2 + i) * 6 * u; g.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.7 + i * 2)); g.fillRect(xx, yy, (6 + 18 * k) * u, 2 * u); } g.globalAlpha = 1;
+    // Möwen
+    for (let i = 0; i < 3; i++) { const sp = 0.012 + i * 0.004, x = (((t * sp + i * 0.37) % 1.2) - 0.1) * W, y = H * (0.14 + i * 0.07) + Math.sin(t * 0.8 + i) * H * 0.01, fl = Math.sin(t * 5 + i) * 6 * u; g.strokeStyle = 'rgba(40,20,50,.75)'; g.lineWidth = 2 * u; g.beginPath(); g.moveTo(x - 13 * u, y - fl); g.quadraticCurveTo(x - 5 * u, y - 7 * u + fl, x, y); g.quadraticCurveTo(x + 5 * u, y - 7 * u + fl, x + 13 * u, y - fl); g.stroke(); }
+    // Palmen
+    const palm = (px, py, h, dir, ph) => {
+      g.strokeStyle = '#3d2a1c'; g.lineWidth = h * 0.045; g.lineCap = 'round'; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + dir * h * 0.12, py - h * 0.5, px + dir * h * 0.3, py - h); g.stroke();
+      const tx = px + dir * h * 0.3, ty = py - h, sw = Math.sin(t * 0.9 + ph) * 0.07;
+      for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + (i - 3.5) * 0.52 + sw + dir * 0.1, L = h * (0.5 + 0.1 * hs(i + ph)); const ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * 0.6 + L * 0.5; g.strokeStyle = i % 2 ? '#0e4a33' : '#146040'; g.lineWidth = h * 0.05; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + Math.cos(a) * L * 0.55, ty + Math.sin(a) * L * 0.55 - L * 0.22, ex, ey); g.stroke(); }
+    };
+    palm(W * 0.06, H * 0.97, H * 0.62, 1, 1); palm(W * 0.13, H * 0.93, H * 0.4, 1, 3); palm(W * 0.95, H * 0.97, H * 0.58, -1, 2);
+  },
+  // ----- Herbst
+  autumn(g, W, H, u, t) {
+    g.drawImage(this.layer('autumn', W, H, (c, W, H) => {
+      const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#3a2b5c'); sky.addColorStop(0.45, '#d9644a'); sky.addColorStop(0.75, '#ffb26a'); sky.addColorStop(1, '#ffd89a'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+      const sx = W * 0.3, sy = H * 0.55, gr = c.createRadialGradient(sx, sy, 0, sx, sy, H * 0.45); gr.addColorStop(0, 'rgba(255,230,160,.9)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+      this.hill(c, W, H, H * 0.64, H * 0.06, 1.2, 2.5, 1, '#9b4a3a', '#6f2f33');
+      const crowns = ['#c7471f', '#e3801f', '#f2b01e', '#a8321f', '#d96a1d'];
+      const tree = (x, y, h, col) => { c.fillStyle = '#3b2a22'; c.fillRect(x - h * 0.025, y - h * 0.4, h * 0.05, h * 0.4); for (let i = 0; i < 5; i++) { c.fillStyle = col; c.globalAlpha = 0.92; c.beginPath(); c.arc(x + (hs(i + x) - 0.5) * h * 0.4, y - h * (0.55 + 0.25 * hs(i * 3 + x)), h * (0.2 + 0.08 * hs(i + 7)), 0, 6.3); c.fill(); } c.globalAlpha = 1; };
+      for (let i = 0; i < 16; i++) tree(hs(i + 70) * W, this.hillY(hs(i + 70) * W, W, H * 0.64, H * 0.06, 1.2, 2.5, 1) + H * 0.01, H * (0.14 + 0.06 * hs(i)), crowns[i % 5]);
+      this.hill(c, W, H, H * 0.82, H * 0.05, 0.9, 2.1, 3.2, '#7b3a2c', '#4a2224');
+      for (const [fx, hh, ci] of [[0.05, 0.62, 0], [0.13, 0.42, 1], [0.92, 0.58, 2], [0.84, 0.36, 4], [0.5, 0.2, 3], [0.65, 0.22, 0]]) tree(W * fx, H * (0.96 + (fx > 0.45 && fx < 0.7 ? -0.05 : 0.01)), H * hh, crowns[ci]);
+    }), 0, 0);
+    const cols = ['#e8631f', '#f2a007', '#b3321f', '#d98e04', '#c24a1a'];
+    for (let i = 0; i < 46; i++) {
+      const z = 0.4 + 0.6 * hs(i * 2.3), sz = (7 + 9 * z) * u, x = ((hs(i) * W + Math.sin(t * 0.9 + i * 1.7) * 60 * u * z + t * 14 * u) % (W + 80 * u) + W + 80 * u) % (W + 80 * u) - 40 * u, y = (hs(i + 300) * (H + 60 * u) + t * (40 + 80 * z) * u) % (H + 60 * u) - 30 * u, rot = t * (0.8 + hs(i + 5) * 2) + i;
+      g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = cols[i % 5]; g.beginPath(); g.moveTo(0, -sz); g.quadraticCurveTo(sz * 0.7, -sz * 0.2, 0, sz); g.quadraticCurveTo(-sz * 0.7, -sz * 0.2, 0, -sz); g.fill(); g.strokeStyle = 'rgba(80,30,10,.5)'; g.lineWidth = u; g.beginPath(); g.moveTo(0, -sz); g.lineTo(0, sz); g.stroke(); g.restore();
+    }
+  },
+  // ----- Stadt bei Nacht
+  city(g, W, H, u, t) {
+    const key = 'city';
+    g.drawImage(this.layer('city-sky', W, H, (c, W, H) => {
+      const sky = c.createLinearGradient(0, 0, 0, H * 0.8); sky.addColorStop(0, '#050a22'); sky.addColorStop(0.6, '#24285e'); sky.addColorStop(1, '#a4507a'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+      const mx = W * 0.2, my = H * 0.2, gr = c.createRadialGradient(mx, my, 0, mx, my, H * 0.22); gr.addColorStop(0, 'rgba(255,245,215,.45)'); gr.addColorStop(1, 'rgba(255,245,215,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, H); c.fillStyle = '#fff4d6'; c.beginPath(); c.arc(mx, my, H * 0.04, 0, 6.3); c.fill();
+    }), 0, 0);
+    this.stars(g, W, H, 60, H * 0.45, t, 13, u * 1.5);
+    const pc = (t - 8) % 46; if (pc >= 0 && pc < 14) { const p = pc / 14, x = -W * 0.1 + p * W * 1.2, y = H * 0.22 - p * H * 0.06; g.save(); g.translate(x, y); g.fillStyle = '#c9d0e6'; g.beginPath(); g.ellipse(0, 0, 20 * u, 4.5 * u, 0, 0, 6.3); g.fill(); g.beginPath(); g.moveTo(-3 * u, 0); g.lineTo(-10 * u, -9 * u); g.lineTo(-6 * u, 0); g.fill(); const bl = Math.sin(t * 6) > 0; g.fillStyle = bl ? '#ff3b30' : '#2a2a2a'; g.fillRect(-1 * u, 2 * u, 3 * u, 3 * u); g.fillStyle = Math.sin(t * 6 + 3) > 0 ? '#30d158' : '#2a2a2a'; g.fillRect(-1 * u, -5 * u, 3 * u, 3 * u); g.restore(); }
+    const wins = [];
+    g.drawImage(this.layer('city-skyline', W, H, (c, W, H, u) => {
+      const row = (n, seed, base, hmin, hmax, col, wcol, lit) => {
+        let x = -20 * u; const arr = [];
+        for (let i = 0; i < n; i++) {
+          const bw = W / n * (0.8 + hs(i + seed) * 0.8), bh = H * (hmin + hs(i * 3 + seed) * (hmax - hmin)); c.fillStyle = col; c.fillRect(x, base - bh, bw + 1, bh + H);
+          if (wcol) { const cw = 11 * u, gap = 9 * u; for (let wy = base - bh + 14 * u; wy < base - 10 * u; wy += cw + gap) for (let wx = x + 10 * u; wx < x + bw - cw; wx += cw + gap) { if (hs(wx * 0.37 + wy * 1.3 + seed) < lit) { c.fillStyle = hs(wx + wy) > 0.8 ? '#8ad8ff' : '#ffd77a'; c.globalAlpha = 0.85; c.fillRect(wx, wy, cw, cw * 1.3); c.globalAlpha = 1; } } }
+          x += bw;
+        }
+      };
+      row(14, 1, H * 0.82, 0.12, 0.3, '#2a2452', null, 0);
+      row(10, 20, H * 0.9, 0.12, 0.38, '#15122e', '#fff', 0.34);
+      row(7, 50, H * 1.0, 0.1, 0.34, '#0a0818', '#fff', 0.3);
+    }), 0, 0);
+    g.fillStyle = '#ffd77a'; for (let i = 0; i < 22; i++) { const ph = Math.floor(t / 3 + i * 0.7); if (hs(i + ph) < 0.5) continue; const x = hs(i * 2.1 + 5) * W, y = H * (0.6 + 0.37 * hs(i * 3.3 + 8)); g.globalAlpha = 0.7 * (0.5 + 0.5 * Math.sin(t * 2 + i)); g.fillRect(x, y, 11 * u, 14 * u); } g.globalAlpha = 1;
+  },
+};
+// Das eigene Bild (Hintergrund) liegt in der Datenbank und wird beim Start geladen
+const BgStore = {
+  async load() {
+    try { const r = await DB.get('kv', 'bgimg'); if (r && r.blob) { const url = URL.createObjectURL(r.blob), i = new Image(); i.onload = () => { Scenes.customImg = i; if (this.onload) this.onload(); }; i.src = url; } } catch {}
+  },
+  async set(file) {
+    const bmp = await new Promise((res, rej) => { const url = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(url); res(i); }; i.onerror = () => rej(new Error('Bild nicht lesbar')); i.src = url; });
+    const sc = Math.min(1, 1920 / Math.max(bmp.naturalWidth, bmp.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(bmp.naturalWidth * sc); c.height = Math.round(bmp.naturalHeight * sc); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); await DB.put('kv', { k: 'bgimg', blob });
+    const i = new Image(); await new Promise(r => { i.onload = r; i.src = URL.createObjectURL(blob); }); Scenes.customImg = i;
+  },
+};
+
 /* ---------- Video-Mix (Canvas-Compositor) ---------- */
 const ACCENTS = { studio: ['#FFAE4C', '#FF6B4A'], violett: ['#8B5CF6', '#EC4899'], ozean: ['#0A84FF', '#30D5C8'], sunset: ['#FF7A3D', '#FF2D6F'], mint: ['#30D158', '#64D2FF'], gold: ['#FFB020', '#FF6A3D'] };
 function hexA(hex, a) { const [r, g, b] = hexRgb(hex); return `rgba(${r},${g},${b},${a})`; }
@@ -1943,6 +2255,11 @@ const Comp = {
   accent() { return ACCENTS[settings.accent] || ACCENTS.studio; },
   drawBg(W, H, u, t) {
     const g = this.g, [a1, a2] = this.accent();
+    if (settings.scene && settings.scene !== 'studio' && Scenes.draw(g, settings.scene, W, H, t)) {
+      if (settings.sceneDim > 0) { g.fillStyle = `rgba(0,0,0,${settings.sceneDim})`; g.fillRect(0, 0, W, H); }
+      const vg = g.createRadialGradient(W / 2, H / 2, H * 0.5, W / 2, H / 2, W * 0.8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.35)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+      return;
+    }
     g.fillStyle = '#07070b'; g.fillRect(0, 0, W, H);
     const blob = (cx, cy, r, col, al) => { const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, hexA(col, al)); gr.addColorStop(1, hexA(col, 0)); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
     blob(W * (0.18 + 0.05 * Math.sin(t * 0.13)), H * (0.12 + 0.06 * Math.cos(t * 0.11)), W * 0.55, a1, 0.22);
@@ -1969,35 +2286,44 @@ const Comp = {
     return this.spk;
   },
   draw() {
-    const g = this.g, W = this.canvas.width, H = this.canvas.height, u = H / 1080, t = performance.now() / 1000;
-    this.drawBg(W, H, u, t);
-    const people = this.people(), screens = this.screens(), M = 48 * u, gap = 28 * u, top = this.drawHeader(W, u) || M;
-    const ah = H - top - M, aw = W - 2 * M;
-    if (screens.length) {
-      const sideW = Math.round(W * 0.21), mainW = aw - gap - sideW;
-      const sh = (ah - gap * (screens.length - 1)) / screens.length;
-      screens.forEach((s, i) => this.drawScreen(s, M, top + i * (sh + gap), mainW, sh, u));
-      const n = people.length, th = Math.min(sideW * 0.82, (ah - gap * (n - 1)) / n);
-      let y = top + (ah - (n * th + (n - 1) * gap)) / 2;
-      people.forEach(p => { this.drawPerson(p, W - M - sideW, y, sideW, th, u, true); y += th + gap; });
-    } else if (settings.vLayout === 'speaker' && people.length > 1) {
-      const id = this.speakerId(people), main = people.find(p => p.id === id) || people[0], rest = people.filter(p => p !== main);
-      this.drawPerson(main, M, top, aw, ah, u, false);
-      const pw = Math.round(W * 0.2), ph = Math.round(pw * 0.62);
-      rest.forEach((p, i) => this.drawPerson(p, W - M - 28 * u - pw - i * (pw + 20 * u), top + ah - 28 * u - ph, pw, ph, u, true));
-    } else {
-      const n = people.length; let best = null;
-      for (let cols = 1; cols <= n; cols++) { const rows = Math.ceil(n / cols), cw = (aw - gap * (cols - 1)) / cols, ch = (ah - gap * (rows - 1)) / rows, score = Math.abs(Math.log((cw / ch) / 1.15)); if (!best || score < best.score) best = { cols, rows, cw, ch, score }; }
-      people.forEach((p, i) => {
-        const r = Math.floor(i / best.cols), c = i % best.cols, inRow = Math.min(best.cols, n - r * best.cols);
-        const offX = (best.cols - inRow) * (best.cw + gap) / 2;
-        this.drawPerson(p, M + offX + c * (best.cw + gap), top + r * (best.ch + gap), best.cw, best.ch, u, false);
-      });
-    }
+    this.paint(this.g, this.canvas.width, this.canvas.height, this.people(), this.screens());
     const now = performance.now(); if (this.floats.length && now - this.floats[0].t0 > 2500) this.floats = this.floats.filter(f => now - f.t0 < 2000);
   },
+  paint(g0, W, H, people, screens) {
+    const prev = this.g; this.g = g0;
+    try {
+      const u = H / 1080, t = performance.now() / 1000, L = lay();
+      this.drawBg(W, H, u, t);
+      const M = 48 * u, gap = 28 * u * L.gap, top = this.drawHeader(W, u) || M;
+      let ax = M, ay = top, aw = W - 2 * M, ah = H - top - M;
+      const nw = aw * L.w, nh = ah * L.h; ax += (aw - nw) / 2 + L.ox * W; ay += (ah - nh) / 2 + L.oy * H; aw = nw; ah = nh;
+      if (screens.length) {
+        const sideW = Math.round(W * 0.21), mainW = aw - gap - sideW;
+        const sh = (ah - gap * (screens.length - 1)) / screens.length;
+        screens.forEach((s, i) => this.drawScreen(s, ax, ay + i * (sh + gap), mainW, sh, u));
+        const n = people.length, th = Math.min(sideW * 0.82, (ah - gap * (n - 1)) / n);
+        let y = ay + (ah - (n * th + (n - 1) * gap)) / 2;
+        people.forEach(p => { this.drawPerson(p, ax + aw - sideW, y, sideW, th, u, true); y += th + gap; });
+      } else if (settings.vLayout === 'speaker' && people.length > 1) {
+        const id = this.speakerId(people), main = people.find(p => p.id === id) || people[0], rest = people.filter(p => p !== main);
+        this.drawPerson(main, ax, ay, aw, ah, u, false);
+        const pw = Math.round(W * 0.2), ph = Math.round(pw * 0.62);
+        rest.forEach((p, i) => this.drawPerson(p, ax + aw - 28 * u - pw - i * (pw + 20 * u), ay + ah - 28 * u - ph, pw, ph, u, true));
+      } else {
+        const n = people.length; let best = null;
+        for (let cols = 1; cols <= n; cols++) { const rows = Math.ceil(n / cols), cw = (aw - gap * (cols - 1)) / cols, ch = (ah - gap * (rows - 1)) / rows, score = Math.abs(Math.log((cw / ch) / (L.shape === 'circle' ? 0.85 : 1.15))); if (!best || score < best.score) best = { cols, rows, cw, ch, score }; }
+        people.forEach((p, i) => {
+          const r = Math.floor(i / best.cols), c = i % best.cols, inRow = Math.min(best.cols, n - r * best.cols);
+          const offX = (best.cols - inRow) * (best.cw + gap) / 2;
+          this.drawPerson(p, ax + offX + c * (best.cw + gap), ay + r * (best.ch + gap), best.cw, best.ch, u, false);
+        });
+      }
+    } finally { this.g = prev; }
+  },
   drawPerson(p, x, y, w, h, u, small) {
-    const g = this.g, R = (small ? 22 : 34) * u, v = p.video, [a1, a2] = this.accent();
+    const g = this.g, L = lay(), v = p.video, [a1, a2] = this.accent(), circ = L.shape === 'circle';
+    let R = (small ? 22 : 34) * u * L.radius, cellY = y, cellH = h, cellX = x, cellW = w;
+    if (circ) { const sz = Math.min(w, h * 0.86); x = cellX + (w - sz) / 2; y = cellY + (h * 0.93 - sz) / 2; w = h = sz; R = sz / 2; }
     const lvl = p.mic ? Math.max(0, Math.min(1, (p.level - 0.35) / 0.4)) : 0;
     p.glow = (this.glows = this.glows || {})[p.id] = (this.glows[p.id] || 0) * 0.8 + lvl * 0.2;
     // Schatten + Sprecher-Leuchten
@@ -2006,15 +2332,14 @@ const Comp = {
     g.save(); this.rr(x, y, w, h, R); g.clip();
     if (p.cam && v && v.videoWidth && v.readyState >= 2) this.fit(v, x, y, w, h, true);
     else {
-      const [c1, c2] = nameColors(p.name), cx = x + w / 2, cy = y + h / 2, r = Math.min(w, h) * (small ? 0.24 : 0.17);
+      const [c1, c2] = nameColors(p.name), cx = x + w / 2, cy = y + h / 2, r = Math.min(w, h) * (small ? 0.24 : circ ? 0.3 : 0.17);
       const bg = g.createLinearGradient(x, y, x + w, y + h); bg.addColorStop(0, hexA(c1, 0.35)); bg.addColorStop(1, hexA(c2, 0.18)); g.fillStyle = bg; g.fillRect(x, y, w, h);
       for (let k = 2; k >= 1; k--) { g.beginPath(); g.arc(cx, cy, r * (1 + k * (0.16 + 0.22 * p.glow)), 0, Math.PI * 2); g.fillStyle = `rgba(255,255,255,${0.035 + 0.07 * p.glow})`; g.fill(); }
       const img = this.img(p.avatar);
       if (img) { g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip(); g.drawImage(img, cx - r, cy - r, r * 2, r * 2); g.restore(); }
       else { const gr = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = gr; g.fill(); g.fillStyle = '#fff'; g.font = `600 ${Math.round(r * 0.78)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(initials(p.name), cx, cy + r * 0.04); }
     }
-    // dezenter Verlauf unten für die Bauchbinde
-    const sh = g.createLinearGradient(0, y + h * 0.62, 0, y + h); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.45)'); g.fillStyle = sh; g.fillRect(x, y + h * 0.62, w, h * 0.38);
+    if (!circ) { const sh = g.createLinearGradient(0, y + h * 0.62, 0, y + h); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.45)'); g.fillStyle = sh; g.fillRect(x, y + h * 0.62, w, h * 0.38); }
     const now = performance.now();
     for (const f of this.floats) {
       if (f.id !== p.id) continue; const a = (now - f.t0) / 1800; if (a < 0 || a > 1) continue;
@@ -2023,20 +2348,25 @@ const Comp = {
       drawBadge(g, f.key || 'sparkles', x + w * f.x, y + h * 0.78 - a * h * 0.45, sz * 1.15, f.color || this.accent()[0]); g.globalAlpha = 1;
     }
     // Bauchbinde: Akzentbalken + Name + Pegel / stumm
-    const fs = (small ? 20 : 30) * u, pad = (small ? 12 : 18) * u, lh = fs + (small ? 20 : 28) * u, bar = (small ? 4 : 6) * u;
-    g.font = `700 ${fs}px ${FONT}`;
-    const tw = g.measureText(p.name).width, extra = (small ? 24 : 34) * u, lw = Math.min(w - 2 * pad - 8 * u, bar + 14 * u + tw + 16 * u + extra);
-    const lx = x + pad, ly = y + h - pad - lh;
-    g.fillStyle = 'rgba(8,8,12,0.62)'; this.rr(lx, ly, lw, lh, 14 * u); g.fill();
-    const bgr = g.createLinearGradient(0, ly, 0, ly + lh); bgr.addColorStop(0, a1); bgr.addColorStop(1, a2); g.fillStyle = bgr; this.rr(lx + 8 * u, ly + 9 * u, bar, lh - 18 * u, bar / 2); g.fill();
-    g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(p.name, lx + 8 * u + bar + 12 * u, ly + lh / 2 + 1 * u, lw - bar - 40 * u - extra);
-    const ix = lx + lw - extra + 2 * u, iy = ly + lh / 2;
-    if (!p.mic) { const r = fs * 0.42; g.beginPath(); g.arc(ix + r, iy, r, 0, Math.PI * 2); g.fillStyle = '#FF453A'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2.4 * u; g.beginPath(); g.moveTo(ix + r * 0.5, iy - r * 0.5); g.lineTo(ix + r * 1.5, iy + r * 0.5); g.stroke(); }
-    else { g.fillStyle = p.glow > 0.08 ? '#fff' : 'rgba(255,255,255,0.45)'; [0.55, 1, 0.75].forEach((k, i) => { const bh = Math.max(4 * u, fs * 0.8 * k * (0.25 + 0.75 * p.glow * (0.7 + 0.3 * Math.sin(now / 90 + i * 2)))); this.rr(ix + i * 7.5 * u, iy - bh / 2, 4.5 * u, bh, 2.2 * u); g.fill(); }); }
+    const label = (lx0, ly0, maxW) => {
+      const fs = (small ? 20 : 30) * u, pad = (small ? 12 : 18) * u, lh = fs + (small ? 20 : 28) * u, bar = (small ? 4 : 6) * u;
+      g.font = `700 ${fs}px ${FONT}`;
+      const tw = g.measureText(p.name).width, extra = (small ? 24 : 34) * u, lw = Math.min(maxW - 2 * pad - 8 * u, bar + 14 * u + tw + 16 * u + extra);
+      const lx = lx0 === null ? x + (w - lw) / 2 : lx0 + pad, ly = ly0 === null ? y + h - pad - lh : ly0;
+      g.fillStyle = 'rgba(8,8,12,0.62)'; this.rr(lx, ly, lw, lh, 14 * u); g.fill();
+      const bgr = g.createLinearGradient(0, ly, 0, ly + lh); bgr.addColorStop(0, a1); bgr.addColorStop(1, a2); g.fillStyle = bgr; this.rr(lx + 8 * u, ly + 9 * u, bar, lh - 18 * u, bar / 2); g.fill();
+      g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(p.name, lx + 8 * u + bar + 12 * u, ly + lh / 2 + 1 * u, lw - bar - 40 * u - extra);
+      const ix = lx + lw - extra + 2 * u, iy = ly + lh / 2;
+      if (!p.mic) { const r = fs * 0.42; g.beginPath(); g.arc(ix + r, iy, r, 0, Math.PI * 2); g.fillStyle = '#FF453A'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2.4 * u; g.beginPath(); g.moveTo(ix + r * 0.5, iy - r * 0.5); g.lineTo(ix + r * 1.5, iy + r * 0.5); g.stroke(); }
+      else { g.fillStyle = p.glow > 0.08 ? '#fff' : 'rgba(255,255,255,0.45)'; [0.55, 1, 0.75].forEach((k, i) => { const bh = Math.max(4 * u, fs * 0.8 * k * (0.25 + 0.75 * p.glow * (0.7 + 0.3 * Math.sin(now / 90 + i * 2)))); this.rr(ix + i * 7.5 * u, iy - bh / 2, 4.5 * u, bh, 2.2 * u); g.fill(); }); }
+    };
+    if (!circ) label(x, null, w);
     g.restore();
-    // feiner Rand + Akzent-Kontur beim Sprechen
-    g.save(); g.lineWidth = 1.5 * u; g.strokeStyle = 'rgba(255,255,255,0.12)'; this.rr(x + 0.75 * u, y + 0.75 * u, w - 1.5 * u, h - 1.5 * u, R); g.stroke();
-    if (p.glow > 0.08) { const sg = g.createLinearGradient(x, y, x + w, y + h); sg.addColorStop(0, a1); sg.addColorStop(1, a2); g.globalAlpha = Math.min(1, p.glow * 1.6); g.lineWidth = 4 * u; g.strokeStyle = sg; this.rr(x + 2 * u, y + 2 * u, w - 4 * u, h - 4 * u, R - 2 * u); g.stroke(); }
+    if (circ) label(null, y + h + 14 * u, Math.max(cellW, 420 * u));
+    // Rahmen: Glas (fein), Farbe (immer Akzent) oder ohne; beim Sprechen leuchtet die Kontur
+    g.save();
+    if (L.frame === 'glass') { g.lineWidth = 1.5 * u; g.strokeStyle = 'rgba(255,255,255,0.12)'; this.rr(x + 0.75 * u, y + 0.75 * u, w - 1.5 * u, h - 1.5 * u, R); g.stroke(); }
+    if (L.frame === 'accent' || (L.frame !== 'none' && p.glow > 0.08)) { const sg = g.createLinearGradient(x, y, x + w, y + h); sg.addColorStop(0, a1); sg.addColorStop(1, a2); g.globalAlpha = L.frame === 'accent' ? 0.55 + 0.45 * Math.min(1, p.glow * 1.6) : Math.min(1, p.glow * 1.6); g.lineWidth = (L.frame === 'accent' ? 6 : 4) * u; g.strokeStyle = sg; this.rr(x + 2 * u, y + 2 * u, w - 4 * u, h - 4 * u, Math.max(0, R - 2 * u)); g.stroke(); }
     g.restore();
   },
   drawScreen(s, x, y, w, h, u) {
@@ -2049,6 +2379,146 @@ const Comp = {
     g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, x + 34 * u, y + 18 * u + (fs + 20 * u) / 2);
     g.restore();
     g.save(); g.lineWidth = 1.5 * u; g.strokeStyle = 'rgba(255,255,255,0.12)'; this.rr(x + 0.75 * u, y + 0.75 * u, w - 1.5 * u, h - 1.5 * u, R); g.stroke(); g.restore();
+  },
+};
+
+/* ---------- Hintergrund & Layout (Menü mit Live-Vorschau) ---------- */
+const SceneUI = {
+  built: false, timer: null, drag: null,
+  open() { openSheet('scene'); },
+  nameOf(id) { return id === 'custom' ? 'Eigenes Bild' : (SCENES.find(x => x.id === id) || SCENES[0]).name; },
+  buildGrid() {
+    const grid = $('#scGrid'); grid.innerHTML = '';
+    for (const sc of SCENES.concat([{ id: 'custom', name: 'Eigenes Bild' }])) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sctile'; b.dataset.id = sc.id;
+      if (sc.id === 'custom') b.innerHTML = `<span class="scadd">${icon('imageI')}</span><span>${esc(sc.name)}</span>`;
+      else { const c = document.createElement('canvas'); c.width = 240; c.height = 135; b.appendChild(c); const sp = document.createElement('span'); sp.textContent = sc.name; b.appendChild(sp); }
+      grid.appendChild(b);
+    }
+    this.thumbs(); this.built = true;
+  },
+  thumbs() {
+    for (const sc of SCENES) {
+      const c = $(`#scGrid [data-id="${sc.id}"] canvas`); if (!c) continue; const g = c.getContext('2d', { alpha: false });
+      if (sc.id === 'studio') { const keep = settings.scene, pg = Comp.g; settings.scene = 'studio'; Comp.g = g; try { Comp.drawBg(240, 135, 135 / 1080, 5); } finally { settings.scene = keep; Comp.g = pg; } }
+      else Scenes.draw(g, sc.id, 240, 135, 8);
+    }
+    const cb = $('#scGrid [data-id="custom"]');
+    if (cb && Scenes.customImg) { let c = cb.querySelector('canvas'); if (!c) { c = document.createElement('canvas'); c.width = 240; c.height = 135; cb.replaceChild(c, cb.querySelector('.scadd')); } Scenes.custom(c.getContext('2d'), 240, 135, 0); }
+  },
+  shown() {
+    if (!this.built) this.buildGrid(); else this.thumbs();
+    const sb = $('#sheet-scene .sheet-body'); if (sb) sb.scrollTop = 0;
+    this.sync(); clearInterval(this.timer); this.timer = setInterval(() => this.frame(), 66); this.frame();
+  },
+  stop() { clearInterval(this.timer); this.timer = null; },
+  sync() {
+    const L = lay();
+    $$('#scGrid .sctile').forEach(b => b.classList.toggle('on', b.dataset.id === settings.scene));
+    $('#scDim').value = settings.sceneDim || 0; $('#scApp').checked = settings.appBg !== false;
+    const set = (id, k) => { const el = $(id); if (el) el.value = L[k]; };
+    set('#scW', 'w'); set('#scH', 'h'); set('#scGap', 'gap'); set('#scRad', 'radius');
+    $$('#scLay button').forEach(b => b.classList.toggle('on', b.dataset.v === settings.vLayout));
+    $$('#scShape button').forEach(b => b.classList.toggle('on', b.dataset.v === L.shape));
+    $$('#scFrame button').forEach(b => b.classList.toggle('on', b.dataset.v === L.frame));
+    $('#scPickLbl').textContent = Scenes.customImg ? 'Eigenes Bild ändern' : 'Eigenes Bild hochladen';
+    this.labels();
+  },
+  labels() { const el = $('#setSceneVal'); if (el) el.textContent = this.nameOf(settings.scene); },
+  frame() {
+    const c = $('#scPrev'); if (!c || S.sheet !== 'scene') return; const g = c.getContext('2d', { alpha: false }), t = performance.now() / 1000;
+    let people = document.body.classList.contains('in-studio') ? Comp.people() : [];
+    if (!people.length) people = [{ id: 'demo1', name: myName(), avatar: myAvatar(), cam: false, mic: true, level: 0.5 + 0.45 * Math.sin(t * 1.3), video: null }];
+    if (people.length < 2) people.push({ id: 'demo2', name: 'Gast', avatar: null, cam: false, mic: true, level: 0.5 + 0.45 * Math.sin(t * 1.1 + 2), video: null });
+    try { Comp.paint(g, 640, 360, people, []); } catch (e) { console.warn(e); }
+  },
+  changed(thumbs) { saveSettings(); this.sync(); if (thumbs) this.thumbs(); AppBg.tick(true); },
+  bind() {
+    $('#scGrid').addEventListener('click', e => {
+      const b = e.target.closest('.sctile'); if (!b) return; const id = b.dataset.id;
+      if (id === 'custom' && !Scenes.customImg) { $('#scFile').click(); return; }
+      settings.scene = id; this.changed();
+    });
+    $('#scPick').addEventListener('click', () => $('#scFile').click());
+    $('#scFile').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      try { await BgStore.set(f); settings.scene = 'custom'; if (!settings.sceneDim) settings.sceneDim = 0.25; this.changed(true); Island.notify('Eigenes Bild als Hintergrund gesetzt', 'check', 'var(--green)'); }
+      catch (err) { dialog({ title: 'Bild nicht lesbar', message: 'Wähle ein Foto als JPG, PNG oder WebP.' }); }
+    });
+    $('#scDim').addEventListener('input', e => { settings.sceneDim = +e.target.value; saveSettings(); AppBg.tick(true); });
+    $('#scApp').addEventListener('change', e => { settings.appBg = e.target.checked; saveSettings(); AppBg.tick(true); });
+    const seg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); this.sync(); saveSettings(); syncSettingsUI(); });
+    seg('#scLay', v => { settings.vLayout = v; }); seg('#scShape', v => { lay().shape = v; }); seg('#scFrame', v => { lay().frame = v; });
+    for (const [id, k] of [['#scW', 'w'], ['#scH', 'h'], ['#scGap', 'gap'], ['#scRad', 'radius']]) $(id).addEventListener('input', e => { lay()[k] = +e.target.value; saveSettings(); });
+    $('#scReset').addEventListener('click', () => { settings.lay = Object.assign({}, LAYDEF); settings.vLayout = 'side'; this.sync(); saveSettings(); syncSettingsUI(); });
+    const pv = $('#scPrev');
+    pv.addEventListener('pointerdown', e => { this.drag = { x: e.clientX, y: e.clientY, ox: lay().ox, oy: lay().oy }; try { pv.setPointerCapture(e.pointerId); } catch {} });
+    pv.addEventListener('pointermove', e => { const d = this.drag; if (!d) return; const r = pv.getBoundingClientRect(); lay().ox = Math.max(-0.4, Math.min(0.4, d.ox + (e.clientX - d.x) / r.width)); lay().oy = Math.max(-0.4, Math.min(0.4, d.oy + (e.clientY - d.y) / r.height)); });
+    const end = () => { if (this.drag) { this.drag = null; saveSettings(); } };
+    pv.addEventListener('pointerup', end); pv.addEventListener('pointercancel', end);
+  },
+};
+/* Die gewählte Szene läuft auch hinter dem Startmenü */
+const AppBg = {
+  g: null, on: false,
+  init() { const c = $('#appBg'); if (!c) return; this.g = c.getContext('2d', { alpha: false }); setInterval(() => this.tick(), 90); },
+  active() { return !!this.g && settings.appBg !== false && settings.scene !== 'studio' && Scenes.has(settings.scene) && !document.body.classList.contains('in-studio') && document.visibilityState === 'visible'; },
+  tick(force) {
+    const on = this.active(); if (on !== this.on || force) { this.on = on; document.body.classList.toggle('scene-bg', on); } if (!on) return;
+    const g = this.g; Scenes.draw(g, settings.scene, 480, 270, performance.now() / 1000);
+    g.fillStyle = `rgba(0,0,0,${Math.min(0.85, 0.22 + (settings.sceneDim || 0))})`; g.fillRect(0, 0, 480, 270);
+  },
+};
+/* ---------- Eigenes Outro ---------- */
+const Outro = {
+  rec: null,
+  async init() { try { const r = await DB.get('kv', 'outro'); if (r && r.blob) this.rec = r; } catch {} OutroUI.labels(); },
+  kindOf(f) { const t = (f.type || '').toLowerCase(), n = (f.name || '').toLowerCase(); if (t.startsWith('video/') || /\.(mp4|mov|m4v|webm|mkv)$/.test(n)) return 'video'; if (t.startsWith('image/') || /\.(jpe?g|png|webp|gif|heic)$/.test(n)) return 'image'; if (t.startsWith('audio/') || /\.(mp3|m4a|wav|ogg|aac|flac)$/.test(n)) return 'audio'; return null; },
+  async set(file) {
+    const kind = this.kindOf(file); if (!kind) throw new Error('Dateityp nicht unterstützt');
+    if (file.size > 600 * 1024 * 1024) throw new Error('Datei zu groß (max. 600 MB)');
+    const url = URL.createObjectURL(file); let dur = 0, thumb = '';
+    try {
+      if (kind === 'image') {
+        const i = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Bild nicht lesbar')); im.src = url; });
+        const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 320, 180); const s = Math.min(320 / i.naturalWidth, 180 / i.naturalHeight); g.drawImage(i, (320 - i.naturalWidth * s) / 2, (180 - i.naturalHeight * s) / 2, i.naturalWidth * s, i.naturalHeight * s); thumb = c.toDataURL('image/jpeg', 0.8);
+      } else {
+        const m = document.createElement(kind === 'video' ? 'video' : 'audio'); m.muted = true; m.playsInline = true; m.preload = 'auto'; m.src = url;
+        await new Promise((res, rej) => { m.addEventListener('loadedmetadata', res, { once: true }); m.addEventListener('error', () => rej(new Error('Datei nicht lesbar')), { once: true }); setTimeout(() => rej(new Error('Datei nicht lesbar')), 10000); });
+        dur = isFinite(m.duration) ? m.duration : 0; if (!dur) throw new Error('Länge nicht erkennbar');
+        if (kind === 'video') { await new Promise(r => { m.addEventListener('seeked', r, { once: true }); m.currentTime = Math.min(1, dur / 3); setTimeout(r, 3000); }); const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 320, 180); if (m.videoWidth) { const s = Math.min(320 / m.videoWidth, 180 / m.videoHeight); g.drawImage(m, (320 - m.videoWidth * s) / 2, (180 - m.videoHeight * s) / 2, m.videoWidth * s, m.videoHeight * s); } thumb = c.toDataURL('image/jpeg', 0.8); }
+        if (dur > 180) throw new Error('Das Outro ist zu lang (max. 3 Minuten)');
+      }
+    } finally { URL.revokeObjectURL(url); }
+    const rec = { k: 'outro', blob: file, kind, dur, name: file.name, thumb, size: file.size }; await DB.put('kv', rec); this.rec = rec;
+  },
+  async clear() { await DB.del('kv', 'outro'); this.rec = null; },
+  // Länge, die das Outro dem Export hinzufügt (Sekunden)
+  extra(audioOnly) { const r = this.rec; if (!r || !settings.outroOn) return 0; if (r.kind === 'image') return audioOnly ? 0 : (settings.outroImgDur || 5); return r.dur || 0; },
+};
+const OutroUI = {
+  labels() { const el = $('#setOutroVal'); if (el) el.textContent = Outro.rec ? (Outro.rec.kind === 'image' ? 'Bild' : fmtTime((Outro.rec.dur || 0) * 1000)) : 'Keins'; },
+  render() {
+    const r = Outro.rec, card = $('#outroCard');
+    const kl = { video: 'Video', image: 'Bild', audio: 'Audio' };
+    card.innerHTML = r ? `<div class="th" style="${r.thumb ? `background-image:url(${r.thumb})` : ''}">${r.thumb ? '' : icon('wave')}</div><div class="nm">${esc(r.name)}<small>${kl[r.kind]}${r.kind === 'image' ? '' : ' · ' + fmtTime((r.dur || 0) * 1000)} · ${(r.size / 1048576).toFixed(1)} MB</small></div>` : `<div class="th">${icon('flag')}</div><div class="nm">Noch kein Outro<small>Wähle ein Video, Bild oder Audio.</small></div>`;
+    $('#outroPickLbl').textContent = r ? 'Anderes Outro auswählen' : 'Outro auswählen';
+    $('#outroOn').checked = settings.outroOn !== false; $('#outroOn').disabled = !r;
+    $('#outroDurRow').hidden = !(r && r.kind === 'image'); $('#outroDur').value = settings.outroImgDur || 5; $('#outroDurVal').textContent = (settings.outroImgDur || 5) + ' s';
+    $('#outroDel').hidden = !r; $('#outroText').hidden = !(Editor.proj && !Editor.audioMode);
+    this.labels();
+  },
+  bind() {
+    $('#outroPick').addEventListener('click', () => $('#outroFile').click());
+    $('#outroFile').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      try { await Outro.set(f); settings.outroOn = true; saveSettings(); this.render(); Island.notify('Outro gespeichert', 'check', 'var(--green)'); }
+      catch (err) { dialog({ title: 'Outro nicht möglich', message: String(err && err.message || err) }); }
+    });
+    $('#outroOn').addEventListener('change', e => { settings.outroOn = e.target.checked; saveSettings(); });
+    $('#outroDur').addEventListener('input', e => { settings.outroImgDur = +e.target.value; $('#outroDurVal').textContent = e.target.value + ' s'; saveSettings(); });
+    $('#outroDel').addEventListener('click', async () => { await Outro.clear(); this.render(); });
+    $('#outroText').addEventListener('click', () => { closeSheets(); Editor.add({ type: 'fx', kind: 'outro', text: 'Danke fürs Zuhören!', text2: 'Folge uns, damit du keine Folge verpasst', d: 5 }, Math.max(Editor.proj.trimIn, Editor.proj.trimOut - 5)); });
   },
 };
 
@@ -2255,6 +2725,12 @@ const Spotify = {
       await call({ t: 'init', sr, ch });
       const prog = f => { Library.setProgress(meta.id, f); if (opt.onProgress) opt.onProgress(f); };
       // Schnittplan: nur behaltene Teile weitergeben und Sounds an ihrer Stelle dazumischen
+      const mixSfx = (out, f0, f1) => {
+        for (const x of plan.sfx) {
+          const st = x.start, en = st + x.frames; if (en <= f0 || st >= f1) continue;
+          for (let f = Math.max(f0, st), e = Math.min(f1, en); f < e; f++) { const si = f - st, oi = (f - f0) * ch; for (let c = 0; c < ch; c++) { const v = out[oi + c] + x.data[Math.min(c, x.data.length - 1)][si] * x.gain; out[oi + c] = v > 32767 ? 32767 : v < -32768 ? -32768 : v; } }
+        }
+      };
       async function* feed() {
         if (!plan) { for (let i = 0; i < chunks.length; i++) yield { d: await pcm(chunks[i]), i }; return; }
         const R = plan.keep.map(([a, b]) => [Math.round(a * sr), Math.round(b * sr)]);
@@ -2266,12 +2742,11 @@ const Spotify = {
           const len = parts.reduce((x, q) => x + q.length, 0); if (!len) { if (i % 50 === 0) await sleep(0); continue; }
           const out = new Int16Array(len); let o = 0; for (const q of parts) { out.set(q, o); o += q.length; }
           const f0 = outPos, f1 = outPos + len / ch; outPos = f1;
-          for (const x of plan.sfx) {
-            const st = x.start, en = st + x.frames; if (en <= f0 || st >= f1) continue;
-            for (let f = Math.max(f0, st), e = Math.min(f1, en); f < e; f++) { const si = f - st, oi = (f - f0) * ch; for (let c = 0; c < ch; c++) { const v = out[oi + c] + x.data[Math.min(c, x.data.length - 1)][si] * x.gain; out[oi + c] = v > 32767 ? 32767 : v < -32768 ? -32768 : v; } }
-          }
+          mixSfx(out, f0, f1);
           yield { d: out, i };
         }
+        // Anhang hinter dem letzten Abschnitt (eigenes Outro)
+        for (let left = plan.tail || 0; left > 0;) { const n2 = Math.min(sr * 4, left), out = new Int16Array(n2 * ch); mixSfx(out, outPos, outPos + n2); outPos += n2; left -= n2; yield { d: out, i: Math.max(0, chunks.length - 1) }; }
       }
       const each = async (t, from, to) => { for await (const { d, i } of feed()) { if (opt.cancelled && opt.cancelled()) throw new Error('cancel'); const r = await call({ t, pcm: d }, [d.buffer]); if (t === 'e') await put(r.data); if (i % 4 === 0) prog(from + (to - from) * i / n); } };
       let seq = 0, bytes = 0;
@@ -2869,10 +3344,13 @@ function openSheet(name) {
   if (name === 'library') Library.render();
   if (name === 'sounds') { Sounds.init(); Sounds.render(); }
   if (name === 'invite') Invite.render();
+  if (name === 'scene') SceneUI.shown();
+  if (name === 'outro') OutroUI.render();
   if (name === 'settings') syncSettingsUI();
 }
 function closeSheets() {
   $$('.sheet.show').forEach(s => { s.classList.remove('show'); s.style.transform = ''; SheetGest.closed(s); });
+  if (S.sheet === 'scene') SceneUI.stop();
   $('#backdrop').classList.remove('show'); S.sheet = null; Library.closePreview();
   if (Sounds.editing) { Sounds.editing = false; Sounds.render(); }
 }
@@ -3611,9 +4089,9 @@ const Editor = {
   async export() {
     if (this.audioMode) return this.exportAudio();
     if (this.exp || !this.proj) return; this.pause();
-    const len = this.outDur(), ranges = this.kept();
+    const len = this.outDur(), ranges = this.kept(), oex = Outro.extra(false);
     if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { dialog({ title: 'Nicht möglich', message: 'Dieser Browser kann keine Videos erstellen. Nutze Chrome, Edge oder Safari.' }); return; }
-    const r = await dialog({ title: 'Videofolge exportieren?', message: `Das Video wird in Echtzeit erstellt und dauert etwa ${fmtTime(len * 1000)}. Lass diesen Tab bitte so lange geöffnet.`, buttons: [{ label: 'Abbrechen', style: 'cancel' }, { label: 'Exportieren', style: 'primary' }] });
+    const r = await dialog({ title: 'Videofolge exportieren?', message: `Das Video wird in Echtzeit erstellt und dauert etwa ${fmtTime((len + oex) * 1000)}${oex ? ' (mit deinem Outro)' : ''}. Lass diesen Tab bitte so lange geöffnet.`, buttons: [{ label: 'Abbrechen', style: 'cancel' }, { label: 'Exportieren', style: 'primary' }] });
     if (r !== 1) return;
     const ctx = ensureCtx(), v = document.createElement('video'); v.src = this.url; v.playsInline = true; v.preload = 'auto';
     await new Promise(res => { v.addEventListener('loadedmetadata', res, { once: true }); v.addEventListener('error', res, { once: true }); setTimeout(res, 8000); });
@@ -3628,7 +4106,7 @@ const Editor = {
     const ov = document.createElement('div'); ov.className = 'ed-prog';
     ov.innerHTML = `<div class="card glass"><h3>Videofolge wird erstellt</h3><p id="edProgTxt">0 %</p><div class="bar"><i id="edProgBar"></i></div><button class="btn-glass" id="edProgCancel">Abbrechen</button></div>`;
     document.body.appendChild(ov);
-    const e = this.exp = { v, c, g, w, ms, lim, trim, W, H, ranges, ri: 0, before: 0, total: len, start: ranges[0][0], end: ranges[0][1], cancelled: false, done: false, jumping: false, ov, sfx: [], lastUi: 0 };
+    const e = this.exp = { v, c, g, w, ms, lim, trim, W, H, ranges, ri: 0, before: 0, total: len + oex, start: ranges[0][0], end: ranges[0][1], cancelled: false, done: false, jumping: false, ov, sfx: [], lastUi: 0 };
     ov.querySelector('#edProgCancel').addEventListener('click', () => { e.cancelled = true; this.finishExport(); });
     await new Promise(res => { v.addEventListener('seeked', res, { once: true }); v.currentTime = e.start; setTimeout(res, 3000); });
     edRender(g, W, H, v, v.currentTime, this.proj.items);
@@ -3639,7 +4117,7 @@ const Editor = {
   async exportAudio() {
     if (this.exp || !this.proj) return; this.pause();
     const len = this.outDur(), ranges = this.kept();
-    const r = await dialog({ title: 'Folge exportieren?', message: `Deine geschnittene Folge (${fmtTime(len * 1000)}) wird als MP3 erstellt – mit der richtigen Lautstärke für Spotify. Das dauert etwa ${Math.max(1, Math.round(len / 480))} Min. – lass den Tab so lange offen.`, buttons: [{ label: 'Abbrechen', style: 'cancel' }, { label: 'Exportieren', style: 'primary' }] });
+    const r = await dialog({ title: 'Folge exportieren?', message: `Deine geschnittene Folge (${fmtTime((len + Outro.extra(true)) * 1000)}${Outro.extra(true) ? ', mit Outro' : ''}) wird als MP3 erstellt – mit der richtigen Lautstärke für Spotify. Das dauert etwa ${Math.max(1, Math.round(len / 480))} Min. – lass den Tab so lange offen.`, buttons: [{ label: 'Abbrechen', style: 'cancel' }, { label: 'Exportieren', style: 'primary' }] });
     if (r !== 1) return;
     const sr = this.src.sampleRate || 48000, sfx = [];
     const resample = b => { const ratio = b.sampleRate / sr, out = []; for (let c = 0; c < b.numberOfChannels; c++) { const x = b.getChannelData(c); if (Math.abs(ratio - 1) < 1e-6) { out.push(x); continue; } const n = Math.floor(b.length / ratio), o = new Float32Array(n); for (let i = 0; i < n; i++) { const p = i * ratio, i0 = p | 0, f = p - i0; o[i] = x[i0] + ((x[i0 + 1] || 0) - x[i0]) * f; } out.push(o); } return out; };
@@ -3647,6 +4125,13 @@ const Editor = {
       if (it.type !== 'sound') continue; const pd = Sounds.pads.find(x => x.id === it.padId); if (!pd) continue;
       if (!ranges.some(k => it.t >= k[0] && it.t < k[1])) continue;
       const data = resample(pd.buffer); sfx.push({ start: Math.round(this.srcToOut(it.t) * sr), frames: data[0].length, data, gain: 32767 * 0.7 * (it.vol == null ? 1 : it.vol) });
+    }
+    let od = 0;
+    if (settings.outroOn && Outro.rec && Outro.rec.kind !== 'image') {
+      try {
+        const buf = await ensureCtx().decodeAudioData(await Outro.rec.blob.arrayBuffer()), data = resample(buf); let pk = 0.001; for (const ch of data) for (let i = 0; i < ch.length; i += 7) { const a = Math.abs(ch[i]); if (a > pk) pk = a; }
+        sfx.push({ start: Math.round(len * sr), frames: data[0].length, data, gain: 32767 * 0.85 / Math.max(pk, 0.25) }); od = data[0].length / sr;
+      } catch (err) { console.warn('Outro-Ton', err); this.toast('Der Ton des Outros konnte nicht gelesen werden – Folge wird ohne Outro erstellt', 3200); }
     }
     const ov = document.createElement('div'); ov.className = 'ed-prog';
     ov.innerHTML = `<div class="card glass"><h3>Folge wird erstellt</h3><p id="edProgTxt">Wird geschnitten …</p><div class="bar"><i id="edProgBar"></i></div><button class="btn-glass" id="edProgCancel">Abbrechen</button></div>`;
@@ -3656,7 +4141,7 @@ const Editor = {
     const label = ['Lautstärke wird gemessen …', 'Lautstärke wird angepasst …', 'MP3 wird geschrieben …'];
     e.promise = Spotify.make(this.src.session, false, {
       kind: 'aedit', name: 'Geschnittene Folge (MP3)', title: (settings.showName || 'Podcast') + ' ' + fmtDate(this.src.created),
-      plan: { keep: ranges, sfx, outDur: len }, cancelled: () => e.cancelled,
+      plan: { keep: ranges, sfx, outDur: len + od, tail: Math.round(od * sr) }, cancelled: () => e.cancelled,
       onProgress: f => { if (e.cancelled) return; const b = $('#edProgBar'), t = $('#edProgTxt'); if (b) b.style.width = (f * 100).toFixed(1) + '%'; if (t) t.textContent = `${Math.round(f * 100)} % · ${label[f < 0.25 ? 0 : f < 0.6 ? 1 : 2]}`; },
     });
     let meta = null, err = null;
@@ -3673,10 +4158,40 @@ const Editor = {
   },
   expTick() {
     const e = this.exp; if (!e || e.audio || e.done || e.jumping) return; const v = e.v;
+    if (e.outro) { this.outroTick(e); return; }
     edRender(e.g, e.W, e.H, v, v.currentTime, this.proj.items);
     const now = performance.now(), doneS = e.before + Math.max(0, Math.min(v.currentTime, e.end) - e.start);
     if (now - e.lastUi > 400) { e.lastUi = now; const pr = clamp01(doneS / e.total); const b = $('#edProgBar'), t = $('#edProgTxt'); if (b) b.style.width = (pr * 100).toFixed(1) + '%'; if (t) t.textContent = `${Math.round(pr * 100)} % · noch ${fmtTime(Math.max(0, e.total - doneS) * 1000)}`; }
-    if (v.currentTime >= e.end - 0.03 || v.ended) { if (e.ri < e.ranges.length - 1 && !v.ended) this.expJump(); else this.finishExport(); }
+    if (v.currentTime >= e.end - 0.03 || v.ended) { if (e.ri < e.ranges.length - 1 && !v.ended) this.expJump(); else this.startOutro(); }
+  },
+  // Eigenes Outro (Video, Bild oder Audio) hinter die Folge hängen
+  async startOutro() {
+    const e = this.exp; if (!e || e.done || e.outro || e.jumping) return; e.jumping = true;
+    const o = settings.outroOn && Outro.rec; if (!o) { e.jumping = false; return this.finishExport(); }
+    try { e.v.pause(); } catch {} for (const x of e.sfx) try { x.stop(); } catch {}
+    const od = { kind: o.kind, url: URL.createObjectURL(o.blob), dur: 0, t0: 0 };
+    try {
+      if (o.kind === 'image') { const im = new Image(); await new Promise(r => { im.onload = r; im.onerror = r; im.src = od.url; }); od.img = im; od.dur = settings.outroImgDur || 5; }
+      else {
+        const m = document.createElement(o.kind === 'video' ? 'video' : 'audio'); m.src = od.url; m.playsInline = true; m.preload = 'auto';
+        await new Promise(r => { m.addEventListener('loadedmetadata', r, { once: true }); m.addEventListener('error', r, { once: true }); setTimeout(r, 8000); });
+        od.m = m; od.ms = ensureCtx().createMediaElementSource(m); od.ms.connect(e.lim); od.dur = isFinite(m.duration) && m.duration > 0 ? m.duration : (o.dur || 5);
+        try { await m.play(); } catch (err) { console.warn('Outro-Wiedergabe', err); }
+      }
+    } catch (err) { console.warn('Outro', err); e.jumping = false; return this.finishExport(); }
+    od.t0 = performance.now(); e.outro = od; e.total = e.before + (e.end - e.start) + od.dur; e.jumping = false;
+  },
+  outroTick(e) {
+    const o = e.outro, g = e.g, W = e.W, H = e.H, u = H / 1080, el = o.m ? o.m.currentTime : (performance.now() - o.t0) / 1000;
+    g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const a = Math.max(0, Math.min(1, el / 0.6, (o.dur - el) / 0.5)); g.globalAlpha = a;
+    const src = o.kind === 'video' ? o.m : o.img;
+    if (src && o.kind !== 'audio') { const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight; if (sw) { const k = Math.min(W / sw, H / sh); g.drawImage(src, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k); } }
+    else if (o.kind === 'audio') { g.globalAlpha = 1; edCard(g, W, H, u, Math.max(0, Math.min(1, el / o.dur)), { d: o.dur }, settings.showName || 'Danke fürs Zuhören!', settings.showName ? 'Danke fürs Zuhören!' : ''); }
+    g.globalAlpha = 1;
+    const now = performance.now(), doneS = e.before + (e.end - e.start) + Math.min(el, o.dur);
+    if (now - e.lastUi > 400) { e.lastUi = now; const pr = clamp01(doneS / e.total); const b = $('#edProgBar'), t = $('#edProgTxt'); if (b) b.style.width = (pr * 100).toFixed(1) + '%'; if (t) t.textContent = `${Math.round(pr * 100)} % · Outro`; }
+    if (el >= o.dur - 0.03 || (o.m && o.m.ended)) this.finishExport();
   },
   async expJump() {
     const e = this.exp; e.jumping = true; const v = e.v;
@@ -3694,7 +4209,8 @@ const Editor = {
   async finishExport() {
     const e = this.exp; if (!e || e.done) return; e.done = true;
     try { e.v.pause(); } catch {} for (const x of e.sfx) try { x.stop(); } catch {}
-    const dur = (e.before + Math.max(0, Math.min(e.v.currentTime, e.end) - e.start)) * 1000;
+    if (e.outro) { try { e.outro.m && e.outro.m.pause(); e.outro.ms && e.outro.ms.disconnect(); URL.revokeObjectURL(e.outro.url); } catch {} }
+    const dur = (e.before + Math.max(0, Math.min(e.v.currentTime, e.end) - e.start) + (e.outro ? e.outro.dur : 0)) * 1000;
     try { await e.w.stop(dur); } catch {}
     try { e.ms.disconnect(); e.lim.disconnect(); e.trim.disconnect(); } catch {} e.c.remove(); e.ov.remove(); e.v.removeAttribute('src'); e.v.load();
     this.exp = null;
@@ -3723,7 +4239,7 @@ const Editor = {
       else if (tool === 'text') this.add({ type: 'fx', kind: 'text', text: 'Dein Text', pos: 'mitte', d: 3 });
       else if (tool === 'lower') this.add({ type: 'fx', kind: 'lower', text: myName(), text2: settings.showName || 'Host', d: 5 });
       else if (tool === 'title') this.add({ type: 'fx', kind: 'title', text: settings.showName || 'Mein Podcast', text2: 'Folge vom ' + day, d: 4 }, this.proj.trimIn);
-      else if (tool === 'outro') this.add({ type: 'fx', kind: 'outro', text: 'Danke fürs Zuhören!', text2: 'Folge uns, damit du keine Folge verpasst', d: 5 }, Math.max(this.proj.trimIn, this.proj.trimOut - 5));
+      else if (tool === 'outro') openSheet('outro');
     });
     $('#edPickGrid').addEventListener('click', e => {
       const b = e.target.closest('.pick'); if (!b) return;
@@ -4034,6 +4550,7 @@ function syncSettingsUI() {
   $('#setShow').value = settings.showName || '';
   $('#swatches').innerHTML = Object.entries(ACCENTS).map(([k, [a, b]]) => `<button type="button" class="sw ${settings.accent === k ? 'on' : ''}" data-v="${k}" style="background:linear-gradient(135deg,${a},${b})" aria-label="${k}"></button>`).join('');
   $('#kbdTitle').hidden = $('#kbdGroup').hidden = isTouch;
+  SceneUI.labels(); OutroUI.labels();
   refreshDevices(); updateControls();
 }
 
@@ -4153,6 +4670,11 @@ function bind() {
   $('#setAvRemove').addEventListener('click', removeAvatar);
   $('#avatarFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) pickAvatar(f); });
   $('#sfxLobby').addEventListener('click', () => openSheet('sounds'));
+  $('#sceneLobby').addEventListener('click', () => SceneUI.open());
+  $('#outroLobby').addEventListener('click', () => openSheet('outro'));
+  $('#setScene').addEventListener('click', () => SceneUI.open());
+  $('#setOutro').addEventListener('click', () => openSheet('outro'));
+  SceneUI.bind(); OutroUI.bind();
   $('#sfxAdd').addEventListener('click', () => $('#sfxFile').click());
   $('#permBtn').addEventListener('click', initMedia);
   $('#pvMic').addEventListener('click', toggleMic);
@@ -4221,7 +4743,8 @@ function bind() {
   $('#setSend').addEventListener('change', e => { settings.sendStudio = e.target.checked; saveSettings(); });
   $('#segQ').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; settings.quality = b.dataset.v; saveSettings(); syncSettingsUI(); if (S.camOn && Rec.state === 'idle') { try { await startCam(); } catch (er) { mediaError(er, 'Kamera'); } } });
   $('#recModeSw').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || Rec.state !== 'idle' || settings.recMode === b.dataset.v) return;
+    const b = e.target.closest('button'); if (b && b.dataset.act === 'scene') { SceneUI.open(); return; }
+    if (!b || Rec.state !== 'idle' || settings.recMode === b.dataset.v) return;
     settings.recMode = b.dataset.v; saveSettings(); syncSettingsUI();
     Island.notify(settings.recMode === 'video' ? 'Aufnahme mit Video – MP4 für deine Zuschauer' : 'Aufnahme nur Ton – kein Video', settings.recMode === 'video' ? 'cam' : 'mic', settings.recMode === 'video' ? 'var(--green)' : 'var(--orange)');
   });
@@ -4303,6 +4826,8 @@ async function deleteAccount() {
 async function init() {
   bind();
   await DB.open();
+  BgStore.onload = () => { if (SceneUI.built) SceneUI.thumbs(); AppBg.tick(true); };
+  AppBg.init(); BgStore.load(); Outro.init();
   await Auth.restore();
   if (Auth.current()) {
     showLobbyView();
@@ -4321,7 +4846,7 @@ async function init() {
 init();
 
 // Für Tests & Entwicklung
-window.PodcastStudio = { S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth, Spotify, Presence, Contacts, Invites, Diag, Editor, edRender, icon, drawBadge, APP_VERSION };
+window.PodcastStudio = { Scenes, Outro, S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth, Spotify, Presence, Contacts, Invites, Diag, Editor, edRender, icon, drawBadge, APP_VERSION };
 })();
 </script>
 </body>
