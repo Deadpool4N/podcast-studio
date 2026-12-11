@@ -565,6 +565,7 @@ body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
         </div>
         <p class="foot err" id="liErr" role="alert" hidden></p>
         <button class="btn-primary" type="submit" id="liBtn"><span data-icon="lock"></span>Anmelden</button>
+        <div class="pwtools"><button type="button" class="txtbtn blue" id="liForgot"><span data-icon="key"></span>Passwort vergessen?</button></div>
       </form>
 
       <div class="warn" id="authWarn" hidden></div>
@@ -815,6 +816,9 @@ body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
     <div class="scgrid" id="scGrid"></div>
     <input type="file" id="scFile" accept="image/*" hidden>
     <button type="button" class="btn-glass" id="scPick" style="width:100%;margin-bottom:10px"><span data-icon="upload"></span><span id="scPickLbl">Eigenes Bild hochladen</span></button>
+    <input type="file" id="scVidFile" accept="video/*,.mp4,.mov,.m4v,.webm" hidden>
+    <button type="button" class="btn-glass" id="scVidPick" style="width:100%;margin-bottom:10px"><span data-icon="film"></span><span id="scVidLbl">Eigenes Video hochladen (MP4)</span></button>
+    <button type="button" class="btn-glass" id="scClear" style="width:100%;margin-bottom:10px;color:var(--red)" hidden><span data-icon="trash"></span>Eigenes Bild und Video entfernen</button>
     <div class="group">
       <label class="row"><span class="ricon" style="--c:var(--gray)" data-icon="sliders"></span><span class="lbl">Abdunkeln</span><input type="range" id="scDim" min="0" max="0.8" step="0.05" aria-label="Abdunkeln"></label>
       <label class="row"><span class="ricon" style="--c:var(--teal)" data-icon="imageI"></span><span class="lbl">Auch als App-Hintergrund</span><input type="checkbox" class="switch" id="scApp"></label>
@@ -851,6 +855,27 @@ body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
   </div>
 </section>
 
+
+<section class="sheet" id="sheet-reset" aria-label="Passwort zurücksetzen">
+  <div class="grabber"></div>
+  <div class="sheet-head"><span></span><h2>Passwort zurücksetzen</h2><button class="xbtn" data-close aria-label="Schließen"><span data-icon="x"></span></button></div>
+  <div class="sheet-body">
+    <form id="rsForm" novalidate>
+      <p class="foot" style="margin-top:0">Dein Konto liegt nur auf diesem Gerät. Hier legst du ein neues Passwort fest. Name, Profilbild und deine Aufnahmen bleiben erhalten.</p>
+      <div class="group"><label class="row"><span class="ricon" style="--c:var(--gray)" data-icon="person"></span><input id="rsName" class="field left" placeholder="Name deines Kontos" maxlength="24" autocomplete="username" autocapitalize="words" spellcheck="false"></label></div>
+      <div class="group" id="rsGroup">
+        <label class="row"><span class="ricon" style="--c:var(--blue)" data-icon="key"></span><input id="rsPw" type="password" class="field left" placeholder="Neues Passwort" maxlength="64" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="ibtn" id="rsEye" aria-label="Passwort zeigen"></button></label>
+        <label class="row"><span class="ricon" style="--c:var(--gray)" data-icon="lock"></span><input id="rsPw2" type="password" class="field left" placeholder="Neues Passwort wiederholen" maxlength="64" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      </div>
+      <ul class="pwrules" id="rsRules" aria-live="polite"></ul>
+      <div class="pwtools"><button type="button" class="txtbtn blue" id="rsSuggest"><span data-icon="sparkles"></span>Sicheres Passwort vorschlagen</button></div>
+      <p class="foot err" id="rsErr" role="alert" hidden></p>
+      <button class="btn-primary" type="submit" id="rsBtn"><span data-icon="check"></span>Neues Passwort speichern</button>
+      <p class="foot">Hinweis: Wer dieses Gerät benutzt, kann das Passwort so zurücksetzen. Das Konto schützt deinen Namen in der App, nicht das Gerät selbst.</p>
+    </form>
+  </div>
+</section>
+
 <section class="sheet" id="sheet-voice" aria-label="Stimmverzerrer">
   <div class="grabber"></div>
   <div class="sheet-head"><span></span><h2>Stimmverzerrer</h2><button class="xbtn" data-close aria-label="Schließen"><span data-icon="x"></span></button></div>
@@ -868,7 +893,7 @@ body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
   <div class="sheet-body">
     <form id="pwForm" novalidate>
       <input type="text" id="pwUser" autocomplete="username" hidden>
-      <div class="group"><label class="row"><span class="ricon" style="--c:var(--gray)" data-icon="lock"></span><input id="pwOld" type="password" class="field left" placeholder="Aktuelles Passwort" autocomplete="current-password" autocapitalize="off" spellcheck="false"></label></div>
+      <div class="group"><label class="row"><span class="ricon" style="--c:var(--gray)" data-icon="lock"></span><input id="pwOld" type="password" class="field left" placeholder="Aktuelles Passwort" autocomplete="current-password" autocapitalize="off" spellcheck="false"><button type="button" class="ibtn" id="pwOldEye" aria-label="Passwort zeigen"></button></label></div>
       <div class="group" id="pwNewGroup">
         <label class="row"><span class="ricon" style="--c:var(--blue)" data-icon="key"></span><input id="pwNew" type="password" class="field left" placeholder="Neues Passwort" maxlength="64" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="ibtn" id="pwEye" aria-label="Passwort zeigen"></button></label>
         <label class="row"><span class="ricon" style="--c:var(--gray)" data-icon="lock"></span><input id="pwNew2" type="password" class="field left" placeholder="Neues Passwort wiederholen" maxlength="64" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
@@ -914,7 +939,7 @@ const CONFIG = {
   maxPeople: 4,
   idPrefix: 'podstudio-v1-',
 };
-const APP_VERSION = '2026-12-11.05';  // immer zweistellig hochzählen (Vergleich als Text)
+const APP_VERSION = '2026-12-11.06';  // immer zweistellig hochzählen (Vergleich als Text)
 
 /* =====================================================================
    Helfer
@@ -1996,9 +2021,11 @@ const Scenes = {
     if (!c) { if (this.cache.size > 90) this.cache.clear(); c = document.createElement('canvas'); c.width = W; c.height = H; fn(c.getContext('2d'), W, H, H / 1080); this.cache.set(k, c); }
     return c;
   },
-  has(id) { return id === 'custom' ? !!this.customImg : !!this[id] && typeof this[id] === 'function' && SCENES.some(x => x.id === id); },
+  videoEl: null,
+  has(id) { return id === 'video' ? !!(this.videoEl && this.videoEl.readyState >= 2) : id === 'custom' ? !!this.customImg : !!this[id] && typeof this[id] === 'function' && SCENES.some(x => x.id === id); },
   draw(g, id, W, H, t) {
     if (id === 'custom') { if (!this.customImg) return false; this.custom(g, W, H, t); return true; }
+    if (id === 'video') { const v = this.videoEl; if (!v || v.readyState < 2) return false; if (v.paused && !v.ended) v.play().catch(() => {}); const s = Math.max(W / v.videoWidth, H / v.videoHeight), dw = v.videoWidth * s, dh = v.videoHeight * s; g.drawImage(v, (W - dw) / 2, (H - dh) / 2, dw, dh); return true; }
     if (id === 'studio' || !SCENES.some(x => x.id === id)) return false;
     if (W / H >= 1.6) { this[id](g, W, H, H / 1080, t); return true; }
     this.tall(g, id, W, H, t); return true;
@@ -2251,8 +2278,23 @@ const Scenes = {
 // Das eigene Bild (Hintergrund) liegt in der Datenbank und wird beim Start geladen
 const BgStore = {
   async load() {
+    try { const rv = await DB.get('kv', 'bgvid'); if (rv && rv.blob) { await this.mkVideo(rv.blob); if (this.onload) this.onload(); } } catch {}
     try { const r = await DB.get('kv', 'bgimg'); if (r && r.blob) { const url = URL.createObjectURL(r.blob), i = new Image(); i.onload = () => { Scenes.customImg = i; if (this.onload) this.onload(); }; i.src = url; } } catch {}
   },
+  mkVideo(blob) {
+    const old = Scenes.videoEl; if (old) { try { old.pause(); URL.revokeObjectURL(old.src); old.remove(); } catch {} }
+    const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
+    v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1'; document.body.appendChild(v);
+    v.src = URL.createObjectURL(blob); Scenes.videoEl = v;
+    return new Promise((res, rej) => { const done = () => { v.play().catch(() => {}); res(v); }; v.addEventListener('loadeddata', done, { once: true }); v.addEventListener('error', () => rej(new Error('Video nicht lesbar')), { once: true }); setTimeout(() => rej(new Error('Video nicht lesbar')), 15000); });
+  },
+  async setVideo(file) {
+    if (file.size > 500 * 1024 * 1024) throw new Error('Das Video ist zu groß (max. 500 MB).');
+    await this.mkVideo(file); const v = Scenes.videoEl;
+    if (!v.videoWidth) throw new Error('Das Video kann in diesem Browser nicht abgespielt werden. Nimm am besten MP4 (H.264).');
+    await DB.put('kv', { k: 'bgvid', blob: file, name: file.name });
+  },
+  async clear() { try { await DB.del('kv', 'bgimg'); await DB.del('kv', 'bgvid'); } catch {} Scenes.customImg = null; const v = Scenes.videoEl; if (v) { try { v.pause(); URL.revokeObjectURL(v.src); v.remove(); } catch {} } Scenes.videoEl = null; },
   async set(file) {
     const bmp = await new Promise((res, rej) => { const url = URL.createObjectURL(file), i = new Image(); i.onload = () => { URL.revokeObjectURL(url); res(i); }; i.onerror = () => rej(new Error('Bild nicht lesbar')); i.src = url; });
     const sc = Math.min(1, 1920 / Math.max(bmp.naturalWidth, bmp.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(bmp.naturalWidth * sc); c.height = Math.round(bmp.naturalHeight * sc); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
@@ -2310,7 +2352,7 @@ const Comp = {
   drawBg(W, H, u, t) {
     const g = this.g, [a1, a2] = this.accent();
     if (settings.scene && settings.scene !== 'studio' && Scenes.draw(g, settings.scene, W, H, t)) {
-      if (W >= 960) Scenes.finish(g, W, H, t);
+      if (W >= 960 && settings.scene !== 'custom' && settings.scene !== 'video') Scenes.finish(g, W, H, t);
       if (settings.sceneDim > 0) { g.fillStyle = `rgba(0,0,0,${settings.sceneDim})`; g.fillRect(0, 0, W, H); }
       const vg = g.createRadialGradient(W / 2, H / 2, H * 0.5, W / 2, H / 2, W * 0.8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.35)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
       return;
@@ -2441,12 +2483,12 @@ const Comp = {
 const SceneUI = {
   built: false, timer: null, drag: null,
   open() { openSheet('scene'); },
-  nameOf(id) { return id === 'custom' ? 'Eigenes Bild' : (SCENES.find(x => x.id === id) || SCENES[0]).name; },
+  nameOf(id) { return id === 'custom' ? 'Eigenes Bild' : id === 'video' ? 'Eigenes Video' : (SCENES.find(x => x.id === id) || SCENES[0]).name; },
   buildGrid() {
     const grid = $('#scGrid'); grid.innerHTML = '';
-    for (const sc of SCENES.concat([{ id: 'custom', name: 'Eigenes Bild' }])) {
+    for (const sc of SCENES.concat([{ id: 'custom', name: 'Eigenes Bild' }, { id: 'video', name: 'Eigenes Video' }])) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'sctile'; b.dataset.id = sc.id;
-      if (sc.id === 'custom') b.innerHTML = `<span class="scadd">${icon('imageI')}</span><span>${esc(sc.name)}</span>`;
+      if (sc.id === 'custom' || sc.id === 'video') b.innerHTML = `<span class="scadd">${icon(sc.id === 'video' ? 'film' : 'imageI')}</span><span>${esc(sc.name)}</span>`;
       else { const c = document.createElement('canvas'); c.width = 480; c.height = 270; b.appendChild(c); const sp = document.createElement('span'); sp.textContent = sc.name; b.appendChild(sp); }
       grid.appendChild(b);
     }
@@ -2458,6 +2500,8 @@ const SceneUI = {
       if (sc.id === 'studio') { const keep = settings.scene, pg = Comp.g; settings.scene = 'studio'; Comp.g = g; try { Comp.drawBg(480, 270, 270 / 1080, 5); } finally { settings.scene = keep; Comp.g = pg; } }
       else Scenes.draw(g, sc.id, 480, 270, 8);
     }
+    const vb = $('#scGrid [data-id="video"]'), vv = Scenes.videoEl;
+    if (vb && vv && vv.videoWidth) { let c = vb.querySelector('canvas'); if (!c) { c = document.createElement('canvas'); c.width = 480; c.height = 270; vb.replaceChild(c, vb.querySelector('.scadd')); } Scenes.draw(c.getContext('2d'), 'video', 480, 270, 0); }
     const cb = $('#scGrid [data-id="custom"]');
     if (cb && Scenes.customImg) { let c = cb.querySelector('canvas'); if (!c) { c = document.createElement('canvas'); c.width = 480; c.height = 270; cb.replaceChild(c, cb.querySelector('.scadd')); } Scenes.custom(c.getContext('2d'), 480, 270, 0); }
   },
@@ -2477,6 +2521,8 @@ const SceneUI = {
     $$('#scShape button').forEach(b => b.classList.toggle('on', b.dataset.v === L.shape));
     $$('#scFrame button').forEach(b => b.classList.toggle('on', b.dataset.v === L.frame));
     $('#scPickLbl').textContent = Scenes.customImg ? 'Eigenes Bild ändern' : 'Eigenes Bild hochladen';
+    $('#scVidLbl').textContent = Scenes.videoEl ? 'Eigenes Video ändern' : 'Eigenes Video hochladen (MP4)';
+    $('#scClear').hidden = !(Scenes.customImg || Scenes.videoEl);
     this.labels();
   },
   labels() { const el = $('#setSceneVal'); if (el) el.textContent = this.nameOf(settings.scene); },
@@ -2492,6 +2538,7 @@ const SceneUI = {
     $('#scGrid').addEventListener('click', e => {
       const b = e.target.closest('.sctile'); if (!b) return; const id = b.dataset.id;
       if (id === 'custom' && !Scenes.customImg) { $('#scFile').click(); return; }
+      if (id === 'video' && !Scenes.videoEl) { $('#scVidFile').click(); return; }
       settings.scene = id; this.changed();
     });
     $('#scPick').addEventListener('click', () => $('#scFile').click());
@@ -2500,6 +2547,14 @@ const SceneUI = {
       try { await BgStore.set(f); settings.scene = 'custom'; if (!settings.sceneDim) settings.sceneDim = 0.25; this.changed(true); Island.notify('Eigenes Bild als Hintergrund gesetzt', 'check', 'var(--green)'); }
       catch (err) { dialog({ title: 'Bild nicht lesbar', message: 'Wähle ein Foto als JPG, PNG oder WebP.' }); }
     });
+    $('#scVidPick').addEventListener('click', () => $('#scVidFile').click());
+    $('#scVidFile').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      const pr = $('#scVidLbl'), old = pr.textContent; pr.textContent = 'Video wird geladen …';
+      try { await BgStore.setVideo(f); settings.scene = 'video'; if (!settings.sceneDim) settings.sceneDim = 0.15; this.changed(true); setTimeout(() => this.thumbs(), 700); Island.notify('Eigenes Video als Hintergrund gesetzt', 'check', 'var(--green)'); }
+      catch (err) { dialog({ title: 'Video nicht möglich', message: String(err && err.message || err) }); pr.textContent = old; }
+    });
+    $('#scClear').addEventListener('click', async () => { await BgStore.clear(); if (settings.scene === 'custom' || settings.scene === 'video') settings.scene = 'studio'; if (this.built) this.buildGrid(); this.changed(true); });
     $('#scDim').addEventListener('input', e => { settings.sceneDim = +e.target.value; saveSettings(); AppBg.tick(true); });
     $('#scApp').addEventListener('change', e => { settings.appBg = e.target.checked; saveSettings(); AppBg.tick(true); });
     const seg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); this.sync(); saveSettings(); syncSettingsUI(); });
@@ -3245,6 +3300,18 @@ const Auth = {
     this.write(this.KEY, this.list().map(x => x.id === a.id ? Object.assign({}, x, { salt, iter: this.ITER, hash, pwChanged: Date.now() }) : x));
     return pw;
   },
+  async resetPassword(name, pw, pw2) {
+    if (!window.crypto || !crypto.subtle) throw new Error('Das braucht eine sichere Verbindung (HTTPS).');
+    const a = this.find(name); if (!a) throw new Error('Dieses Konto gibt es auf diesem Gerät nicht.');
+    const perr = this.pwError(pw, pw2); if (perr) throw new Error(perr);
+    pw = this.pwNorm(pw);
+    if (await this.pwInUse(pw, a.id)) throw new Error('Dieses Passwort kann nicht verwendet werden. Bitte wähle ein anderes.');
+    const salt = b64enc(crypto.getRandomValues(new Uint8Array(16))), hash = await this.hash(pw, salt, this.ITER);
+    this.write(this.LKEY, null);
+    this.write(this.KEY, this.list().map(x => x.id === a.id ? Object.assign({}, x, { salt, iter: this.ITER, hash, pwChanged: Date.now() }) : x));
+    this.write(this.SKEY, { id: a.id, at: Date.now() }); this.keep();
+    return { acc: a, pw };
+  },
   remove(id) { this.write(this.KEY, this.list().filter(a => a.id !== id)); },
   logout() { this.write(this.SKEY, null); },
 };
@@ -3328,11 +3395,35 @@ const AuthUI = {
       catch (er) { this.fail($('#loginForm .group:nth-of-type(2)'), er.message); $('#liPw').select(); }
       finally { setBusy(btn, false); }
     });
+    // Passwort vergessen
+    let rsTried = false;
+    const rsPaint = () => { $('#rsErr').hidden = true; paintRules($('#rsRules'), $('#rsPw').value, $('#rsPw2').value, rsTried); };
+    $('#rsPw').addEventListener('input', rsPaint); $('#rsPw2').addEventListener('input', rsPaint); $('#rsName').addEventListener('input', () => { $('#rsErr').hidden = true; });
+    eyeToggle($('#rsEye'), [$('#rsPw'), $('#rsPw2')]);
+    $('#liForgot').addEventListener('click', () => {
+      rsTried = false; for (const id of ['#rsPw', '#rsPw2']) { $(id).value = ''; $(id).type = 'password'; }
+      $('#rsName').value = $('#liName').value; openSheet('reset'); rsPaint();
+    });
+    $('#rsSuggest').addEventListener('click', () => { const pw = Auth.genPassword(); $('#rsPw').value = pw; $('#rsPw2').value = pw; $('#rsPw').type = $('#rsPw2').type = 'text'; $('#rsEye').innerHTML = icon('eyeOff'); rsPaint(); });
+    $('#rsForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = $('#rsBtn'), er = $('#rsErr'), name = $('#rsName').value, pw = $('#rsPw').value, pw2 = $('#rsPw2').value;
+      const bad = m => { er.hidden = false; er.textContent = m; };
+      if (!name.trim()) return bad('Bitte gib den Namen deines Kontos ein.');
+      if (!Auth.find(name)) return bad('Dieses Konto gibt es auf diesem Gerät nicht.');
+      const perr = Auth.pwError(pw, pw2); if (perr) { rsTried = true; rsPaint(); return bad(perr); }
+      const ok = await dialog({ title: 'Passwort wirklich ändern?', message: `Das alte Passwort von „${Auth.find(name).name}“ gilt danach nicht mehr.`, buttons: [{ label: 'Abbrechen', style: 'cancel' }, { label: 'Zurücksetzen', style: 'primary' }] });
+      if (ok !== 1) return;
+      setBusy(btn, true);
+      try { const { acc, pw: saved } = await Auth.resetPassword(name, pw, pw2); await rememberLogin(acc.name, saved); for (const id of ['#rsPw', '#rsPw2', '#liPw']) $(id).value = ''; closeSheets(); this.pickId = null; showLobbyView(); setTimeout(() => Island.notify('Neues Passwort gespeichert', 'check', 'var(--green)'), 400); }
+      catch (x) { bad(x.message); }
+      finally { setBusy(btn, false); }
+    });
     // Passwort ändern
     let pwTried = false;
     const pwPaint = () => { $('#pwErr').hidden = true; paintRules($('#pwRules'), $('#pwNew').value, $('#pwNew2').value, pwTried); };
     $('#pwNew').addEventListener('input', pwPaint); $('#pwNew2').addEventListener('input', pwPaint); $('#pwOld').addEventListener('input', () => { $('#pwErr').hidden = true; });
-    eyeToggle($('#pwEye'), [$('#pwNew'), $('#pwNew2')]);
+    eyeToggle($('#pwEye'), [$('#pwNew'), $('#pwNew2')]); eyeToggle($('#pwOldEye'), [$('#pwOld')]);
     $('#setPw').addEventListener('click', () => {
       pwTried = false; for (const id of ['#pwOld', '#pwNew', '#pwNew2']) $(id).value = '';
       const a = Auth.current(); $('#pwUser').value = a ? a.name : ''; openSheet('pw'); pwPaint();
@@ -4904,7 +4995,8 @@ async function init() {
 init();
 
 // Für Tests & Entwicklung
-window.PodcastStudio = { Scenes, Outro, S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth, Spotify, Presence, Contacts, Invites, Diag, Editor, edRender, icon, drawBadge, APP_VERSION };
+document.addEventListener('pointerdown', () => { const v = Scenes.videoEl; if (v && v.paused) v.play().catch(() => {}); }, { passive: true });
+window.PodcastStudio = { BgStore, Scenes, Outro, S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth, Spotify, Presence, Contacts, Invites, Diag, Editor, edRender, icon, drawBadge, APP_VERSION };
 })();
 </script>
 </body>
