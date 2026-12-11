@@ -764,7 +764,7 @@ body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
     <div class="group-title">Kamera</div>
     <div class="group">
       <label class="row"><span class="ricon" style="--c:var(--green)" data-icon="cam"></span><span class="lbl">Kamera</span><select id="setCam" class="sel"></select></label>
-      <div class="row"><span class="ricon" style="--c:var(--teal)" data-icon="sparkles"></span><span class="lbl">Qualität</span><div class="seg" id="segQ"><button data-v="720">720p</button><button data-v="1080">1080p</button></div></div>
+      <div class="row"><span class="ricon" style="--c:var(--teal)" data-icon="sparkles"></span><span class="lbl">Qualität</span><div class="seg" id="segQ"><button data-v="720">720p</button><button data-v="1080">1080p</button><button data-v="2160">4K</button></div></div>
     </div>
     <div class="group-title">Videofolge</div>
     <div class="group">
@@ -914,7 +914,7 @@ const CONFIG = {
   maxPeople: 4,
   idPrefix: 'podstudio-v1-',
 };
-const APP_VERSION = '2026-12-11.02';  // immer zweistellig hochzählen (Vergleich als Text)
+const APP_VERSION = '2026-12-11.04';  // immer zweistellig hochzählen (Vergleich als Text)
 
 /* =====================================================================
    Helfer
@@ -1894,12 +1894,12 @@ const VIDEO_MIMES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs
 const pickMime = list => (window.MediaRecorder && MediaRecorder.isTypeSupported) ? (list.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch { return false; } }) || '') : '';
 async function startVideoMix(session, writers) {
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('Dieser Browser kann kein Video aufnehmen. Stelle in den Einstellungen auf „Nur Audio“.');
-  const hd = settings.quality !== '720', W = hd ? 1920 : 1280, H = hd ? 1080 : 720;
+  const k4 = settings.quality === '2160' && !isTouch, hd = settings.quality !== '720', W = k4 ? 3840 : hd ? 1920 : 1280, H = k4 ? 2160 : hd ? 1080 : 720;
   const vs = Comp.start(W, H);
   const ms = new MediaStream([vs.getVideoTracks()[0], S.N.recDest.stream.getAudioTracks()[0]]);
   const mime = pickMime(VIDEO_MIMES);
   // Spotify empfiehlt MP4 mit H.264 + AAC und etwa einen Keyframe pro Sekunde
-  const w = new MediaWriter({ session, kind: 'video', name: `Video-Mix (${H}p)`, who: 'Alle', codecs: mime }, ms, mime, { videoBitsPerSecond: hd ? 10000000 : 6000000, audioBitsPerSecond: 256000, videoKeyFrameIntervalDuration: 1000 });
+  const w = new MediaWriter({ session, kind: 'video', name: `Video-Mix (${H}p)`, who: 'Alle', codecs: mime }, ms, mime, { videoBitsPerSecond: k4 ? 36000000 : hd ? 10000000 : 6000000, audioBitsPerSecond: 256000, videoKeyFrameIntervalDuration: 1000 });
   await w.start(); writers.push(w);
 }
 
@@ -2000,7 +2000,25 @@ const Scenes = {
   draw(g, id, W, H, t) {
     if (id === 'custom') { if (!this.customImg) return false; this.custom(g, W, H, t); return true; }
     if (id === 'studio' || !SCENES.some(x => x.id === id)) return false;
-    this[id](g, W, H, H / 1080, t); return true;
+    if (W / H >= 1.6) { this[id](g, W, H, H / 1080, t); return true; }
+    this.tall(g, id, W, H, t); return true;
+  },
+  // Hoch- und 4:3-Format (Handy, iPad): Die Szene wird im Querformat gezeichnet, passend zugeschnitten; darüber geht der Himmel weiter
+  tall(g, id, W, H, t) {
+    const Vh = Math.min(H, Math.max(W / 1.6, H * 0.6)), Vw = Math.round(Vh * 16 / 9), off = Math.round(H - Vh), u = Vh / 1080;
+    const k = 'buf' + Vw + 'x' + Math.round(Vh); let buf = this.cache.get(k); if (!buf) { buf = document.createElement('canvas'); buf.width = Vw; buf.height = Math.round(Vh); this.cache.set(k, buf); }
+    const bg = buf.getContext('2d'); bg.clearRect(0, 0, Vw, Vh); this[id](bg, Vw, Math.round(Vh), u, t);
+    const cx = -(Vw - W) * ({ space: 0.88, winter: 0.7 }[id] || 0.5);
+    if (off > 0) {
+      let sm = this.cache.get('smooth'); if (!sm) { sm = document.createElement('canvas'); sm.width = 2; sm.height = 1; this.cache.set('smooth', sm); }
+      const sg = sm.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.clearRect(0, 0, 2, 1); sg.drawImage(buf, 0, 0, Vw, 3, 0, 0, 2, 1);
+      g.imageSmoothingQuality = 'high'; g.drawImage(sm, 0, 0, 2, 1, 0, 0, W, off + 2);
+      g.save(); g.beginPath(); g.rect(0, 0, W, off); g.clip();
+      if (id !== 'beach' && id !== 'autumn') this.stars(g, W, off, Math.round(off / 6), off, t, 21, u * 1.5);
+      if (id === 'winter') this.winterSnow(g, W, off, u, t + 9); if (id === 'autumn') this.autumnLeaves(g, W, off, u, t + 9);
+      g.restore();
+    }
+    g.drawImage(buf, cx, off);
   },
   custom(g, W, H, t) {
     const i = this.customImg, z = 1.03 + 0.02 * Math.sin(t * 0.07), s = Math.max(W / i.naturalWidth, H / i.naturalHeight) * z;
@@ -2011,6 +2029,9 @@ const Scenes = {
     for (let i = 0; i < 3; i++) {
       const ty = y - h * (0.1 + 0.25 * i), tw = w * (1 - 0.24 * i), th = h * 0.44;
       c.fillStyle = col; c.beginPath(); c.moveTo(x, ty - th); c.lineTo(x + tw / 2, ty); c.lineTo(x - tw / 2, ty); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.moveTo(x, ty - th); c.lineTo(x + tw / 2, ty); c.lineTo(x + tw * 0.04, ty); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.06)'; c.beginPath(); c.moveTo(x, ty - th); c.lineTo(x - tw / 2, ty); c.lineTo(x - tw * 0.3, ty); c.closePath(); c.fill();
+      if (h > 120) { c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = Math.max(1, h * 0.004); c.beginPath(); for (let k = 1; k < 4; k++) { const yy = ty - th * k * 0.22, ww = tw * (1 - k * 0.22) / 2; c.moveTo(x - ww, yy); c.quadraticCurveTo(x, yy + th * 0.06, x + ww, yy); } c.stroke(); }
       if (snow) { c.fillStyle = snow; c.beginPath(); c.moveTo(x, ty - th); c.lineTo(x + tw * 0.27, ty - th * 0.5); c.lineTo(x + tw * 0.1, ty - th * 0.42); c.lineTo(x, ty - th * 0.52); c.lineTo(x - tw * 0.12, ty - th * 0.4); c.lineTo(x - tw * 0.27, ty - th * 0.5); c.closePath(); c.fill(); }
     }
   },
@@ -2019,6 +2040,16 @@ const Scenes = {
     const gr = c.createLinearGradient(0, base - amp, 0, H); gr.addColorStop(0, c1); gr.addColorStop(1, c2); c.fillStyle = gr; c.beginPath(); c.moveTo(0, H);
     for (let x = 0; x <= W + 1; x += W / 90) c.lineTo(x, this.hillY(x, W, base, amp, f1, f2, ph)); c.lineTo(W, H); c.closePath(); c.fill();
   },
+  grainTile: null,
+  finish(g, W, H, t) {
+    if (!this.grainTile) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), d = x.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() - 0.5) * 120; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); this.grainTile = c; }
+    // weiche Licht-Tiefe: oben etwas heller, Ränder dunkler
+    const lg = g.createLinearGradient(0, 0, 0, H); lg.addColorStop(0, 'rgba(255,255,255,0.05)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(0,0,0,0.18)'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
+    g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = 0.16; const pat = g.createPattern(this.grainTile, 'repeat'); g.translate(Math.floor(Math.random() * 256), Math.floor(Math.random() * 256)); g.scale(H / 1080 > 1.5 ? 2 : 1, H / 1080 > 1.5 ? 2 : 1); g.fillStyle = pat; g.fillRect(-256, -256, W + 512, H + 512); g.restore();
+  },
+  haze(c, W, y, h, col, a) { const gr = c.createLinearGradient(0, y - h, 0, y + h); gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(0.5, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`); c.fillStyle = gr; c.fillRect(0, y - h, W, h * 2); },
+  glowSprite: null,
+  glow() { if (!this.glowSprite) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); this.glowSprite = c; } return this.glowSprite; },
   stars(g, W, H, n, maxY, t, seed, size) {
     g.fillStyle = '#fff';
     for (let i = 0; i < n; i++) { const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * (0.8 + hs(i + seed) * 1.8) + i * 3)); g.globalAlpha = a * 0.9; const r = (0.6 + hs(i * 5 + seed) * 1.5) * size; g.fillRect(hs(i + seed + 40) * W, hs(i + seed + 90) * maxY, r, r); }
@@ -2029,9 +2060,11 @@ const Scenes = {
     g.drawImage(this.layer('winter-sky', W, H, (c, W, H) => {
       const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#07112b'); sky.addColorStop(0.5, '#1b3665'); sky.addColorStop(1, '#4f86b4'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
       const mx = W * 0.82, my = H * 0.17, gr = c.createRadialGradient(mx, my, 0, mx, my, H * 0.27); gr.addColorStop(0, 'rgba(255,248,225,.5)'); gr.addColorStop(1, 'rgba(255,248,225,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+      c.save(); c.globalAlpha = 0.5; const mw = c.createLinearGradient(0, H * 0.45, W, 0); mw.addColorStop(0, 'rgba(160,190,255,0)'); mw.addColorStop(0.5, 'rgba(170,200,255,.16)'); mw.addColorStop(1, 'rgba(160,190,255,0)'); c.fillStyle = mw; c.beginPath(); c.moveTo(0, H * 0.5); c.lineTo(W, H * 0.02); c.lineTo(W, H * 0.22); c.lineTo(0, H * 0.7); c.fill(); c.restore();
+      c.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 700; i++) { const a = hs(i * 1.3) * W, b = hs(i * 2.7 + 5) * H * 0.55, k = Math.abs(b - (H * 0.5 - a * H * 0.46 / W)) / (H * 0.2); c.globalAlpha = Math.max(0, 0.5 - k) * 0.9; c.fillRect(a, b, 1 + hs(i) * 1.4, 1 + hs(i) * 1.4); } c.globalAlpha = 1;
       c.fillStyle = '#fff6df'; c.beginPath(); c.arc(mx, my, H * 0.045, 0, 6.3); c.fill(); c.fillStyle = 'rgba(190,200,225,.35)'; c.beginPath(); c.arc(mx - H * 0.012, my - H * 0.008, H * 0.011, 0, 6.3); c.arc(mx + H * 0.014, my + H * 0.014, H * 0.008, 0, 6.3); c.fill();
     }), 0, 0);
-    this.stars(g, W, H, 70, H * 0.5, t, 3, u * 1.6);
+    this.stars(g, W, H, 140, H * 0.55, t, 3, u * 1.5);
     g.save(); g.globalCompositeOperation = 'screen';
     for (let k = 0; k < 2; k++) {
       const col = k ? '170,120,255' : '70,255,170', y0 = H * (0.18 + k * 0.07), gr = g.createLinearGradient(0, y0 - H * 0.12, 0, y0 + H * 0.12); gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(0.5, `rgba(${col},${0.13 + 0.05 * Math.sin(t * 0.5 + k)})`); gr.addColorStop(1, `rgba(${col},0)`);
@@ -2044,11 +2077,18 @@ const Scenes = {
     g.drawImage(this.layer('winter-ground', W, H, (c, W, H) => {
       const trees = (n, base, amp, f1, f2, ph, hmin, hmax, col, snow, seed) => { for (let i = 0; i < n; i++) { const x = hs(i + seed) * W, y = this.hillY(x, W, base, amp, f1, f2, ph) + H * 0.01; this.pine(c, x, y, H * (hmin + hs(i * 7 + seed) * (hmax - hmin)), col, snow); } };
       this.hill(c, W, H, H * 0.62, H * 0.07, 1.3, 2.7, 1, '#bcd2ea', '#8fb0d2'); trees(26, H * 0.62, H * 0.07, 1.3, 2.7, 1, 0.07, 0.11, '#2c5b66', '#dbe9f6', 11);
-      this.hill(c, W, H, H * 0.74, H * 0.06, 1.1, 3.1, 2.4, '#dce9f6', '#b3cbe4'); trees(15, H * 0.74, H * 0.06, 1.1, 3.1, 2.4, 0.13, 0.2, '#14473f', '#f3f8fd', 31);
-      this.hill(c, W, H, H * 0.88, H * 0.05, 0.9, 2.2, 4, '#f4f9ff', '#d4e4f4');
+      this.haze(c, W, H * 0.7, H * 0.06, '215,230,248', 0.5); this.hill(c, W, H, H * 0.74, H * 0.06, 1.1, 3.1, 2.4, '#dce9f6', '#b3cbe4'); trees(15, H * 0.74, H * 0.06, 1.1, 3.1, 2.4, 0.13, 0.2, '#14473f', '#f3f8fd', 31);
+      this.haze(c, W, H * 0.84, H * 0.05, '235,244,255', 0.45); this.hill(c, W, H, H * 0.88, H * 0.05, 0.9, 2.2, 4, '#f4f9ff', '#d4e4f4');
+      for (let i = 0; i < 160; i++) { const x = hs(i + 200) * W, y = H * (0.86 + 0.14 * hs(i + 300)); c.fillStyle = 'rgba(120,150,190,.18)'; c.beginPath(); c.ellipse(x, y, H * (0.01 + 0.03 * hs(i)), H * 0.003, 0, 0, 6.3); c.fill(); }
       for (const [fx, hh] of [[0.03, 0.42], [0.1, 0.33], [0.2, 0.25], [0.88, 0.3], [0.96, 0.44], [0.8, 0.2]]) this.pine(c, W * fx, H * (0.97 + hh * 0.03), H * hh, '#0f3a33', '#fbfdff');
     }), 0, 0);
-    // Schneefall
+    // Schnee glitzert am Boden
+    g.fillStyle = '#fff'; for (let i = 0; i < 40; i++) { const a = 0.5 + 0.5 * Math.sin(t * 3 + i * 5.1); if (a < 0.7) continue; const x = hs(i + 800) * W, y = H * (0.84 + 0.15 * hs(i + 900)), r = (1.2 + 2 * a) * u; g.globalAlpha = a; g.fillRect(x - r * 2, y - 0.5 * u, r * 4, u); g.fillRect(x - 0.5 * u, y - r * 2, u, r * 4); } g.globalAlpha = 1;
+    this.winterSnow(g, W, H, u, t);
+  },
+  winterSnow(g, W, H, u, t) {
+    // Schneefall: nahe Flocken sind groß und weich (Tiefenunschärfe)
+    const gs = this.glow(); for (let i = 0; i < 26; i++) { const z = hs(i * 7.7), r = (14 + 30 * z) * u, x = (((hs(i + 70) * W + Math.sin(t * 0.4 + i) * 40 * u + t * 20 * u) % W) + W) % W, y = (hs(i + 170) * H + t * (110 + 120 * z) * u) % H; g.globalAlpha = 0.16 + 0.16 * z; g.drawImage(gs, x - r, y - r, r * 2, r * 2); } g.globalAlpha = 1;
     g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath();
     for (let i = 0; i < 120; i++) { const z = 0.3 + 0.7 * hs(i * 3.1), r = (1 + 3 * z) * u, x = (((hs(i) * W + Math.sin(t * 0.6 + i) * 22 * u * z + t * 12 * u * z) % W) + W) % W, y = (hs(i + 500) * H + t * (45 + 95 * z) * u) % H; g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.3); }
     g.fill();
@@ -2090,10 +2130,14 @@ const Scenes = {
   space(g, W, H, u, t) {
     g.drawImage(this.layer('space', W, H, (c, W, H, u) => {
       c.fillStyle = '#03030c'; c.fillRect(0, 0, W, H);
+      for (let i = 0; i < 900; i++) { const r = hs(i + 3); c.fillStyle = r < 0.15 ? '#ffd9b0' : r < 0.3 ? '#b8d0ff' : '#fff'; c.globalAlpha = 0.25 + 0.6 * hs(i * 3); const z = (0.5 + 1.4 * hs(i * 7)) * (H / 1080); c.fillRect(hs(i + 11) * W, hs(i + 51) * H, z, z); } c.globalAlpha = 1;
       for (const [cx, cy, r, col] of [[0.2, 0.25, 0.55, '110,60,200'], [0.85, 0.7, 0.5, '30,110,230'], [0.6, 0.1, 0.35, '230,60,150'], [0.35, 0.9, 0.4, '60,200,200']]) { const gr = c.createRadialGradient(W * cx, H * cy, 0, W * cx, H * cy, W * r); gr.addColorStop(0, `rgba(${col},.28)`); gr.addColorStop(1, `rgba(${col},0)`); c.fillStyle = gr; c.fillRect(0, 0, W, H); }
       const px = W * 0.84, py = H * 0.3, pr = H * 0.13, pg = c.createRadialGradient(px - pr * 0.4, py - pr * 0.4, pr * 0.1, px, py, pr); pg.addColorStop(0, '#ffd9a8'); pg.addColorStop(0.6, '#e0805a'); pg.addColorStop(1, '#6a2a52');
       c.save(); c.translate(px, py); c.rotate(-0.38); c.strokeStyle = 'rgba(255,225,190,.55)'; c.lineWidth = pr * 0.14; c.beginPath(); c.ellipse(0, 0, pr * 1.8, pr * 0.45, 0, Math.PI, 6.2832); c.stroke(); c.restore();
+      const ag = c.createRadialGradient(px, py, pr * 0.95, px, py, pr * 1.35); ag.addColorStop(0, 'rgba(255,170,110,.45)'); ag.addColorStop(1, 'rgba(255,170,110,0)'); c.fillStyle = ag; c.beginPath(); c.arc(px, py, pr * 1.35, 0, 6.3); c.fill();
       c.fillStyle = pg; c.beginPath(); c.arc(px, py, pr, 0, 6.3); c.fill();
+      c.save(); c.beginPath(); c.arc(px, py, pr, 0, 6.3); c.clip(); for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? 'rgba(120,50,60,.22)' : 'rgba(255,230,190,.16)'; const yy = py - pr + pr * 2 * (i / 9 + 0.04), hh = pr * 0.13; c.beginPath(); c.moveTo(px - pr, yy); c.quadraticCurveTo(px, yy + pr * 0.06 * (i % 3 - 1), px + pr, yy); c.lineTo(px + pr, yy + hh); c.quadraticCurveTo(px, yy + hh + pr * 0.06 * (i % 3 - 1), px - pr, yy + hh); c.fill(); }
+      const sd = c.createRadialGradient(px - pr * 0.45, py - pr * 0.45, pr * 0.2, px - pr * 0.1, py - pr * 0.1, pr * 1.25); sd.addColorStop(0, 'rgba(0,0,0,0)'); sd.addColorStop(0.65, 'rgba(0,0,10,.25)'); sd.addColorStop(1, 'rgba(0,0,15,.8)'); c.fillStyle = sd; c.fillRect(px - pr, py - pr, pr * 2, pr * 2); c.restore();
       c.save(); c.translate(px, py); c.rotate(-0.38); c.strokeStyle = 'rgba(255,225,190,.75)'; c.lineWidth = pr * 0.14; c.beginPath(); c.ellipse(0, 0, pr * 1.8, pr * 0.45, 0, 0, Math.PI); c.stroke(); c.restore();
       const mx = W * 0.1, my = H * 0.78, mr = H * 0.06, mg = c.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, 0, mx, my, mr); mg.addColorStop(0, '#f2f4ff'); mg.addColorStop(1, '#7c82a8'); c.fillStyle = mg; c.beginPath(); c.arc(mx, my, mr, 0, 6.3); c.fill();
     }), 0, 0);
@@ -2114,10 +2158,12 @@ const Scenes = {
       c.save(); c.beginPath(); c.rect(0, 0, W, hz); c.clip(); c.drawImage(tmp, 0, 0); c.restore();
       c.fillStyle = '#12002b'; c.beginPath(); c.moveTo(0, hz); for (let i = 0; i <= 14; i++) { const x = W * (i / 14) * 0.38; c.lineTo(x, hz - H * (0.04 + 0.09 * hs(i + 2)) * (1 - i / 16)); } c.lineTo(W * 0.38, hz); c.closePath(); c.fill();
       c.beginPath(); c.moveTo(W, hz); for (let i = 0; i <= 14; i++) { const x = W - W * (i / 14) * 0.38; c.lineTo(x, hz - H * (0.04 + 0.09 * hs(i + 22)) * (1 - i / 16)); } c.lineTo(W * 0.62, hz); c.closePath(); c.fill();
+      const bl = c.createRadialGradient(W / 2, hz, 0, W / 2, hz, H * 0.6); bl.addColorStop(0, 'rgba(255,90,170,.5)'); bl.addColorStop(1, 'rgba(255,90,170,0)'); c.fillStyle = bl; c.fillRect(0, 0, W, hz + H * 0.1);
       c.strokeStyle = 'rgba(0,240,255,.7)'; c.lineWidth = 2 * u; c.beginPath(); c.moveTo(0, hz - 1); c.lineTo(W, hz - 1); c.stroke();
       const gg = c.createLinearGradient(0, hz, 0, H); gg.addColorStop(0, '#2a0050'); gg.addColorStop(1, '#0a0018'); c.fillStyle = gg; c.fillRect(0, hz, W, H - hz);
     }), 0, 0);
     this.stars(g, W, H, 60, hz * 0.7, t, 8, u * 1.5);
+    g.save(); g.globalAlpha = 0.07; g.fillStyle = '#000'; for (let y = 0; y < H; y += 4 * u) g.fillRect(0, y, W, 1.4 * u); g.restore();
     g.lineWidth = 2.2 * u;
     for (let pass = 0; pass < 2; pass++) {
       g.strokeStyle = pass ? 'rgba(255,60,200,.95)' : 'rgba(255,60,200,.25)'; g.lineWidth = (pass ? 1.6 : 5) * u; g.beginPath();
@@ -2133,13 +2179,16 @@ const Scenes = {
       const sky = c.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, '#1d2a6e'); sky.addColorStop(0.55, '#d4547a'); sky.addColorStop(1, '#ffcf8a'); c.fillStyle = sky; c.fillRect(0, 0, W, hz);
       const sx = W * 0.5, sy = hz - H * 0.03, gr = c.createRadialGradient(sx, sy, 0, sx, sy, H * 0.5); gr.addColorStop(0, 'rgba(255,220,150,.8)'); gr.addColorStop(1, 'rgba(255,160,100,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, hz);
       c.save(); c.beginPath(); c.rect(0, 0, W, hz); c.clip(); c.fillStyle = '#fff1c0'; c.beginPath(); c.arc(sx, sy, H * 0.07, 0, 6.3); c.fill(); c.restore();
+      for (let i = 0; i < 9; i++) { const cx = W * hs(i + 4), cy = H * (0.07 + 0.28 * hs(i * 2 + 1)), cw = W * (0.1 + 0.18 * hs(i + 9)); const cg = c.createLinearGradient(0, cy - 8, 0, cy + 8); cg.addColorStop(0, 'rgba(255,200,160,.5)'); cg.addColorStop(1, 'rgba(120,60,110,.35)'); c.fillStyle = cg; c.beginPath(); c.ellipse(cx, cy, cw, H * 0.012 + H * 0.01 * hs(i), 0, 0, 6.3); c.fill(); }
       const sea = c.createLinearGradient(0, hz, 0, H * 0.82); sea.addColorStop(0, '#ff9a76'); sea.addColorStop(0.3, '#c0527a'); sea.addColorStop(1, '#0d4a6e'); c.fillStyle = sea; c.fillRect(0, hz, W, H * 0.3);
+      const sc2 = c.createLinearGradient(W * 0.5 - 60, hz, W * 0.5 + 60, hz); sc2.addColorStop(0, 'rgba(255,220,150,0)'); sc2.addColorStop(0.5, 'rgba(255,220,150,.45)'); sc2.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = sc2; c.fillRect(W * 0.5 - H * 0.12, hz, H * 0.24, H * 0.3);
       c.fillStyle = '#e9c68b'; c.beginPath(); c.moveTo(0, H); c.lineTo(0, H * 0.86); c.quadraticCurveTo(W * 0.5, H * 0.76, W, H * 0.88); c.lineTo(W, H); c.closePath(); c.fill();
       const sg = c.createLinearGradient(0, H * 0.8, 0, H); sg.addColorStop(0, 'rgba(255,255,255,.3)'); sg.addColorStop(1, 'rgba(120,80,40,.25)'); c.fillStyle = sg; c.fill();
     }), 0, 0);
     // Wellen + Glitzer
     for (let k = 0; k < 7; k++) { const y = hz + (H * 0.3) * Math.pow((k + 1) / 8, 1.5), a = 0.12 + 0.14 * (k / 7); g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = (1 + k * 0.4) * u; g.beginPath(); for (let x = 0; x <= W; x += W / 60) { const yy = y + Math.sin(x / W * (10 + k) + t * (0.8 + k * 0.12) + k) * (2 + k * 1.2) * u; if (!x) g.moveTo(x, yy); else g.lineTo(x, yy); } g.stroke(); }
     g.fillStyle = 'rgba(255,240,190,.85)'; for (let i = 0; i < 40; i++) { const yy = hz + H * 0.02 + hs(i) * H * 0.26, k = (yy - hz) / (H * 0.3), xx = W * 0.5 + (hs(i + 60) - 0.5) * W * (0.08 + k * 0.3) + Math.sin(t * 2 + i) * 6 * u; g.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.7 + i * 2)); g.fillRect(xx, yy, (6 + 18 * k) * u, 2 * u); } g.globalAlpha = 1;
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3 * u; g.beginPath(); for (let x = 0; x <= W; x += W / 70) { const yy = H * 0.805 + Math.sin(x / W * 14 + t * 1.2) * 4 * u + Math.sin(t * 0.6) * 5 * u; if (!x) g.moveTo(x, yy); else g.lineTo(x, yy); } g.stroke();
     // Möwen
     for (let i = 0; i < 3; i++) { const sp = 0.012 + i * 0.004, x = (((t * sp + i * 0.37) % 1.2) - 0.1) * W, y = H * (0.14 + i * 0.07) + Math.sin(t * 0.8 + i) * H * 0.01, fl = Math.sin(t * 5 + i) * 6 * u; g.strokeStyle = 'rgba(40,20,50,.75)'; g.lineWidth = 2 * u; g.beginPath(); g.moveTo(x - 13 * u, y - fl); g.quadraticCurveTo(x - 5 * u, y - 7 * u + fl, x, y); g.quadraticCurveTo(x + 5 * u, y - 7 * u + fl, x + 13 * u, y - fl); g.stroke(); }
     // Palmen
@@ -2156,12 +2205,16 @@ const Scenes = {
       const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#3a2b5c'); sky.addColorStop(0.45, '#d9644a'); sky.addColorStop(0.75, '#ffb26a'); sky.addColorStop(1, '#ffd89a'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
       const sx = W * 0.3, sy = H * 0.55, gr = c.createRadialGradient(sx, sy, 0, sx, sy, H * 0.45); gr.addColorStop(0, 'rgba(255,230,160,.9)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
       this.hill(c, W, H, H * 0.64, H * 0.06, 1.2, 2.5, 1, '#9b4a3a', '#6f2f33');
+      c.save(); c.globalCompositeOperation = 'screen'; for (let i = 0; i < 9; i++) { const a = -0.9 + i * 0.22, rg = c.createLinearGradient(sx, sy, sx + Math.cos(a) * W, sy + Math.sin(a) * W); rg.addColorStop(0, 'rgba(255,220,150,.22)'); rg.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = rg; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + Math.cos(a - 0.04) * W * 1.5, sy + Math.sin(a - 0.04) * W * 1.5); c.lineTo(sx + Math.cos(a + 0.04) * W * 1.5, sy + Math.sin(a + 0.04) * W * 1.5); c.fill(); } c.restore();
       const crowns = ['#c7471f', '#e3801f', '#f2b01e', '#a8321f', '#d96a1d'];
-      const tree = (x, y, h, col) => { c.fillStyle = '#3b2a22'; c.fillRect(x - h * 0.025, y - h * 0.4, h * 0.05, h * 0.4); for (let i = 0; i < 5; i++) { c.fillStyle = col; c.globalAlpha = 0.92; c.beginPath(); c.arc(x + (hs(i + x) - 0.5) * h * 0.4, y - h * (0.55 + 0.25 * hs(i * 3 + x)), h * (0.2 + 0.08 * hs(i + 7)), 0, 6.3); c.fill(); } c.globalAlpha = 1; };
+      const tree = (x, y, h, col) => { c.fillStyle = '#3b2a22'; c.fillRect(x - h * 0.025, y - h * 0.4, h * 0.05, h * 0.4); for (let i = 0; i < 5; i++) { c.fillStyle = col; c.globalAlpha = 0.92; c.beginPath(); c.arc(x + (hs(i + x) - 0.5) * h * 0.4, y - h * (0.55 + 0.25 * hs(i * 3 + x)), h * (0.2 + 0.08 * hs(i + 7)), 0, 6.3); c.fill(); c.fillStyle = 'rgba(255,240,170,.22)'; c.beginPath(); c.arc(x + (hs(i + x) - 0.5) * h * 0.4 - h * 0.05, y - h * (0.55 + 0.25 * hs(i * 3 + x)) - h * 0.05, h * (0.2 + 0.08 * hs(i + 7)) * 0.6, 0, 6.3); c.fill(); } c.globalAlpha = 1; };
       for (let i = 0; i < 16; i++) tree(hs(i + 70) * W, this.hillY(hs(i + 70) * W, W, H * 0.64, H * 0.06, 1.2, 2.5, 1) + H * 0.01, H * (0.14 + 0.06 * hs(i)), crowns[i % 5]);
       this.hill(c, W, H, H * 0.82, H * 0.05, 0.9, 2.1, 3.2, '#7b3a2c', '#4a2224');
       for (const [fx, hh, ci] of [[0.05, 0.62, 0], [0.13, 0.42, 1], [0.92, 0.58, 2], [0.84, 0.36, 4], [0.5, 0.2, 3], [0.65, 0.22, 0]]) tree(W * fx, H * (0.96 + (fx > 0.45 && fx < 0.7 ? -0.05 : 0.01)), H * hh, crowns[ci]);
     }), 0, 0);
+    this.autumnLeaves(g, W, H, u, t);
+  },
+  autumnLeaves(g, W, H, u, t) {
     const cols = ['#e8631f', '#f2a007', '#b3321f', '#d98e04', '#c24a1a'];
     for (let i = 0; i < 46; i++) {
       const z = 0.4 + 0.6 * hs(i * 2.3), sz = (7 + 9 * z) * u, x = ((hs(i) * W + Math.sin(t * 0.9 + i * 1.7) * 60 * u * z + t * 14 * u) % (W + 80 * u) + W + 80 * u) % (W + 80 * u) - 40 * u, y = (hs(i + 300) * (H + 60 * u) + t * (40 + 80 * z) * u) % (H + 60 * u) - 30 * u, rot = t * (0.8 + hs(i + 5) * 2) + i;
@@ -2191,6 +2244,7 @@ const Scenes = {
       row(10, 20, H * 0.9, 0.12, 0.38, '#15122e', '#fff', 0.34);
       row(7, 50, H * 1.0, 0.1, 0.34, '#0a0818', '#fff', 0.3);
     }), 0, 0);
+    this.haze(g, W, H * 0.84, H * 0.1, '210,110,150', 0.16);
     g.fillStyle = '#ffd77a'; for (let i = 0; i < 22; i++) { const ph = Math.floor(t / 3 + i * 0.7); if (hs(i + ph) < 0.5) continue; const x = hs(i * 2.1 + 5) * W, y = H * (0.6 + 0.37 * hs(i * 3.3 + 8)); g.globalAlpha = 0.7 * (0.5 + 0.5 * Math.sin(t * 2 + i)); g.fillRect(x, y, 11 * u, 14 * u); } g.globalAlpha = 1;
   },
 };
@@ -2256,6 +2310,7 @@ const Comp = {
   drawBg(W, H, u, t) {
     const g = this.g, [a1, a2] = this.accent();
     if (settings.scene && settings.scene !== 'studio' && Scenes.draw(g, settings.scene, W, H, t)) {
+      if (W >= 960) Scenes.finish(g, W, H, t);
       if (settings.sceneDim > 0) { g.fillStyle = `rgba(0,0,0,${settings.sceneDim})`; g.fillRect(0, 0, W, H); }
       const vg = g.createRadialGradient(W / 2, H / 2, H * 0.5, W / 2, H / 2, W * 0.8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.35)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
       return;
@@ -2459,14 +2514,17 @@ const SceneUI = {
   },
 };
 /* Die gewählte Szene läuft auch hinter dem Startmenü */
+const g_appBg = () => $('#appBg');
 const AppBg = {
   g: null, on: false,
   init() { const c = $('#appBg'); if (!c) return; this.g = c.getContext('2d', { alpha: false }); setInterval(() => this.tick(), 90); },
   active() { return !!this.g && settings.appBg !== false && settings.scene !== 'studio' && Scenes.has(settings.scene) && !document.body.classList.contains('in-studio') && document.visibilityState === 'visible'; },
   tick(force) {
     const on = this.active(); if (on !== this.on || force) { this.on = on; document.body.classList.toggle('scene-bg', on); } if (!on) return;
-    const g = this.g; Scenes.draw(g, settings.scene, 480, 270, performance.now() / 1000);
-    g.fillStyle = `rgba(0,0,0,${Math.min(0.85, 0.22 + (settings.sceneDim || 0))})`; g.fillRect(0, 0, 480, 270);
+    const a = Math.max(0.3, Math.min(3, innerWidth / Math.max(1, innerHeight))), cw = a >= 1 ? 560 : Math.round(640 * a), ch = a >= 1 ? Math.round(560 / a) : 640, c = g_appBg();
+    if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; this.g = c.getContext('2d', { alpha: false }); }
+    const g = this.g; Scenes.draw(g, settings.scene, cw, ch, performance.now() / 1000);
+    g.fillStyle = `rgba(0,0,0,${Math.min(0.85, 0.22 + (settings.sceneDim || 0))})`; g.fillRect(0, 0, cw, ch);
   },
 };
 /* ---------- Eigenes Outro ---------- */
@@ -4095,14 +4153,14 @@ const Editor = {
     if (r !== 1) return;
     const ctx = ensureCtx(), v = document.createElement('video'); v.src = this.url; v.playsInline = true; v.preload = 'auto';
     await new Promise(res => { v.addEventListener('loadedmetadata', res, { once: true }); v.addEventListener('error', res, { once: true }); setTimeout(res, 8000); });
-    const H = (v.videoHeight || 1080) >= 1000 ? 1080 : 720, W = Math.round(H * 16 / 9);
+    const H = (v.videoHeight || 1080) >= 2000 ? 2160 : (v.videoHeight || 1080) >= 1000 ? 1080 : 720, W = Math.round(H * 16 / 9);
     const c = document.createElement('canvas'); c.width = W; c.height = H; c.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1'; document.body.appendChild(c);
     const g = c.getContext('2d', { alpha: false });
     const dest = ctx.createMediaStreamDestination(), lim = ctx.createDynamicsCompressor();
     lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12; const trim = ctx.createGain(); trim.gain.value = 0.84; lim.connect(trim); trim.connect(dest);
     const ms = ctx.createMediaElementSource(v); ms.connect(lim);
     const stream = new MediaStream([c.captureStream(30).getVideoTracks()[0], dest.stream.getAudioTracks()[0]]), mime = pickMime(VIDEO_MIMES);
-    const w = new MediaWriter({ session: this.src.session, kind: 'edit', name: 'Videofolge (bearbeitet)', who: 'Alle', codecs: mime }, stream, mime, { videoBitsPerSecond: H >= 1080 ? 10000000 : 6000000, audioBitsPerSecond: 256000, videoKeyFrameIntervalDuration: 1000 });
+    const w = new MediaWriter({ session: this.src.session, kind: 'edit', name: 'Videofolge (bearbeitet)', who: 'Alle', codecs: mime }, stream, mime, { videoBitsPerSecond: H >= 2000 ? 36000000 : H >= 1080 ? 10000000 : 6000000, audioBitsPerSecond: 256000, videoKeyFrameIntervalDuration: 1000 });
     const ov = document.createElement('div'); ov.className = 'ed-prog';
     ov.innerHTML = `<div class="card glass"><h3>Videofolge wird erstellt</h3><p id="edProgTxt">0 %</p><div class="bar"><i id="edProgBar"></i></div><button class="btn-glass" id="edProgCancel">Abbrechen</button></div>`;
     document.body.appendChild(ov);
