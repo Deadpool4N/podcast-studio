@@ -424,7 +424,7 @@ button.tchip:active{transform:scale(.93)}
 .ed-lane.snd,.ed-lane.fx{height:40px;transition:height .15s}
 .ed-lane .lab{position:sticky;left:0;z-index:2!important;display:inline-block;padding:4px 8px 4px 22px;font-size:10px;font-weight:600;color:var(--label3);pointer-events:none;z-index:1}
 #edWave{position:absolute;top:0;left:0;height:56px;pointer-events:none}
-#editor.audio [data-tool="anim"],#editor.audio [data-tool="text"],#editor.audio [data-tool="lower"],#editor.audio [data-tool="title"],#editor.audio #edFx{display:none}
+#editor.audio [data-tool="anim"],#editor.audio [data-tool="text"],#editor.audio [data-tool="lower"],#editor.audio [data-tool="title"],#editor.audio [data-tool="extend"],#editor.audio #edFx{display:none}
 #editor.audio .ed-tools{justify-content:center;gap:28px}
 #editor.audio #edCanvas{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 #editor.audio #edCanvas.grabbing{cursor:grabbing}
@@ -439,6 +439,12 @@ button.tchip:active{transform:scale(.93)}
 .ed-trim{position:absolute;top:0;bottom:0;width:16px;background:#FFD60A;cursor:ew-resize;touch-action:none;z-index:2;display:grid;place-items:center}
 .ed-trim::after{content:"";width:3px;height:18px;border-radius:2px;background:rgba(0,0,0,.55)}
 .ed-trim.l{border-radius:8px 0 0 8px}.ed-trim.r{border-radius:0 8px 8px 0}
+.ed-tail,.ed-outromark{position:absolute;top:0;bottom:0;z-index:1;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap}
+.ed-tail{background:repeating-linear-gradient(135deg,rgba(255,159,10,.4) 0 7px,rgba(255,159,10,.18) 7px 14px);border-left:2px solid rgba(0,0,0,.85);cursor:ew-resize;touch-action:none}
+.ed-outromark{background:repeating-linear-gradient(135deg,rgba(94,92,230,.45) 0 7px,rgba(94,92,230,.2) 7px 14px);border-left:2px solid rgba(0,0,0,.85);cursor:pointer}
+.ed-tail .lbl,.ed-outromark .lbl{pointer-events:none;padding:0 6px}
+.ed-tail .tailrh{position:absolute;right:-8px;top:0;bottom:0;width:16px;cursor:ew-resize;touch-action:none;display:grid;place-items:center}
+.ed-tail .tailrh::after{content:"";width:3px;height:18px;border-radius:2px;background:rgba(0,0,0,.55)}
 .ed-item{position:absolute;top:4px;height:32px;border-radius:9px;display:flex;align-items:center;gap:5px;padding:0 8px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;cursor:grab;touch-action:none;color:#fff;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25);min-width:22px;z-index:2}
 .ed-item.snd{background:linear-gradient(180deg,#30D158,#1f9d42)}
 .ed-item.fx{background:linear-gradient(180deg,#FF8A5B,#E0573A)}
@@ -689,7 +695,7 @@ body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
   <div class="ed-tl" id="edTl">
     <div class="ed-inner" id="edInner">
       <div class="ed-ruler" id="edRuler"></div>
-      <div class="ed-lane vid" id="edVid"><canvas id="edWave" height="56"></canvas><span class="lab" id="edVidLab">Video</span><div class="ed-shade" id="edShadeL"></div><div class="ed-shade" id="edShadeR"></div><div class="ed-trim l" id="edTrimL" title="Anfang zuschneiden"></div><div class="ed-trim r" id="edTrimR" title="Ende zuschneiden"></div></div>
+      <div class="ed-lane vid" id="edVid"><canvas id="edWave" height="56"></canvas><span class="lab" id="edVidLab">Video</span><div class="ed-shade" id="edShadeL"></div><div class="ed-shade" id="edShadeR"></div><div class="ed-tail" id="edTail" hidden title="Verlängerung (eingefrorenes letztes Bild)"><span class="lbl"></span><i class="tailrh"></i></div><div class="ed-outromark" id="edOutroMark" hidden title="Outro – wird hier angehängt"><span class="lbl">Outro</span></div><div class="ed-trim l" id="edTrimL" title="Anfang zuschneiden"></div><div class="ed-trim r" id="edTrimR" title="Ende zuschneiden"></div></div>
       <div class="ed-lane snd" id="edSnd"><span class="lab">Sounds</span></div>
       <div class="ed-lane fx" id="edFx"><span class="lab">Effekte &amp; Text</span></div>
       <div class="ed-head" id="edHead"></div>
@@ -698,6 +704,7 @@ body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
   <div class="ed-insp" id="edInsp" hidden></div>
   <nav class="ed-tools" id="edTools">
     <button data-tool="split"><span class="ti" data-icon="scissors"></span>Teilen</button>
+    <button data-tool="extend"><span class="ti" data-icon="extend"></span>Verlängern</button>
     <button data-tool="sound"><span class="ti" data-icon="pads"></span>Sound</button>
     <button data-tool="anim"><span class="ti" data-icon="sparkles"></span>Animation</button>
     <button data-tool="text"><span class="ti" data-icon="textT"></span>Text</button>
@@ -858,10 +865,11 @@ body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
     <div class="group">
       <label class="row"><span class="ricon" style="--c:var(--green)" data-icon="check"></span><span class="lbl">Beim Export anhängen</span><input type="checkbox" class="switch" id="outroOn"></label>
       <label class="row" id="outroDurRow"><span class="ricon" style="--c:var(--gray)" data-icon="sliders"></span><span class="lbl">Bild zeigen für</span><span class="val" id="outroDurVal">5 s</span><input type="range" id="outroDur" min="3" max="15" step="1" aria-label="Dauer des Bildes" style="max-width:120px"></label>
+      <label class="row" id="outroVidModeRow"><span class="ricon" style="--c:var(--purple)" data-icon="pip"></span><span class="lbl">Anzeige</span><div class="seg" id="segOutroVidMode"><button type="button" data-v="full">Vollbild</button><button type="button" data-v="inset">Klein im Layout</button></div></label>
     </div>
     <button type="button" class="btn-glass" id="outroText" hidden><span data-icon="textT"></span>Text-Outro in die Folge einfügen</button>
     <button type="button" class="btn-glass" id="outroDel" style="color:var(--red)"><span data-icon="trash"></span>Outro entfernen</button>
-    <p class="foot">Video, Bild oder Audio – dein Outro wird beim Export automatisch ans Ende der Folge gehängt, bei Videofolgen mit sanfter Überblendung. Bei „Nur Ton“ wird der Ton des Outros angehängt. Es bleibt auf diesem Gerät gespeichert.</p>
+    <p class="foot">Video, Bild oder Audio – dein Outro wird beim Export automatisch ans Ende der Folge gehängt (nachdem geredet wurde), bei Videofolgen mit sanfter Überblendung. Bei einem Video-Outro kannst du wählen: Vollbild oder klein im bestehenden Layout, während im Hintergrund das letzte Bild stehen bleibt. Bei „Nur Ton“ wird der Ton des Outros angehängt. Es bleibt auf diesem Gerät gespeichert.</p>
   </div>
 </section>
 
@@ -924,7 +932,7 @@ body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
 <section class="sheet" id="sheet-library" aria-label="Aufnahmen">
   <div class="grabber"></div>
   <div class="sheet-head"><span></span><h2>Aufnahmen</h2><button class="xbtn" data-close aria-label="Schließen"><span data-icon="x"></span></button></div>
-  <div class="sheet-body"><div id="libList"></div><p class="foot" id="libFoot"></p></div>
+  <div class="sheet-body"><button type="button" class="btn-glass" id="libImport" style="width:100%;margin-bottom:12px"><span data-icon="upload"></span>Eigenes Video (MP4) schneiden</button><input type="file" id="libImportFile" accept="video/*,.mp4,.mov,.m4v,.webm" hidden><div id="libList"></div><p class="foot" id="libFoot"></p></div>
   <div class="sheet-cta" id="libCta" hidden><div class="cta-txt"><b id="libCtaT">Deine Videofolge</b><span id="libCtaS"></span></div><button type="button" class="btn-primary" id="libCtaBtn"></button></div>
 </section>
 
@@ -949,7 +957,7 @@ const CONFIG = {
   maxPeople: 4,
   idPrefix: 'podstudio-v1-',
 };
-const APP_VERSION = '2026-12-11.07';  // immer zweistellig hochzählen (Vergleich als Text)
+const APP_VERSION = '2026-12-12.01';  // immer zweistellig hochzählen (Vergleich als Text)
 
 /* =====================================================================
    Helfer
@@ -1066,6 +1074,8 @@ const ICONS = {
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
   logout: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14M10 16.5L5.5 12 10 7.5M5.5 12H15"/>',
   wifiOff: '<path d="M2 8.8a15 15 0 0 1 4.4-2.6M10 5.1A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 3.8-2.2M15.5 10.6a10 10 0 0 1 3.5 1.9M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3.5 3.5l17 17"/>',
+  extend: '<path d="M3 12h18M3 12l4.2-4.2M3 12l4.2 4.2M21 12l-4.2-4.2M21 12l-4.2 4.2"/>',
+  pip: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><rect x="12.6" y="11.4" width="7" height="5.3" rx="1.3" fill="currentColor" stroke="none"/>',
 };
 const FILLED = new Set(['phoneDown', 'pause', 'play', 'stop', 'rec']);
 function icon(n, cls = '') { return `<svg class="ic ${FILLED.has(n) ? 'f' : ''} ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`; }
@@ -1074,7 +1084,7 @@ function icon(n, cls = '') { return `<svg class="ic ${FILLED.has(n) ? 'f' : ''} 
    Einstellungen & Zustand
    ===================================================================== */
 const LAYDEF = { w: 0.94, h: 0.8, gap: 1, radius: 1, ox: 0, oy: 0, shape: 'card', frame: 'glass' };
-const DEF = { scene: 'studio', sceneDim: 0, appBg: true, outroOn: true, outroImgDur: 5, name: '', voice: 'off', voiceAmt: 0.7, showName: '', vLayout: 'side', accent: 'studio', studioMode: false, recMode: 'video', quality: '1080', sendStudio: true, micId: '', camId: '', sfxVol: 0.8, hiddenSfx: [], sfxNames: {}, camOn: true };
+const DEF = { scene: 'studio', sceneDim: 0, appBg: true, outroOn: true, outroImgDur: 5, outroVidMode: 'full', name: '', voice: 'off', voiceAmt: 0.7, showName: '', vLayout: 'side', accent: 'studio', studioMode: false, recMode: 'video', quality: '1080', sendStudio: true, micId: '', camId: '', sfxVol: 0.8, hiddenSfx: [], sfxNames: {}, camOn: true };
 let settings;
 try { settings = Object.assign({}, DEF, JSON.parse(localStorage.getItem('podstudio-settings') || '{}')); } catch { settings = Object.assign({}, DEF); }
 settings.lay = Object.assign({}, LAYDEF, settings.lay || {});
@@ -1429,13 +1439,19 @@ function replaceOutVideo(track) {
    Verbindung (PeerJS: Vermittlung + Mesh zwischen allen)
    ===================================================================== */
 const CODE_CH = 'abcdefghjkmnpqrstuvwxyz23456789';
-function newCode() { const r = () => CODE_CH[Math.floor(Math.random() * CODE_CH.length)]; return `${r()}${r()}${r()}-${r()}${r()}${r()}`; }
+function secureIndex(n) { const lim = 256 - (256 % n); for (;;) { const x = crypto.getRandomValues(new Uint8Array(1))[0]; if (x < lim) return x % n; } }
+function newCode() { const r = () => CODE_CH[secureIndex(CODE_CH.length)]; return `${r()}${r()}${r()}-${r()}${r()}${r()}`; }
 function parseCode(s) { s = String(s || ''); if (s.includes('#')) s = s.split('#').pop(); const m = s.toLowerCase().replace(/[^a-z0-9]/g, ''); return m.length === 6 ? m.slice(0, 3) + '-' + m.slice(3) : null; }
 function peerOpts() {
   const o = { debug: 0 };
   let ps = CONFIG.peerServer;
-  const q = new URLSearchParams(location.search).get('peerserver');
-  if (q) { try { const u = new URL(q.includes('://') ? q : 'http://' + q); ps = { host: u.hostname, port: +u.port || (u.protocol === 'https:' ? 443 : 80), path: u.pathname || '/', secure: u.protocol === 'https:' }; } catch {} }
+  // Sicherheit: Ein eigener Vermittlungsserver lässt sich nur über CONFIG.peerServer oben im Code
+  // festlegen – niemals über einen Link/URL-Parameter. Sonst könnte ein manipulierter Link dich
+  // unbemerkt auf einen fremden Server umleiten, der die Verbindung mitlesen oder stören könnte.
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+    const q = new URLSearchParams(location.search).get('peerserver');
+    if (q) { try { const u = new URL(q.includes('://') ? q : 'http://' + q); ps = { host: u.hostname, port: +u.port || (u.protocol === 'https:' ? 443 : 80), path: u.pathname || '/', secure: u.protocol === 'https:' }; } catch {} }
+  }
   if (ps) Object.assign(o, ps);
   if (CONFIG.iceServers) o.config = { iceServers: CONFIG.iceServers, sdpSemantics: 'unified-plan' };
   return o;
@@ -2629,6 +2645,8 @@ const OutroUI = {
     $('#outroPickLbl').textContent = r ? 'Anderes Outro auswählen' : 'Outro auswählen';
     $('#outroOn').checked = settings.outroOn !== false; $('#outroOn').disabled = !r;
     $('#outroDurRow').hidden = !(r && r.kind === 'image'); $('#outroDur').value = settings.outroImgDur || 5; $('#outroDurVal').textContent = (settings.outroImgDur || 5) + ' s';
+    $('#outroVidModeRow').hidden = !(r && r.kind === 'video');
+    $$('#segOutroVidMode button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.outroVidMode || 'full')));
     $('#outroDel').hidden = !r; $('#outroText').hidden = !(Editor.proj && !Editor.audioMode);
     this.labels();
   },
@@ -2636,12 +2654,13 @@ const OutroUI = {
     $('#outroPick').addEventListener('click', () => $('#outroFile').click());
     $('#outroFile').addEventListener('change', async e => {
       const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
-      try { await Outro.set(f); settings.outroOn = true; saveSettings(); this.render(); Island.notify('Outro gespeichert', 'check', 'var(--green)'); }
+      try { await Outro.set(f); settings.outroOn = true; saveSettings(); this.render(); if (Editor.proj) Editor.layout(); Island.notify('Outro gespeichert', 'check', 'var(--green)'); }
       catch (err) { dialog({ title: 'Outro nicht möglich', message: String(err && err.message || err) }); }
     });
-    $('#outroOn').addEventListener('change', e => { settings.outroOn = e.target.checked; saveSettings(); });
-    $('#outroDur').addEventListener('input', e => { settings.outroImgDur = +e.target.value; $('#outroDurVal').textContent = e.target.value + ' s'; saveSettings(); });
-    $('#outroDel').addEventListener('click', async () => { await Outro.clear(); this.render(); });
+    $('#outroOn').addEventListener('change', e => { settings.outroOn = e.target.checked; saveSettings(); if (Editor.proj) Editor.layout(); });
+    $('#outroDur').addEventListener('input', e => { settings.outroImgDur = +e.target.value; $('#outroDurVal').textContent = e.target.value + ' s'; saveSettings(); if (Editor.proj) Editor.layout(); });
+    $('#segOutroVidMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.outroVidMode = b.dataset.v; saveSettings(); $$('#segOutroVidMode button').forEach(x => x.classList.toggle('on', x === b)); });
+    $('#outroDel').addEventListener('click', async () => { await Outro.clear(); this.render(); if (Editor.proj) Editor.layout(); });
     $('#outroText').addEventListener('click', () => { closeSheets(); Editor.add({ type: 'fx', kind: 'outro', text: 'Danke fürs Zuhören!', text2: 'Folge uns, damit du keine Folge verpasst', d: 5 }, Math.max(Editor.proj.trimIn, Editor.proj.trimOut - 5)); });
   },
 };
@@ -2710,11 +2729,16 @@ const Transfer = {
   },
   onMsg(p, d) {
     if (d.t === 'file-start') {
-      const id = uid(), f = { id, got: 0, size: d.size || 1, p, lastUi: 0 };
-      f.chain = DB.put('tracks', { id, owner: Auth.id(), session: String(d.session || 'x'), kind: 'studio', name: String(d.name || 'Studio-Spur'), who: String(d.who || p.name), format: 'blob', mime: 'audio/wav', ext: 'wav', size: d.size, duration: d.duration || 0, created: d.created || Date.now(), status: 'receiving', from: p.name });
+      // Schutz vor einem Teilnehmer, der mit einer gefälschten Größe den Speicher vollschreibt:
+      // echte Studio-Spuren sind Audio-WAV und bei Stunden Laufzeit nicht größer als ~2 GB.
+      const size = Math.max(1, Math.min(+d.size || 1, 2 * 1024 * 1024 * 1024));
+      if (this.inc.size >= 6) return; // zu viele gleichzeitige Übertragungen von einer Quelle
+      const id = uid(), f = { id, got: 0, size, p, lastUi: 0 };
+      f.chain = DB.put('tracks', { id, owner: Auth.id(), session: String(d.session || 'x').slice(0, 80), kind: 'studio', name: String(d.name || 'Studio-Spur').slice(0, 120), who: String(d.who || p.name).slice(0, 24), format: 'blob', mime: 'audio/wav', ext: 'wav', size, duration: Math.max(0, Math.min(+d.duration || 0, 24 * 3600)), created: Number.isFinite(d.created) ? d.created : Date.now(), status: 'receiving', from: p.name });
       this.inc.set(d.fid, f); Library.prog.set(id, 0); Library.refreshSoon();
     } else if (d.t === 'file-chunk') {
       const f = this.inc.get(d.fid); if (!f || !d.data) return;
+      if (f.got > f.size + 8 * 1024 * 1024) { this.inc.delete(d.fid); return; } // bricht ab, statt unbegrenzt weiter zu wachsen
       const data = new Blob([d.data]), seq = d.seq; f.got += data.size;
       f.chain = f.chain.then(() => DB.put('chunks', { track: f.id, seq, data })).catch(storageError);
       const now = performance.now(); if (now - f.lastUi > 250) { f.lastUi = now; Library.setProgress(f.id, f.got / f.size); }
@@ -3254,10 +3278,10 @@ const Auth = {
   },
   // Vorschlag: z. B. "Kx7m-Pq2r-Wz9t!" – leicht abzutippen, erfüllt alle Regeln
   genPassword() {
-    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', SYM = '!?#@$%&*+', rnd = n => { const lim = 256 - (256 % n); for (;;) { const x = crypto.getRandomValues(new Uint8Array(1))[0]; if (x < lim) return x % n; } };
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', SYM = '!?#@$%&*+';
     for (;;) {
-      let s = ''; for (let i = 0; i < 12; i++) s += A[rnd(A.length)];
-      const pw = s.match(/.{4}/g).join('-') + SYM[rnd(SYM.length)];
+      let s = ''; for (let i = 0; i < 12; i++) s += A[secureIndex(A.length)];
+      const pw = s.match(/.{4}/g).join('-') + SYM[secureIndex(SYM.length)];
       if (!this.pwError(pw)) return pw;
     }
   },
@@ -3993,6 +4017,8 @@ function edRenderAudio(g, W, H, t, E) {
   if (!E.cvUsed) { g.font = `500 ${26 * u}px ${FONT}`; g.fillStyle = 'rgba(235,235,245,.5)'; g.fillText('‹  Wellenform ziehen zum Spulen  ›', W / 2, H * 0.95); }
 }
 const ED_WIN = 14; // Sekunden, die das Titelbild zeigt
+const MAX_HOLD = 120; // Sekunden, maximale Verlängerung am Ende (eingefrorenes letztes Bild)
+function rrPath(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else { g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); } }
 
 const Editor = {
   proj: null, src: null, dur: 1, pps: 40, sel: null, playing: false, raf: 0, sfx: [], peaks: null, undoStack: [], exp: null, prevView: 'lobby', url: null, drag: null,
@@ -4042,7 +4068,9 @@ const Editor = {
   bounds() { const P = this.proj, b = [P.trimIn]; for (const t of [...P.splits].sort((a, c) => a - c)) if (t > P.trimIn + 0.05 && t < P.trimOut - 0.05) b.push(t); b.push(P.trimOut); return b; },
   segs() { const b = this.bounds(), out = []; for (let i = 0; i < b.length - 1; i++) { const a = b[i], c = b[i + 1], m = (a + c) / 2; out.push({ i, a, b: c, cut: this.proj.removed.some(r => m > r[0] && m < r[1]) }); } return out; },
   kept() { const r = []; for (const g of this.segs()) { if (g.cut) continue; const l = r[r.length - 1]; if (l && Math.abs(l[1] - g.a) < 1e-6) l[1] = g.b; else r.push([g.a, g.b]); } return r; },
-  outDur() { return this.kept().reduce((s, r) => s + r[1] - r[0], 0); },
+  outDur() { return this.kept().reduce((s, r) => s + r[1] - r[0], 0) + (this.audioMode ? 0 : (this.proj.holdEnd || 0)); },
+  outroShown() { return settings.outroOn && Outro.rec ? Outro.extra(!!this.audioMode) : 0; },
+  totalW() { return Math.max(this.dur, this.proj.trimOut + (this.proj.holdEnd || 0) + this.outroShown()); },
   srcToOut(t) { let o = 0; for (const [a, b] of this.kept()) { if (t >= b) o += b - a; else { if (t > a) o += t - a; break; } } return o; },
   rangeAt(t) { return this.kept().find(r => t >= r[0] - 0.001 && t < r[1] - 0.02) || null; },
   nextKept(t) { const r = this.kept().find(k => k[1] - 0.02 > t); return r ? Math.max(r[0], t) : null; },
@@ -4093,10 +4121,7 @@ const Editor = {
   label(it) { if (it.type === 'sound') return Sounds.pads.some(x => x.id === it.padId) ? it.name : it.name + ' (fehlt)'; if (FX_LABEL[it.kind]) return it.text ? `${FX_LABEL[it.kind]}: ${it.text}` : FX_LABEL[it.kind]; return it.name || it.kind; },
   layout() {
     if (!this.proj) return;
-    $('#edInner').style.width = (Math.ceil(this.x(this.dur)) + 2) + 'px';
-    const step = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800].find(st => st * this.pps >= 64) || 3600;
-    let h = ''; for (let t = 0; t <= this.dur; t += step) h += `<i style="left:${this.x(t)}px"></i><span style="left:${Math.max(14, this.x(t))}px">${fmtTime(t * 1000)}</span>`;
-    $('#edRuler').innerHTML = h;
+    this.resizeTl();
     $$('#edInner .ed-item').forEach(e => e.remove());
     this.rows = {};
     for (const lane of ['sound', 'fx']) {
@@ -4109,7 +4134,18 @@ const Editor = {
       el.dataset.id = it.id;
       $(isS ? '#edSnd' : '#edFx').appendChild(el); this.paintItem(it, el);
     }
-    this.paintTrim(); this.paintSegs(); this.drawWave(); this.paintHead(); this.renderInsp(true);
+    this.paintTrim(); this.paintTail(); this.paintSegs(); this.drawWave(); this.paintHead(); this.renderInsp(true);
+  },
+  resizeTl() {
+    const step = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800].find(st => st * this.pps >= 64) || 3600, tot = this.totalW();
+    $('#edInner').style.width = (Math.ceil(this.x(tot)) + 2) + 'px';
+    let h = ''; for (let t = 0; t <= tot; t += step) h += `<i style="left:${this.x(t)}px"></i><span style="left:${Math.max(14, this.x(t))}px">${fmtTime(t * 1000)}</span>`;
+    $('#edRuler').innerHTML = h;
+  },
+  paintTail() {
+    if (!this.proj) return; const hold = this.audioMode ? 0 : (this.proj.holdEnd || 0), ow = this.outroShown(), a = this.x(this.proj.trimOut), t = $('#edTail'), o = $('#edOutroMark');
+    t.hidden = hold <= 0.01; if (!t.hidden) { t.style.left = a + 'px'; t.style.width = Math.max(16, this.x(hold)) + 'px'; t.querySelector('.lbl').textContent = '+' + (Math.round(hold * 10) / 10) + ' s'; }
+    o.hidden = ow <= 0.01; if (!o.hidden) { o.style.left = (a + this.x(hold)) + 'px'; o.style.width = Math.max(16, this.x(ow)) + 'px'; }
   },
   paintItem(it, el) {
     el = el || $(`#edInner .ed-item[data-id="${it.id}"]`); if (!el) return;
@@ -4229,6 +4265,14 @@ const Editor = {
     h += `<span class="sp"></span><button type="button" class="txtbtn" data-a="dup">Duplizieren</button><button type="button" class="txtbtn" data-a="del" style="color:var(--red)">Löschen</button>`;
     box.innerHTML = h;
   },
+  async extend() {
+    if (this.audioMode || !this.proj) return;
+    const r = await dialog({ title: 'Video verlängern', message: 'Am Ende bleibt das letzte Bild stehen – so wird die Folge länger. Danach folgt dein Outro. Dauer in Sekunden (0 = keine Verlängerung):', input: { value: String(this.proj.holdEnd || 0) }, buttons: [{ label: 'Abbrechen', style: 'cancel' }, { label: 'Übernehmen', style: 'primary' }] });
+    if (r.index !== 1) return;
+    const v = Math.max(0, Math.min(MAX_HOLD, parseFloat(String(r.value).replace(',', '.')) || 0));
+    this.pushUndo(); this.proj.holdEnd = Math.round(v * 10) / 10; this.layout(); this.draw(); this.save();
+    this.toast(v ? `Um ${this.proj.holdEnd} s verlängert (zählt im Export)` : 'Verlängerung entfernt', 2200);
+  },
   remove(id) { this.pushUndo(); this.proj.items = this.proj.items.filter(x => x.id !== id); this.sel = null; this.layout(); this.draw(); this.save(); },
   zoom(f) { const tl = $('#edTl'), t = this.v.currentTime || 0; this.pps = Math.max(0.5, Math.min(240, this.pps * f)); this.layout(); tl.scrollLeft = this.x(t) + 14 - tl.clientWidth / 2; this.drawWave(); },
   openPicker(kind) {
@@ -4319,10 +4363,25 @@ const Editor = {
   expTick() {
     const e = this.exp; if (!e || e.audio || e.done || e.jumping) return; const v = e.v;
     if (e.outro) { this.outroTick(e); return; }
+    if (e.hold) { this.holdTick(e); return; }
     edRender(e.g, e.W, e.H, v, v.currentTime, this.proj.items);
     const now = performance.now(), doneS = e.before + Math.max(0, Math.min(v.currentTime, e.end) - e.start);
     if (now - e.lastUi > 400) { e.lastUi = now; const pr = clamp01(doneS / e.total); const b = $('#edProgBar'), t = $('#edProgTxt'); if (b) b.style.width = (pr * 100).toFixed(1) + '%'; if (t) t.textContent = `${Math.round(pr * 100)} % · noch ${fmtTime(Math.max(0, e.total - doneS) * 1000)}`; }
-    if (v.currentTime >= e.end - 0.03 || v.ended) { if (e.ri < e.ranges.length - 1 && !v.ended) this.expJump(); else this.startOutro(); }
+    if (v.currentTime >= e.end - 0.03 || v.ended) { if (e.ri < e.ranges.length - 1 && !v.ended) this.expJump(); else this.startHold(); }
+  },
+  // Verlängerung: letztes Bild bleibt stehen, danach folgt das Outro
+  startHold() {
+    const e = this.exp; if (!e || e.done || e.outro || e.hold || e.jumping) return;
+    const hold = this.proj.holdEnd || 0; if (hold <= 0) return this.startOutro();
+    try { e.v.pause(); } catch {} for (const x of e.sfx) try { x.stop(); } catch {}
+    const bg = document.createElement('canvas'); bg.width = e.W; bg.height = e.H; bg.getContext('2d').drawImage(e.c, 0, 0);
+    e.heldDur = hold; e.total = e.before + (e.end - e.start) + hold + Outro.extra(false); e.hold = { bg, dur: hold, t0: performance.now() };
+  },
+  holdTick(e) {
+    const h = e.hold, el = (performance.now() - h.t0) / 1000; e.g.globalAlpha = 1; e.g.drawImage(h.bg, 0, 0, e.W, e.H);
+    const now = performance.now(), doneS = e.before + (e.end - e.start) + Math.min(el, h.dur);
+    if (now - e.lastUi > 400) { e.lastUi = now; const pr = clamp01(doneS / e.total), b = $('#edProgBar'), t = $('#edProgTxt'); if (b) b.style.width = (pr * 100).toFixed(1) + '%'; if (t) t.textContent = `${Math.round(pr * 100)} % · Verlängerung`; }
+    if (el >= h.dur - 0.03) { e.hold = null; this.startOutro(); }
   },
   // Eigenes Outro (Video, Bild oder Audio) hinter die Folge hängen
   async startOutro() {
@@ -4330,6 +4389,7 @@ const Editor = {
     const o = settings.outroOn && Outro.rec; if (!o) { e.jumping = false; return this.finishExport(); }
     try { e.v.pause(); } catch {} for (const x of e.sfx) try { x.stop(); } catch {}
     const od = { kind: o.kind, url: URL.createObjectURL(o.blob), dur: 0, t0: 0 };
+    if (o.kind === 'video') { try { const bg = document.createElement('canvas'); bg.width = e.W; bg.height = e.H; bg.getContext('2d').drawImage(e.c, 0, 0); od.bg = bg; } catch {} }
     try {
       if (o.kind === 'image') { const im = new Image(); await new Promise(r => { im.onload = r; im.onerror = r; im.src = od.url; }); od.img = im; od.dur = settings.outroImgDur || 5; }
       else {
@@ -4339,17 +4399,29 @@ const Editor = {
         try { await m.play(); } catch (err) { console.warn('Outro-Wiedergabe', err); }
       }
     } catch (err) { console.warn('Outro', err); e.jumping = false; return this.finishExport(); }
-    od.t0 = performance.now(); e.outro = od; e.total = e.before + (e.end - e.start) + od.dur; e.jumping = false;
+    od.t0 = performance.now(); e.outro = od; e.total = e.before + (e.end - e.start) + (e.heldDur || 0) + od.dur; e.jumping = false;
   },
   outroTick(e) {
     const o = e.outro, g = e.g, W = e.W, H = e.H, u = H / 1080, el = o.m ? o.m.currentTime : (performance.now() - o.t0) / 1000;
-    g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    const a = Math.max(0, Math.min(1, el / 0.6, (o.dur - el) / 0.5)); g.globalAlpha = a;
-    const src = o.kind === 'video' ? o.m : o.img;
-    if (src && o.kind !== 'audio') { const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight; if (sw) { const k = Math.min(W / sw, H / sh); g.drawImage(src, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k); } }
-    else if (o.kind === 'audio') { g.globalAlpha = 1; edCard(g, W, H, u, Math.max(0, Math.min(1, el / o.dur)), { d: o.dur }, settings.showName || 'Danke fürs Zuhören!', settings.showName ? 'Danke fürs Zuhören!' : ''); }
-    g.globalAlpha = 1;
-    const now = performance.now(), doneS = e.before + (e.end - e.start) + Math.min(el, o.dur);
+    const a = Math.max(0, Math.min(1, el / 0.6, (o.dur - el) / 0.5)), inset = o.kind === 'video' && settings.outroVidMode === 'inset' && o.bg;
+    if (inset) {
+      g.globalAlpha = 1; g.drawImage(o.bg, 0, 0, W, H);
+      const m = o.m;
+      if (m && m.videoWidth) {
+        const iw = Math.round(W * 0.36), ih = Math.round(iw * m.videoHeight / m.videoWidth), mg = 32 * u, ix = W - iw - mg, iy = H - ih - mg;
+        g.globalAlpha = a; g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 28 * u; g.shadowOffsetY = 8 * u; g.fillStyle = '#000'; rrPath(g, ix, iy, iw, ih, 18 * u); g.fill(); g.restore();
+        g.save(); rrPath(g, ix, iy, iw, ih, 18 * u); g.clip(); g.drawImage(m, ix, iy, iw, ih); g.restore();
+        g.lineWidth = 2.5 * u; g.strokeStyle = 'rgba(255,255,255,.55)'; rrPath(g, ix, iy, iw, ih, 18 * u); g.stroke();
+      }
+      g.globalAlpha = 1;
+    } else {
+      g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalAlpha = a;
+      const src = o.kind === 'video' ? o.m : o.img;
+      if (src && o.kind !== 'audio') { const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight; if (sw) { const k = Math.min(W / sw, H / sh); g.drawImage(src, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k); } }
+      else if (o.kind === 'audio') { g.globalAlpha = 1; edCard(g, W, H, u, Math.max(0, Math.min(1, el / o.dur)), { d: o.dur }, settings.showName || 'Danke fürs Zuhören!', settings.showName ? 'Danke fürs Zuhören!' : ''); }
+      g.globalAlpha = 1;
+    }
+    const now = performance.now(), doneS = e.before + (e.end - e.start) + (e.heldDur || 0) + Math.min(el, o.dur);
     if (now - e.lastUi > 400) { e.lastUi = now; const pr = clamp01(doneS / e.total); const b = $('#edProgBar'), t = $('#edProgTxt'); if (b) b.style.width = (pr * 100).toFixed(1) + '%'; if (t) t.textContent = `${Math.round(pr * 100)} % · Outro`; }
     if (el >= o.dur - 0.03 || (o.m && o.m.ended)) this.finishExport();
   },
@@ -4370,7 +4442,7 @@ const Editor = {
     const e = this.exp; if (!e || e.done) return; e.done = true;
     try { e.v.pause(); } catch {} for (const x of e.sfx) try { x.stop(); } catch {}
     if (e.outro) { try { e.outro.m && e.outro.m.pause(); e.outro.ms && e.outro.ms.disconnect(); URL.revokeObjectURL(e.outro.url); } catch {} }
-    const dur = (e.before + Math.max(0, Math.min(e.v.currentTime, e.end) - e.start) + (e.outro ? e.outro.dur : 0)) * 1000;
+    const dur = (e.before + Math.max(0, Math.min(e.v.currentTime, e.end) - e.start) + (e.heldDur || 0) + (e.outro ? e.outro.dur : 0)) * 1000;
     try { await e.w.stop(dur); } catch {}
     try { e.ms.disconnect(); e.lim.disconnect(); e.trim.disconnect(); } catch {} e.c.remove(); e.ov.remove(); e.v.removeAttribute('src'); e.v.load();
     this.exp = null;
@@ -4387,6 +4459,8 @@ const Editor = {
     $('#edPlay').innerHTML = icon('play'); $('#edUndo').innerHTML = icon('undo'); $('#edZoomIn').innerHTML = icon('plus'); $('#edZoomOut').innerHTML = icon('minus');
     $('#edClose').addEventListener('click', () => this.close());
     $('#edExport').addEventListener('click', () => this.export());
+    $('#edOutroMark').addEventListener('click', e => { e.stopPropagation(); openSheet('outro'); });
+    $('#edOutroMark').addEventListener('pointerdown', e => e.stopPropagation());
     $('#edPlay').addEventListener('click', () => this.playing ? this.pause() : this.play());
     $('#edUndo').addEventListener('click', () => this.undo());
     $('#edZoomIn').addEventListener('click', () => this.zoom(1.6));
@@ -4400,10 +4474,11 @@ const Editor = {
       else if (tool === 'lower') this.add({ type: 'fx', kind: 'lower', text: myName(), text2: settings.showName || 'Host', d: 5 });
       else if (tool === 'title') this.add({ type: 'fx', kind: 'title', text: settings.showName || 'Mein Podcast', text2: 'Folge vom ' + day, d: 4 }, this.proj.trimIn);
       else if (tool === 'outro') openSheet('outro');
+      else if (tool === 'extend') this.extend();
     });
     $('#edPickGrid').addEventListener('click', e => {
       const b = e.target.closest('.pick'); if (!b) return;
-      if (b.dataset.pad === '__add') { closeSheets(); $('#sfxFile').click(); return; }
+      if (b.dataset.pad === '__add') { this.pendingSound = true; closeSheets(); $('#sfxFile').click(); return; }
       if (b.dataset.pad) { const pd = Sounds.pads.find(x => x.id === b.dataset.pad); if (!pd) return; closeSheets(); this.add({ type: 'sound', padId: pd.id, name: pd.name, icon: iconKey(pd), vol: 1 }); return; }
       if (b.dataset.anim) { const a = ANIMS[+b.dataset.anim]; closeSheets(); this.add({ type: 'fx', kind: a.kind, icon: a.icon, color: a.color, name: a.name, d: a.d }); }
     });
@@ -4877,6 +4952,19 @@ function bind() {
   $('#codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') joinCode(); });
   $('#newRoomBtn').addEventListener('click', () => { try { history.replaceState(null, '', location.pathname + location.search); } catch {} setupLobbyText(null); });
   $('#libLink').addEventListener('click', () => Library.open());
+  $('#libImport').addEventListener('click', () => $('#libImportFile').click());
+  $('#libImportFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.size > 2 * 1024 * 1024 * 1024) { dialog({ title: 'Datei zu groß', message: 'Maximal 2 GB.' }); return; }
+    const url = URL.createObjectURL(f), v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+    const ok = await new Promise(res => { v.onloadedmetadata = () => res(isFinite(v.duration) && v.duration > 0); v.onerror = () => res(false); setTimeout(() => res(false), 10000); v.src = url; });
+    const dur = ok ? v.duration * 1000 : 0; URL.revokeObjectURL(url);
+    if (!ok) { dialog({ title: 'Video nicht lesbar', message: 'Diese Datei kann dieser Browser nicht öffnen. Probier MP4 (H.264).' }); return; }
+    const id = 'imp' + uid(), ext = ((f.name.match(/\.([a-z0-9]+)$/i) || [])[1] || 'mp4').toLowerCase();
+    await DB.put('chunks', { track: id, seq: 0, data: f });
+    await DB.put('tracks', { id, owner: Auth.id(), session: 'import-' + id, kind: 'video', name: f.name.slice(0, 80), who: 'Import', format: 'blob', mime: f.type || 'video/mp4', ext, size: f.size, duration: dur, created: Date.now(), status: 'done' });
+    closeSheets(); await Editor.open(id);
+  });
   $('#libCtaBtn').addEventListener('click', async () => { const t = Library.ctaTrack; if (!t) return; const b = $('#libCtaBtn'); setBusy(b, true); try { await Library.download(t); } finally { setBusy(b, false); } });
 
   // Studio
@@ -4918,7 +5006,11 @@ function bind() {
     if (Sounds.editing) return e.target.closest('.del') ? Sounds.toggleRemove(p) : Sounds.rename(p);
     Sounds.play(p.id);
   });
-  $('#sfxFile').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) Sounds.addFiles(f); });
+  $('#sfxFile').addEventListener('change', async e => {
+    const f = [...e.target.files]; e.target.value = ''; const wantEd = Editor.pendingSound; Editor.pendingSound = false; if (!f.length) return;
+    const before = Sounds.pads.length; await Sounds.addFiles(f);
+    if (wantEd && Editor.proj) { const added = Sounds.pads.slice(before); added.forEach((pd, i) => Editor.add({ type: 'sound', padId: pd.id, name: pd.name, icon: iconKey(pd), vol: 1 }, Editor.insertAt() + i * 0.05)); if (added.length) Editor.toast(added.length === 1 ? `„${added[0].name}“ eingefügt` : `${added.length} Sounds eingefügt`, 2400); }
+  });
   $('#sfxVol').addEventListener('input', e => { settings.sfxVol = +e.target.value; e.target.style.setProperty('--v', (settings.sfxVol * 100) + '%'); if (S.ctx) S.N.sfx.gain.setTargetAtTime(settings.sfxVol, S.ctx.currentTime, 0.02); saveSettings(); });
   $('#invCopy').addEventListener('click', async () => {
     const link = Invite.link(), lbl = $('#invCopy span:last-child');
