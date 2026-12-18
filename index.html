@@ -631,6 +631,8 @@ body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
         <label class="row"><span class="ricon" style="--c:var(--green)" data-icon="cam"></span><span class="lbl">Kamera</span><select id="camSel" class="sel"><option>Standard</option></select></label>
         <div class="row"><span class="ricon" style="--c:var(--teal)" data-icon="sliders"></span><span class="lbl">Zoom</span><input type="range" class="slider" id="camZoom" min="1" max="4" step="0.1" aria-label="Kamera-Zoom" style="max-width:150px"><span class="lbl" id="camZoomVal" style="flex:none;min-width:40px;text-align:right">1,0×</span></div>
         <div class="row"><span class="ricon" style="--c:var(--purple,var(--indigo))" data-icon="sparkles"></span><span class="lbl">Hintergrund</span><div class="seg" id="segBlur"><button data-v="off">Aus</button><button data-v="mid">Unscharf</button><button data-v="strong">Stark</button></div></div>
+        <div class="row"><span class="ricon" style="--c:var(--red,var(--orange))" data-icon="eye"></span><span class="lbl">Gesicht</span><div class="seg" id="segFace"><button data-v="off">Aus</button><button data-v="pixel">Pixel</button><button data-v="bar">Balken</button></div></div>
+        <div class="row"><span class="ricon" style="--c:var(--teal)" data-icon="mic"></span><span class="lbl">Geräusche</span><div class="seg" id="segNoise"><button data-v="off">Aus</button><button data-v="on">Normal</button><button data-v="strong">Stark</button></div></div>
         <label class="row"><span class="ricon" style="--c:var(--indigo)" data-icon="headphones"></span><span class="lbl">Kopfhörer-Modus</span><input type="checkbox" class="switch" id="studioSw"></label>
       </div>
       <p class="foot">Kopfhörer-Modus schaltet Echo- und Rauschfilter ab – unverfälschter Studioklang. Nur mit Kopfhörern nutzen.</p>
@@ -797,6 +799,8 @@ body.scene-bg #appBg{display:block}body.scene-bg .ambient{display:none}
       <label class="row"><span class="ricon" style="--c:var(--green)" data-icon="cam"></span><span class="lbl">Kamera</span><select id="setCam" class="sel"></select></label>
       <div class="row"><span class="ricon" style="--c:var(--teal)" data-icon="sliders"></span><span class="lbl">Zoom</span><input type="range" class="slider" id="setCamZoom" min="1" max="4" step="0.1" aria-label="Kamera-Zoom" style="max-width:150px"><span class="lbl" id="setCamZoomVal" style="flex:none;min-width:40px;text-align:right">1,0×</span></div>
       <div class="row"><span class="ricon" style="--c:var(--indigo)" data-icon="sparkles"></span><span class="lbl">Hintergrund</span><div class="seg" id="setSegBlur"><button data-v="off">Aus</button><button data-v="mid">Unscharf</button><button data-v="strong">Stark</button></div></div>
+      <div class="row"><span class="ricon" style="--c:var(--red,var(--orange))" data-icon="eye"></span><span class="lbl">Gesicht</span><div class="seg" id="setSegFace"><button data-v="off">Aus</button><button data-v="pixel">Pixel</button><button data-v="bar">Balken</button></div></div>
+      <div class="row"><span class="ricon" style="--c:var(--teal)" data-icon="mic"></span><span class="lbl">Geräusche</span><div class="seg" id="setSegNoise"><button data-v="off">Aus</button><button data-v="on">Normal</button><button data-v="strong">Stark</button></div></div>
       <div class="row"><span class="ricon" style="--c:var(--teal)" data-icon="sparkles"></span><span class="lbl">Qualität</span><div class="seg" id="segQ"><button data-v="720">720p</button><button data-v="1080">1080p</button><button data-v="2160">4K</button></div></div>
     </div>
     <div class="group-title">Videofolge</div>
@@ -977,7 +981,7 @@ const CONFIG = {
   maxPeople: 4,
   idPrefix: 'podstudio-v1-',
 };
-const APP_VERSION = '2026-12-15.02';  // immer zweistellig hochzählen (Vergleich als Text)
+const APP_VERSION = '2026-12-18.01';  // immer zweistellig hochzählen (Vergleich als Text)
 
 /* =====================================================================
    Helfer
@@ -1104,7 +1108,7 @@ function icon(n, cls = '') { return `<svg class="ic ${FILLED.has(n) ? 'f' : ''} 
    Einstellungen & Zustand
    ===================================================================== */
 const LAYDEF = { w: 0.94, h: 0.8, gap: 1, radius: 1, ox: 0, oy: 0, shape: 'card', frame: 'glass' };
-const DEF = { scene: 'studio', sceneDim: 0, appBg: true, outroOn: true, outroImgDur: 5, outroVidMode: 'full', name: '', voice: 'off', voiceAmt: 0.7, showName: '', vLayout: 'side', accent: 'studio', studioMode: false, recMode: 'video', quality: '1080', sendStudio: true, micId: '', camId: '', sfxVol: 0.8, hiddenSfx: [], sfxNames: {}, camOn: true, camZoom: 1, camBlur: 'off', doomMs: 0, doomUnlocked: false };
+const DEF = { scene: 'studio', sceneDim: 0, appBg: true, outroOn: true, outroImgDur: 5, outroVidMode: 'full', name: '', voice: 'off', voiceAmt: 0.7, showName: '', vLayout: 'side', accent: 'studio', studioMode: false, recMode: 'video', quality: '1080', sendStudio: true, micId: '', camId: '', sfxVol: 0.8, hiddenSfx: [], sfxNames: {}, camOn: true, camZoom: 1, camBlur: 'off', doomMs: 0, doomUnlocked: false, camFace: 'off', noise: 'on' };
 let settings;
 try { settings = Object.assign({}, DEF, JSON.parse(localStorage.getItem('podstudio-settings') || '{}')); } catch { settings = Object.assign({}, DEF); }
 settings.lay = Object.assign({}, LAYDEF, settings.lay || {});
@@ -1253,7 +1257,8 @@ function applyMute() { if (S.ctx) S.N.micGain.gain.setTargetAtTime(S.micOn ? 1 :
 
 function micConstraints() {
   const proc = !settings.studioMode;
-  const a = { echoCancellation: proc, noiseSuppression: proc, autoGainControl: proc, channelCount: { ideal: 1 }, sampleRate: { ideal: 48000 } };
+  const nz = (settings.noise || 'on') !== 'off';
+  const a = { echoCancellation: proc, noiseSuppression: nz, autoGainControl: proc, channelCount: { ideal: 1 }, sampleRate: { ideal: 48000 } };
   if (settings.micId) a.deviceId = { exact: settings.micId };
   return a;
 }
@@ -1274,13 +1279,49 @@ async function getMic() {
   }
   setMicStream(s);
 }
+
+/* Hintergrundgeräusche: „Stark“ = Hochpass + Rausch-Tor (leise Geräusche zwischen dem Sprechen werden abgesenkt) */
+const NoiseGate = {
+  hp: null, gate: null, an: null, timer: 0, floor: -60, hold: 0, buf: null,
+  attach() {
+    const N = S.N, ctx = S.ctx;
+    this.detach();
+    if ((settings.noise || 'on') !== 'strong') { N.micSrc.connect(N.micGain); return; }
+    this.hp = ctx.createBiquadFilter(); this.hp.type = 'highpass'; this.hp.frequency.value = 90; this.hp.Q.value = 0.7;
+    this.gate = ctx.createGain(); this.gate.gain.value = 1;
+    this.an = ctx.createAnalyser(); this.an.fftSize = 1024; this.an.smoothingTimeConstant = 0;
+    N.micSrc.connect(this.hp); this.hp.connect(this.an); this.hp.connect(this.gate); this.gate.connect(N.micGain);
+    this.buf = new Float32Array(this.an.fftSize); this.floor = -60; this.hold = 0;
+    this.timer = setInterval(() => this.tick(), 20);
+  },
+  detach() {
+    clearInterval(this.timer); this.timer = 0;
+    for (const n of [this.hp, this.gate, this.an]) if (n) try { n.disconnect(); } catch {}
+    this.hp = this.gate = this.an = null;
+  },
+  tick() {
+    if (!this.an || !S.ctx) return;
+    this.an.getFloatTimeDomainData(this.buf);
+    let sum = 0; for (let i = 0; i < this.buf.length; i++) sum += this.buf[i] * this.buf[i];
+    const db = 10 * Math.log10(sum / this.buf.length + 1e-12);
+    // Rauschpegel: sinkt schnell mit, steigt nur langsam (so wird Sprechen nicht zum „Rauschen“)
+    this.floor = db < this.floor ? this.floor + (db - this.floor) * 0.3 : this.floor + 0.02;
+    this.floor = Math.min(-30, Math.max(-75, this.floor));
+    const thr = this.floor + 9;
+    if (db > thr) this.hold = 12;                       // 12 × 20 ms = 240 ms offen halten
+    else if (this.hold > 0) this.hold--;
+    const open = this.hold > 0, t = S.ctx.currentTime;
+    this.gate.gain.setTargetAtTime(open ? 1 : 0.06, t, open ? 0.008 : 0.09);
+  }
+};
 function setMicStream(s) {
   ensureCtx();
   if (S.micStream && S.micStream !== s) S.micStream.getTracks().forEach(t => t.stop());
   if (S.N.micSrc) try { S.N.micSrc.disconnect(); } catch {}
+  NoiseGate.detach();
   S.micStream = s;
   S.N.micSrc = S.ctx.createMediaStreamSource(s);
-  S.N.micSrc.connect(S.N.micGain);
+  NoiseGate.attach();
   const tr = s.getAudioTracks()[0];
   tr.addEventListener('ended', () => { if (S.micStream === s) { if (document.visibilityState === 'visible') restartMic(); else S.micRestart = true; } });
 }
@@ -1330,6 +1371,7 @@ function setCamTrack(t) {
    ===================================================================== */
 const CamFX = {
   vid: null, cvs: null, g: null, timer: 0, hw: false,
+  face: null, faceReady: false, faceLoading: null, faceBusy: false, faceBox: null, faceSeen: 0, mos: null,
   mask: null, segBusy: false, segReady: false, segLoading: null, seg: null, tmp: null, small: null, person: null,
   ZMIN: 1, ZMAX: 4,
   zoom() { return Math.min(this.ZMAX, Math.max(this.ZMIN, +settings.camZoom || 1)); },
@@ -1357,9 +1399,58 @@ const CamFX = {
     })().finally(() => { this.segLoading = null; });
     return this.segLoading;
   },
+  async loadFace() {
+    if (this.faceReady) return true;
+    if (this.faceLoading) return this.faceLoading;
+    const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4.1646425229/';
+    this.faceLoading = (async () => {
+      try {
+        if (!window.FaceDetection) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = base + 'face_detection.js'; sc.crossOrigin = 'anonymous'; sc.onload = ok; sc.onerror = () => no(new Error('load')); document.head.appendChild(sc); });
+        const fd = new window.FaceDetection({ locateFile: f => base + f });
+        fd.setOptions({ model: 'short', minDetectionConfidence: 0.4 });
+        fd.onResults(r => {
+          const d = r.detections && r.detections[0];
+          if (d && d.boundingBox) { this.faceBox = { x: d.boundingBox.xCenter, y: d.boundingBox.yCenter, w: d.boundingBox.width, h: d.boundingBox.height }; this.faceSeen = performance.now(); }
+          this.faceDone = true;
+        });
+        await fd.initialize();
+        this.face = fd; this.faceReady = true; return true;
+      } catch (e) { console.warn('Gesichtserkennung', e); return false; }
+    })().finally(() => { this.faceLoading = null; });
+    return this.faceLoading;
+  },
+  faceMode() { return settings.camFace || 'off'; },
+  // Gesicht verdecken: Pixel (Mosaik) oder schwarzer Balken über den Augen
+  censor(g, src, vw, vh) {
+    const mode = this.faceMode(), now = performance.now();
+    if (!this.faceReady || !this.faceDone) {            // bis die Erkennung bereit ist: ganzes Bild verpixelt (nichts wird gezeigt)
+      this.mosaic(g, src, 0, 0, vw, vh, 28, null); return;
+    }
+    if (!this.faceBox || now - this.faceSeen > 1500) return;   // kein Gesicht im Bild
+    const b = this.faceBox, cx = b.x * vw, cy = b.y * vh, fw = b.w * vw, fh = b.h * vh;
+    if (mode === 'bar') {
+      const w = fw * 1.5, h = fh * 0.34, x = cx - w / 2, y = cy - fh * 0.30;
+      g.fillStyle = '#000'; g.fillRect(x, y, w, h);
+    } else {
+      const w = fw * 1.7, h = fh * 1.8;
+      this.mosaic(g, src, cx - w / 2, cy - h * 0.52, w, h, Math.max(8, fw / 9), { cx, cy: cy - h * 0.02, rx: w / 2, ry: h / 2 });
+    }
+  },
+  mosaic(g, src, x, y, w, h, cell, ell) {
+    x = Math.max(0, x); y = Math.max(0, y); w = Math.min(src.width - x, w); h = Math.min(src.height - y, h);
+    if (w < 4 || h < 4) return;
+    if (!this.mos) this.mos = document.createElement('canvas');
+    const mw = Math.max(2, Math.round(w / cell)), mh = Math.max(2, Math.round(h / cell));
+    this.mos.width = mw; this.mos.height = mh;
+    const mg = this.mos.getContext('2d'); mg.imageSmoothingEnabled = true; mg.drawImage(src, x, y, w, h, 0, 0, mw, mh);
+    g.save();
+    if (ell) { g.beginPath(); g.ellipse(ell.cx, ell.cy, ell.rx, ell.ry, 0, 0, Math.PI * 2); g.clip(); }
+    g.imageSmoothingEnabled = false; g.drawImage(this.mos, 0, 0, mw, mh, x, y, w, h);
+    g.restore(); g.imageSmoothingEnabled = true;
+  },
   async apply() {
     const raw = S.camTrack; if (!raw) return;
-    const z = this.zoom(), bl = this.blurLevel();
+    const z = this.zoom(), bl = this.blurLevel(), fc = this.faceMode() !== 'off';
     // 1) Echter Kamera-Zoom, falls die Kamera ihn kann (nur wenn keine Unschärfe nötig ist)
     let hwOk = false;
     try {
@@ -1371,11 +1462,17 @@ const CamFX = {
     } catch {}
     this.hw = hwOk;
     const needZoom = !hwOk && z > 1.001;
-    if (!needZoom && !bl) { if (S.camOut) { this.teardown(); this.refresh(raw); } return; }
+    if (!needZoom && !bl && !fc) { if (S.camOut) { this.teardown(); this.refresh(raw); } return; }
+    if (fc) {
+      Island.notify('Gesichts-Erkennung wird geladen …', 'sparkles', 'var(--blue)');
+      const ok = await this.loadFace();
+      if (!ok) { Island.notify('Gesicht zensieren nicht verfügbar (Internet nötig)', 'x', 'var(--orange)'); settings.camFace = 'off'; saveSettings(); syncCamFxUI(); if (!needZoom && !bl) { if (S.camOut) { this.teardown(); this.refresh(raw); } return; } }
+      if (S.camTrack !== raw) return;
+    }
     if (bl) {
       Island.notify('Hintergrund-Unschärfe wird geladen …', 'sparkles', 'var(--blue)');
       const ok = await this.loadSeg();
-      if (!ok) { Island.notify('Unschärfe nicht verfügbar (Internet nötig)', 'x', 'var(--orange)'); settings.camBlur = 'off'; saveSettings(); syncCamFxUI(); if (!needZoom) { if (S.camOut) { this.teardown(); this.refresh(raw); } return; } }
+      if (!ok) { Island.notify('Unschärfe nicht verfügbar (Internet nötig)', 'x', 'var(--orange)'); settings.camBlur = 'off'; saveSettings(); syncCamFxUI(); if (!needZoom && this.faceMode() === 'off') { if (S.camOut) { this.teardown(); this.refresh(raw); } return; } }
       if (S.camTrack !== raw) return;
     }
     this.start(raw);
@@ -1395,11 +1492,13 @@ const CamFX = {
     const vw = v.videoWidth, vh = v.videoHeight;
     if (c.width !== vw || c.height !== vh) { c.width = vw; c.height = vh; this.person = null; this.tmp = null; }
     const z = this.hw ? 1 : this.zoom(), sw = vw / z, sh = vh / z, sx = (vw - sw) / 2, sy = (vh - sh) / 2;
-    const bl = this.blurLevel();
-    if (!bl) { g.drawImage(v, sx, sy, sw, sh, 0, 0, vw, vh); return; }
+    const bl = this.blurLevel(), fc = this.faceMode() !== 'off' && this.faceMode() !== undefined;
+    if (!bl && !fc) { g.drawImage(v, sx, sy, sw, sh, 0, 0, vw, vh); return; }
     // Bild (mit Zoom) in Zwischenpuffer
     if (!this.tmp) { this.tmp = document.createElement('canvas'); this.tmp.width = vw; this.tmp.height = vh; }
     const t = this.tmp.getContext('2d'); t.drawImage(v, sx, sy, sw, sh, 0, 0, vw, vh);
+    if (fc && this.faceReady && !this.faceBusy) { this.faceBusy = true; this.face.send({ image: this.tmp }).catch(() => {}).finally(() => { this.faceBusy = false; }); }
+    if (!bl) { g.drawImage(this.tmp, 0, 0); this.censor(g, this.tmp, vw, vh); return; }
     // Segmentierung (asynchron, immer das neueste Bild)
     if (this.segReady && !this.segBusy) { this.segBusy = true; this.seg.send({ image: this.tmp }).catch(() => {}).finally(() => { this.segBusy = false; }); }
     // starker Weichzeichner: stark verkleinern, wieder aufziehen (läuft überall, auch Safari)
@@ -1409,7 +1508,7 @@ const CamFX = {
     const sg = this.small.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.drawImage(this.tmp, 0, 0, smw, smh);
     g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.drawImage(this.small, 0, 0, smw, smh, 0, 0, vw, vh);
-    if (!this.mask) return;   // bis die Erkennung bereit ist: komplett unscharf (nichts „verrutscht")
+    if (!this.mask) { if (fc) this.censor(g, this.tmp, vw, vh); return; }   // bis die Erkennung bereit ist: komplett unscharf
     // Person ausschneiden: Bild × Maske
     if (!this.person) { this.person = document.createElement('canvas'); }
     if (this.person.width !== vw || this.person.height !== vh) { this.person.width = vw; this.person.height = vh; }
@@ -1421,6 +1520,7 @@ const CamFX = {
     try { pg.filter = 'none'; } catch {}
     pg.globalCompositeOperation = 'source-over';
     g.drawImage(this.person, 0, 0);
+    if (fc) this.censor(g, this.tmp, vw, vh);
   }
 };
 function syncCamFxUI() {
@@ -1428,6 +1528,8 @@ function syncCamFxUI() {
   for (const id of ['camZoom', 'setCamZoom']) { const el = $('#' + id); if (el) { el.value = z; el.style.setProperty('--v', ((z - 1) / 3 * 100) + '%'); } }
   for (const id of ['camZoomVal', 'setCamZoomVal']) { const el = $('#' + id); if (el) el.textContent = z.toFixed(1).replace('.', ',') + '×'; }
   for (const id of ['segBlur', 'setSegBlur']) $$('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.camBlur || 'off')));
+  for (const id of ['segFace', 'setSegFace']) $$('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.camFace || 'off')));
+  for (const id of ['segNoise', 'setSegNoise']) $$('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === (settings.noise || 'on')));
 }
 let camFxTimer = 0;
 function camFxChanged() { saveSettings(); syncCamFxUI(); clearTimeout(camFxTimer); camFxTimer = setTimeout(() => { if (S.camTrack) CamFX.apply(); }, 120); }
@@ -5170,7 +5272,7 @@ function bind() {
   $('#permBtn').addEventListener('click', initMedia);
   $('#pvMic').addEventListener('click', toggleMic);
   $('#pvCam').addEventListener('click', toggleCam);
-  $('#studioSw').addEventListener('change', e => { settings.studioMode = e.target.checked; saveSettings(); if (S.micStream) restartMic(); });
+  $('#studioSw').addEventListener('change', e => { settings.studioMode = e.target.checked; settings.noise = settings.studioMode ? 'off' : 'on'; syncCamFxUI();saveSettings(); if (S.micStream) restartMic(); });
   const onMicSel = e => { settings.micId = e.target.value; saveSettings(); restartMic(); };
   const onCamSel = async e => { settings.camId = e.target.value; saveSettings(); if (S.camOn) { try { await startCam(); } catch (er) { mediaError(er, 'Kamera'); } } };
   $('#micSel').addEventListener('change', onMicSel); $('#setMic').addEventListener('change', onMicSel);
@@ -5251,10 +5353,12 @@ function bind() {
     lbl.textContent = 'Kopiert'; setTimeout(() => { lbl.textContent = 'Link kopieren'; }, 1800);
   });
   $('#invShare').addEventListener('click', () => { navigator.share({ title: 'Podcast Studio', text: `Komm in mein Podcast-Studio (Code ${S.room})`, url: Invite.link() }).catch(() => {}); });
-  $('#setStudio').addEventListener('change', e => { settings.studioMode = e.target.checked; $('#studioSw').checked = settings.studioMode; saveSettings(); restartMic(); Island.notify(settings.studioMode ? 'Kopfhörer-Modus an – Filter aus' : 'Echo- & Rauschfilter an', 'headphones', 'var(--indigo)'); });
+  $('#setStudio').addEventListener('change', e => { settings.studioMode = e.target.checked; settings.noise = settings.studioMode ? 'off' : 'on'; syncCamFxUI(); $('#studioSw').checked = settings.studioMode; saveSettings(); restartMic(); Island.notify(settings.studioMode ? 'Kopfhörer-Modus an – Filter aus' : 'Echo- & Rauschfilter an', 'headphones', 'var(--indigo)'); });
   $('#setSend').addEventListener('change', e => { settings.sendStudio = e.target.checked; saveSettings(); });
   for (const id of ['camZoom', 'setCamZoom']) $('#' + id).addEventListener('input', e => { settings.camZoom = +e.target.value; camFxChanged(); });
   for (const id of ['segBlur', 'setSegBlur']) $('#' + id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.camBlur = b.dataset.v; camFxChanged(); });
+  for (const id of ['segFace', 'setSegFace']) $('#' + id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.camFace = b.dataset.v; camFxChanged(); });
+  for (const id of ['segNoise', 'setSegNoise']) $('#' + id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.noise = b.dataset.v; saveSettings(); syncCamFxUI(); restartMic(); Island.notify(b.dataset.v === 'off' ? 'Geräusch-Filter aus' : b.dataset.v === 'strong' ? 'Hintergrundgeräusche: stark entfernt' : 'Hintergrundgeräusche: Normal', 'mic', 'var(--teal)'); });
   syncCamFxUI();
   $('#segQ').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; settings.quality = b.dataset.v; saveSettings(); syncSettingsUI(); if (S.camOn && Rec.state === 'idle') { try { await startCam(); } catch (er) { mediaError(er, 'Kamera'); } } });
   $('#recModeSw').addEventListener('click', e => {
@@ -5363,7 +5467,7 @@ init();
 
 // Für Tests & Entwicklung
 document.addEventListener('pointerdown', () => { const v = Scenes.videoEl; if (v && v.paused) v.play().catch(() => {}); }, { passive: true });
-window.PodcastStudio = { Game, CamFX, Stage, BgStore, Scenes, Outro, S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth, Spotify, Presence, Contacts, Invites, Diag, Editor, edRender, icon, drawBadge, APP_VERSION };
+window.PodcastStudio = { NoiseGate, Game, CamFX, Stage, BgStore, Scenes, Outro, S, Rec, Library, Sounds, DB, settings, trackBlob, Comp, fixWebmDuration, Auth, Spotify, Presence, Contacts, Invites, Diag, Editor, edRender, icon, drawBadge, APP_VERSION };
 })();
 </script>
 <script type="text/plain" id="doomSrc"><!DOCTYPE html>
@@ -5388,6 +5492,12 @@ window.PodcastStudio = { Game, CamFX, Stage, BgStore, Scenes, Outro, S, Rec, Lib
       window.AudioContext = Wrap; window.webkitAudioContext = Wrap;
     }
   } catch (e) {}
+  /* Mehrspieler-Fenster: das Spiel blockiert sonst das Antippen des Code-Felds (Tastatur kommt nicht) */
+  var pd = Event.prototype.preventDefault;
+  Event.prototype.preventDefault = function () {
+    try { var t = this.target; if (t && t.closest && t.closest('#co-panel')) return; } catch (e) {}
+    return pd.apply(this, arguments);
+  };
   var cap = document.createElement('canvas'); cap.width = 1280; cap.height = 720; var g = cap.getContext('2d');
   window.__doomCap = cap; window.__doomOn = false;
   function draw() {
